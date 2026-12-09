@@ -1,0 +1,22 @@
+name: Checkout CIT
+description: >
+  Checks out the pinned sibling domenukk/cit repository (path: cit) required by
+  hr-lang's optional path dependency `cit = { version = "0.1.0", path = "../cit/crates/cit" }`
+  using a shallow clone. Single source of truth shared by hr-lang and hr-os workflows.
+
+inputs:
+  cit-ref:
+    description: Pinned commit SHA of domenukk/cit matching hr-lang/Cargo.lock.
+    required: false
+    default: 218faa46281be0e3b25afb872a5031a768c84b5f
+
+runs:
+  using: composite
+  steps:
+    - name: Checkout pinned sibling domenukk/cit
+      uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      with:
+        repository: domenukk/cit
+        ref: ${{ inputs.cit-ref }}
+        path: cit
+        fetch-depth: 1

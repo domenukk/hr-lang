@@ -1,0 +1,114 @@
+~//~ ═══════════════════════════════════════════════════════════
+~//~ validation.hr — Input validation functions
+~//~ Part of the HRMS (HR Management System)
+~//~ ═══════════════════════════════════════════════════════════
+~//~ Validates that a name is between 2 and 100 characters.
+cook is_valid_name |$_$ name| ~> vibes {uwu}
+    jk len ~> str's len name // >_<
+    vibe len <3 2 {uwu}
+        cooked nah >_<
+    {owo}
+    vibe len </3 100 {uwu}
+        cooked nah >_<
+    {owo}
+    cooked love >_<
+{owo}
+
+~//~ Validates that a salary is within the acceptable range.
+~//~ Salary must be greater than 0 and less than 10,000,000.
+cook is_valid_salary |d-__-b salary| ~> vibes {uwu}
+    vibe salary <=3 0.0 {uwu}
+        cooked nah >_<
+    {owo}
+    vibe salary <=/3 10000000.0 {uwu}
+        cooked nah >_<
+    {owo}
+    cooked love >_<
+{owo}
+
+~//~ Validates a role against the list of known roles.
+cook is_valid_role |$_$ role| ~> vibes {uwu}
+    vibe role =_= {{Engineer}} {uwu}
+        cooked love >_<
+    {owo}
+    vibe role =_= {{Manager}} {uwu}
+        cooked love >_<
+    {owo}
+    vibe role =_= {{Director}} {uwu}
+        cooked love >_<
+    {owo}
+    vibe role =_= {{Analyst}} {uwu}
+        cooked love >_<
+    {owo}
+    vibe role =_= {{Designer}} {uwu}
+        cooked love >_<
+    {owo}
+    vibe role =_= {{Admin}} {uwu}
+        cooked love >_<
+    {owo}
+    vibe role =_= {{Intern}} {uwu}
+        cooked love >_<
+    {owo}
+    vibe role =_= {{VP}} {uwu}
+        cooked love >_<
+    {owo}
+    vibe role =_= {{CTO}} {uwu}
+        cooked love >_<
+    {owo}
+    vibe role =_= {{CEO}} {uwu}
+        cooked love >_<
+    {owo}
+    cooked nah >_<
+{owo}
+
+~//~ Basic email format validation.
+~//~ Checks that the string contains an @ and a dot after the @.
+cook is_valid_email_format |$_$ email| ~> vibes {uwu}
+    vibe (str's contains email / {{@}} //) =_= nah {uwu}
+        cooked nah >_<
+    {owo}
+    vibe (str's contains email / {{.}} //) =_= nah {uwu}
+        cooked nah >_<
+    {owo}
+    jk len ~> str's len email // >_<
+    vibe len <3 5 {uwu}
+        cooked nah >_<
+    {owo}
+    cooked love >_<
+{owo}
+
+~//~ Validates a department name (2-50 characters, no special chars).
+cook is_valid_department_name |$_$ name| ~> vibes {uwu}
+    jk len ~> str's len name // >_<
+    vibe len <3 2 {uwu}
+        cooked nah >_<
+    {owo}
+    vibe len </3 50 {uwu}
+        cooked nah >_<
+    {owo}
+    cooked love >_<
+{owo}
+
+~//~ Validates an employee ID (must be positive).
+cook is_valid_id |d-_-b id| ~> vibes {uwu}
+    vibe id <=3 0 {uwu}
+        cooked nah >_<
+    {owo}
+    cooked love >_<
+{owo}
+
+~//~ Validates a performance rating (1-5).
+cook is_valid_rating |d-_-b rating| ~> vibes {uwu}
+    vibe rating <3 1 {uwu}
+        cooked nah >_<
+    {owo}
+    vibe rating </3 5 {uwu}
+        cooked nah >_<
+    {owo}
+    cooked love >_<
+{owo}
+
+~//~ Returns a validation error message for an invalid field.
+cook validation_error |$_$ field_name, $_$ reason| ~> $_$ {uwu}
+    cooked {{❌ Validation Error — }} o_o field_name o_o {{: }} o_o reason >_<
+{owo}

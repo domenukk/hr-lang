@@ -1,0 +1,30 @@
+~//~ ═══════════════════════════════════════════════════
+~//~  recent_features_demo.hr — Compile-Time Templates & Mixed Concat
+~//~  Showcasing {{{ }}} compile-time templates and mixed type o_o.
+~//~ ═══════════════════════════════════════════════════
+cook main || {uwu}
+    ngl {{═══════════════════════════════════════}} >_<
+    ngl {{ 📋 HR-Lang: Recent Features Demo}} >_<
+    ngl {{═══════════════════════════════════════}} >_<
+    ngl {{}} >_<
+    ~//~ 1. Mixed Concat (Int o_o Str and Str o_o Int)
+    jk d-_-b age ~> 24 >_<
+    jk $_$ name ~> {{Alice}} >_<
+    jk $_$ concat_res ~> name o_o {{ is }} o_o age ~~~> $_$ o_o {{ years old!}} >_<
+    ngl concat_res >_<
+    ~//~ 2. Compile-Time Template Literal with placeholders
+    ~//~ This is desugared at compile time into a tree of o_o concats!
+    ~//~ It automatically formats integers to strings using the runtime.
+    jk $_$ template_res ~> {{{Hello {{ name }}! Next year you will be {{ age +_+ 1 }} years old.}}} >_<
+    ngl template_res >_<
+    ~//~ 3. Multiline Template Literal
+    jk $_$ multiline_res ~> {{{=== Profile ===
+Name: {{ name }}
+Age:  {{ age }}
+Vibe: love}}} >_<
+    ngl multiline_res >_<
+    ngl {{}} >_<
+    ngl {{ ✅ All demos executed successfully!}} >_<
+{owo}
+
+main // >_<

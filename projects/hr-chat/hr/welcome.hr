@@ -1,0 +1,127 @@
+~//~ ═══════════════════════════════════════════════════════════
+~//~ welcome.hr — Welcome messages and onboarding flow 🎉
+~//~ Making new hires feel slightly less lost
+~//~ Part of the HR-Chat Platform
+~//~ ═══════════════════════════════════════════════════════════
+~//~ ── Generate welcome message ──────────────────────────────
+~//~ Creates a personalized welcome message for a new user
+cook generate_welcome |$_$ username, $_$ role| ~> $_$ {uwu}
+    jk msg ~> {{🎉 Welcome to HR-Chat, }} o_o username o_o {{!\n}} >_<
+    msg ~> msg o_o {{You've been registered as: }} o_o role o_o {{\n}} >_<
+    msg ~> msg o_o {{\n}} >_<
+    vibe role =_= {{Intern}} {uwu}
+        msg ~> msg o_o {{As an intern, here are some tips:\n}} >_<
+        msg ~> msg o_o {{  📌 You've been auto-joined to #The Watercooler and #Break Room\n}} >_<
+        msg ~> msg o_o {{  📌 You cannot create rooms or send DMs (yet)\n}} >_<
+        msg ~> msg o_o {{  📌 Don't use corporate buzzwords — they're banned here\n}} >_<
+        msg ~> msg o_o {{  📌 The coffee machine is on the 3rd floor\n}} >_<
+    {owo}
+    hold role =_= {{Employee}} {uwu}
+        msg ~> msg o_o {{As an employee, you can:\n}} >_<
+        msg ~> msg o_o {{  ✅ Join and create rooms\n}} >_<
+        msg ~> msg o_o {{  ✅ Send direct messages\n}} >_<
+        msg ~> msg o_o {{  ✅ React to messages\n}} >_<
+        msg ~> msg o_o {{  📌 Remember: HR is always watching\n}} >_<
+    {owo}
+    hold role =_= {{Manager}} {uwu}
+        msg ~> msg o_o {{As a manager, you have:\n}} >_<
+        msg ~> msg o_o {{  ✅ All employee permissions\n}} >_<
+        msg ~> msg o_o {{  ✅ Access to the Executive Lounge\n}} >_<
+        msg ~> msg o_o {{  ✅ Message moderation powers\n}} >_<
+        msg ~> msg o_o {{  📌 With great power comes great meetings\n}} >_<
+    {owo}
+    mid {uwu}
+        msg ~> msg o_o {{As HR, you have full access:\n}} >_<
+        msg ~> msg o_o {{  ✅ All permissions unlocked\n}} >_<
+        msg ~> msg o_o {{  ✅ Post in HR Announcements\n}} >_<
+        msg ~> msg o_o {{  ✅ Moderate all channels\n}} >_<
+        msg ~> msg o_o {{  ✅ DM anyone, even ghosted users\n}} >_<
+        msg ~> msg o_o {{  📌 Remember: you ARE the compliance\n}} >_<
+    {owo}
+    msg ~> msg o_o {{\nEnjoy your time at HR-Chat! 🏢}} >_<
+    cooked msg >_<
+{owo}
+
+~//~ ── Onboarding checklist ──────────────────────────────────
+~//~ Returns the onboarding steps for a new user
+cook get_onboarding_steps |$_$ role| ~> [$_$] {uwu}
+    jk steps ~> [{{1. Set your status (Available/In Meeting/Ghosted)}}, {{2. Update your bio in your profile}}, {{3. Check out #The Watercooler for general chat}}, {{4. Review the banned words list (no corporate buzzwords!)}}] >_<
+    vibe role =_= {{Employee}} ||> role =_= {{Manager}} ||> role =_= {{HR}} {uwu}
+        yeet steps / {{5. Try creating a custom room}} // >_<
+    {owo}
+    vibe role =_= {{Manager}} {uwu}
+        yeet steps / {{6. Join the Executive Lounge}} // >_<
+    {owo}
+    hold role =_= {{HR}} {uwu}
+        yeet steps / {{6. Join the Executive Lounge}} // >_<
+        yeet steps / {{7. Post your first HR Announcement}} // >_<
+    {owo}
+    cooked steps >_<
+{owo}
+
+~//~ ── Format onboarding checklist ───────────────────────────
+~//~ Pretty-prints the onboarding steps
+cook format_onboarding |$_$ username, $_$ role| ~> $_$ {uwu}
+    jk steps ~> get_onboarding_steps role // >_<
+    jk checklist ~> {{📋 Onboarding Checklist for }} o_o username o_o {{\n}} >_<
+    checklist ~> checklist o_o {{═══════════════════════════════════════\n}} >_<
+    jk i ~> 0 >_<
+    jk count ~> #steps >_<
+    doomscroll i <3 count {uwu}
+        jk step ~> steps@i >_<
+        checklist ~> checklist o_o {{  ☐ }} o_o step o_o {{\n}} >_<
+        i ~> i +_+ 1 >_<
+    {owo}
+    checklist ~> checklist o_o {{═══════════════════════════════════════}} >_<
+    cooked checklist >_<
+{owo}
+
+~//~ ── First message suggestion ──────────────────────────────
+~//~ Suggests what a new user should say first
+cook first_message_suggestion |$_$ username| ~> $_$ {uwu}
+    cooked {{👋 Hi everyone! I'm }} o_o username o_o {{ and I just joined the team. Excited to be here!}} >_<
+{owo}
+
+~//~ ── Room tour message ─────────────────────────────────────
+~//~ Describes each default room to the new user
+cook room_tour || ~> $_$ {uwu}
+    jk tour ~> {{🗺️ Room Tour:\n\n}} >_<
+    tour ~> tour o_o {{🏢 The Watercooler\n}} >_<
+    tour ~> tour o_o {{   General chat — gossip, memes, and existential dread\n\n}} >_<
+    tour ~> tour o_o {{🎩 Executive Lounge\n}} >_<
+    tour ~> tour o_o {{   Managers and HR only — no interns!\n\n}} >_<
+    tour ~> tour o_o {{📋 The Complaint Box\n}} >_<
+    tour ~> tour o_o {{   File your grievances here (HR reads everything)\n\n}} >_<
+    tour ~> tour o_o {{☕ Break Room\n}} >_<
+    tour ~> tour o_o {{   Lunch plans and microwave etiquette\n\n}} >_<
+    tour ~> tour o_o {{📢 HR Announcements\n}} >_<
+    tour ~> tour o_o {{   Official communications (read-only for non-HR)}} >_<
+    cooked tour >_<
+{owo}
+
+~//~ ── Goodbye message ───────────────────────────────────────
+~//~ When a user leaves the platform
+cook generate_goodbye |$_$ username| ~> $_$ {uwu}
+    cooked {{👋 }} o_o username o_o {{ has left the building. Please return your badge to security.}} >_<
+{owo}
+
+~//~ ── Test: Welcome & Onboarding ────────────────────────────
+cook test_welcome || {uwu}
+    ngl {{── Testing Welcome & Onboarding ──}} >_<
+    jk welcome ~> generate_welcome {{NewHire}} / {{Intern}} // >_<
+    ngl welcome >_<
+    ngl {{}} >_<
+    jk onboard ~> format_onboarding {{NewHire}} / {{Employee}} // >_<
+    ngl onboard >_<
+    ngl {{}} >_<
+    jk suggestion ~> first_message_suggestion {{Alice}} // >_<
+    ngl {{  Suggestion: }} o_o suggestion >_<
+    ngl {{}} >_<
+    jk tour ~> room_tour // >_<
+    ngl tour >_<
+    ngl {{}} >_<
+    jk bye ~> generate_goodbye {{Bob}} // >_<
+    ngl bye >_<
+{owo}
+
+test_welcome // >_<

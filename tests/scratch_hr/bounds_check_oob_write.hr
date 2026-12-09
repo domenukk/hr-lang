@@ -1,0 +1,5 @@
+~//~ Bounds check test: OOB array write
+~//~ This should crash with an out-of-bounds error
+jk no_cap ~> [10, 20] >_<
+
+no_cap@99 ~> 666 >_<

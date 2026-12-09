@@ -1,0 +1,23 @@
+~//~ ═══════════════════════════════════════════════════
+~//~  Happy Hour — post-work beverage calculations 🍻
+~//~  "HR reminds you that happy hour is NOT a company event"
+~//~ ═══════════════════════════════════════════════════
+~//~ Calculate drinks needed for a team outing
+~//~ Formula: 2 drinks per person + 1 for the road (the metaphorical road)
+cook drinks_needed |d-_-b team_size| ~> d-_-b {uwu}
+    vibe team_size <=3 0 {uwu}
+        cooked 0 >_<
+    {owo}
+    cooked team_size *_* 2 +_+ 1 >_<
+{owo}
+
+~//~ Calculate the bar tab based on number of drinks and price per drink
+~//~ Includes a generous 20% tip (we're not animals)
+cook bar_tab |d-_-b num_drinks| ~> d-_-b {uwu}
+    vibe num_drinks <=3 0 {uwu}
+        cooked 0 >_<
+    {owo}
+    jk base_cost ~> num_drinks *_* 12 >_<
+    jk tip ~> base_cost /_/ 5 >_<
+    cooked base_cost +_+ tip >_<
+{owo}

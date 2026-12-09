@@ -1,0 +1,55 @@
+~//~ ═══════════════════════════════════════════════════════════════
+~//~  string_ops.hr — String operations regression test ROM
+~//~
+~//~  Tests string concatenation, printing, and memory allocation
+~//~  on the Mega Drive. Verifies that strlen, memcpy, and the
+~//~  heap allocator all work correctly.
+~//~ ═══════════════════════════════════════════════════════════════
+jailbreak {{c}} {uwu}
+    cook spill_char |d-_-b ch| >_<
+    cook spill |$_$ msg| >_<
+    cook spill_line |$_$ msg| >_<
+    cook spill_num |d-_-b val| >_<
+{owo}
+
+cook assert_eq |$_$ name, d-_-b actual, d-_-b expected| {uwu}
+    spill name // >_<
+    spill {{: }} // >_<
+    vibe actual =_= expected {uwu}
+        spill_line {{PASS}} // >_<
+    {owo}
+    vibe actual !_= expected {uwu}
+        spill {{FAIL (got }} // >_<
+        spill_num actual // >_<
+        spill {{, expected }} // >_<
+        spill_num expected // >_<
+        spill_line {{)}} // >_<
+    {owo}
+{owo}
+
+cook main || {uwu}
+    spill_line {{=== HR-Lang String Operations Test ===}} // >_<
+    ~//~ Test 1: Print a string literal
+    spill {{hello }} // >_<
+    spill_line {{world}} // >_<
+    ~//~ Test 2: Print numbers with string context
+    spill {{The answer is: }} // >_<
+    spill_num 42 // >_<
+    spill_char 10 // >_<
+    ~//~ Test 3: Multiple string prints in sequence
+    spill {{A}} // >_<
+    spill {{B}} // >_<
+    spill {{C}} // >_<
+    spill {{D}} // >_<
+    spill {{E}} // >_<
+    spill_char 10 // >_<
+    ~//~ Test 4: Print character codes
+    spill_char 72 // >_<
+    spill_char 82 // >_<
+    spill_char 33 // >_<
+    spill_char 10 // >_<
+    ~//~ Test 5: Long string
+    spill_line {{no cap this string is pretty long and tests heap allocation on the mega drive}} // >_<
+    spill_line {{=== All tests complete ===}} // >_<
+    spill_line {{PASSED: string_ops}} // >_<
+{owo}

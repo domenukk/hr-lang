@@ -1,0 +1,166 @@
+~//~ ═══════════════════════════════════════════════════
+~//~  HR Task Manager — Main Entry Point 📋💼
+~//~  A task/todo application for the overworked HR dept.
+~//~  Create, list, complete, delete tasks — just like
+~//~  managing employees but with less crying.
+~//~
+~//~  Uses the pride/tax module system because even
+~//~  task managers need separation of concerns. Unlike
+~//~  HR, which has no boundaries whatsoever.
+~//~
+~//~  Task statuses:
+~//~    "onboarding"  — freshly created, still innocent
+~//~    "in review"   — being judged, like a performance review
+~//~    "terminated"  — done, finished, kaput
+~//~ ═══════════════════════════════════════════════════
+~//~ ── Import our modules ────────────────────────────
+~//~ Swallow the modules like HR swallows your PTO requests:
+~//~ without acknowledgment.
+tax storage >_<
+
+tax tasks >_<
+
+~//~ ── Configuration ─────────────────────────────────
+~//~ These are the sacred constants of task management.
+og $_$ APP_NAME ~> {{HR Task Manager}} >_<
+
+og $_$ APP_VERSION ~> {{1.0.0}} >_<
+
+og $_$ DATA_FILE ~> {{/tmp/hr_tasks.dat}} >_<
+
+og d-_-b MAX_TASKS ~> 100 >_<
+
+~//~ ── Print the startup banner ──────────────────────
+~//~ Every application needs an unnecessarily dramatic
+~//~ startup sequence. It's in the employee handbook.
+cook print_banner || {uwu}
+    ngl {{}} >_<
+    ngl {{═══════════════════════════════════════════════}} >_<
+    ngl {{ 📋 }} o_o APP_NAME o_o {{ v}} o_o APP_VERSION >_<
+    ngl {{ 💼 Powered by HR-Lang — Hot & Ready}} >_<
+    ngl {{ 📊 Where tasks go to be managed (and judged)}} >_<
+    ngl {{═══════════════════════════════════════════════}} >_<
+    ngl {{}} >_<
+{owo}
+
+~//~ ── Print the menu ────────────────────────────────
+~//~ Options that somehow manage to be both comprehensive
+~//~ and completely overwhelming.
+cook print_menu || {uwu}
+    ngl {{╔═══════════════════════════════════╗}} >_<
+    ngl {{║        TASK COMMAND CENTER        ║}} >_<
+    ngl {{╠═══════════════════════════════════╣}} >_<
+    ngl {{║  1. Create a new task             ║}} >_<
+    ngl {{║  2. List all tasks                ║}} >_<
+    ngl {{║  3. Move to 'in review'           ║}} >_<
+    ngl {{║  4. Terminate a task              ║}} >_<
+    ngl {{║  5. Delete a task (permanently)   ║}} >_<
+    ngl {{║  6. Show statistics               ║}} >_<
+    ngl {{║  7. Save tasks to file            ║}} >_<
+    ngl {{║  8. Load tasks from file          ║}} >_<
+    ngl {{║  9. Quit                          ║}} >_<
+    ngl {{╚═══════════════════════════════════╝}} >_<
+{owo}
+
+~//~ ── Display task statistics ───────────────────────
+~//~ HR loves metrics. These metrics love you back. Barely.
+cook show_stats |[$_$] task_names, [$_$] task_statuses| {uwu}
+    jk total ~> #task_names >_<
+    jk total_str ~> total ~~~> $_$ >_<
+    ~//~ Count by status
+    jk onboarding ~> 0 >_<
+    jk in_review ~> 0 >_<
+    jk terminated ~> 0 >_<
+    jk i ~> 0 >_<
+    doomscroll i <3 total {uwu}
+        jk status ~> task_statuses@i >_<
+        vibe status =_= {{onboarding}} {uwu}
+            onboarding ~> onboarding +_+ 1 >_<
+        {owo}
+        hold status =_= {{in review}} {uwu}
+            in_review ~> in_review +_+ 1 >_<
+        {owo}
+        hold status =_= {{terminated}} {uwu}
+            terminated ~> terminated +_+ 1 >_<
+        {owo}
+        i ~> i +_+ 1 >_<
+    {owo}
+    jk ob_str ~> onboarding ~~~> $_$ >_<
+    jk ir_str ~> in_review ~~~> $_$ >_<
+    jk tm_str ~> terminated ~~~> $_$ >_<
+    jk max_str ~> MAX_TASKS ~~~> $_$ >_<
+    ngl {{}} >_<
+    ngl {{┌─────────────────────────────────┐}} >_<
+    ngl {{│       📊 TASK STATISTICS        │}} >_<
+    ngl {{├─────────────────────────────────┤}} >_<
+    ngl {{│  Total tasks:    }} o_o total_str >_<
+    ngl {{│  Onboarding:     }} o_o ob_str >_<
+    ngl {{│  In review:      }} o_o ir_str >_<
+    ngl {{│  Terminated:     }} o_o tm_str >_<
+    ngl {{│  Capacity:       }} o_o total_str o_o {{/}} o_o max_str >_<
+    ngl {{└─────────────────────────────────┘}} >_<
+    ~//~ Motivational message based on stats
+    vibe total =_= 0 {uwu}
+        ngl {{💡 No tasks yet! Either you're very efficient or very lazy.}} >_<
+    {owo}
+    hold terminated </3 in_review +_+ onboarding {uwu}
+        ngl {{🎉 More tasks done than pending! Someone deserves a raise.}} >_<
+    {owo}
+    mid {uwu}
+        ngl {{⚠️ Tasks are piling up. Time to terminate some.}} >_<
+    {owo}
+{owo}
+
+~//~ ── Main application loop ─────────────────────────
+~//~ The main event loop. Like a hamster wheel but with
+~//~ more meetings and less cheese.
+cook main || {uwu}
+    print_banner // >_<
+    ~//~ Initialize task storage
+    jk task_names ~> [{{File expense report}}, {{Update LinkedIn profile}}, {{Survive standup meeting}}] >_<
+    jk task_statuses ~> [{{onboarding}}, {{onboarding}}, {{in review}}] >_<
+    jk task_priorities ~> [3, 1, 5] >_<
+    ngl {{📁 Initialized with default tasks}} >_<
+    ngl {{}} >_<
+    ~//~ Show initial task list
+    ngl {{📋 Current tasks:}} >_<
+    tasks' display_all task_names / task_statuses / task_priorities // >_<
+    ~//~ Demonstrate creating new tasks
+    ngl {{}} >_<
+    ngl {{── Creating new tasks ──}} >_<
+    tasks' create task_names / task_statuses / task_priorities / {{Deploy to production on Friday}} / 5 // >_<
+    tasks' create task_names / task_statuses / task_priorities / {{Write unit tests}} / 2 // >_<
+    tasks' create task_names / task_statuses / task_priorities / {{Refactor the spaghetti code}} / 4 // >_<
+    ~//~ Display updated list
+    ngl {{}} >_<
+    ngl {{📋 After adding tasks:}} >_<
+    tasks' display_all task_names / task_statuses / task_priorities // >_<
+    ~//~ Move some tasks to 'in review'
+    ngl {{}} >_<
+    ngl {{── Moving tasks to review ──}} >_<
+    tasks' review task_statuses / 0 // >_<
+    tasks' review task_statuses / 4 // >_<
+    ~//~ Terminate some tasks
+    ngl {{}} >_<
+    ngl {{── Terminating completed tasks ──}} >_<
+    tasks' terminate task_statuses / 2 // >_<
+    tasks' terminate task_statuses / 1 // >_<
+    ~//~ Display final state
+    ngl {{}} >_<
+    ngl {{📋 Final task status:}} >_<
+    tasks' display_all task_names / task_statuses / task_priorities // >_<
+    ~//~ Show statistics
+    show_stats task_names / task_statuses // >_<
+    ~//~ Save to file
+    ngl {{}} >_<
+    ngl {{── Saving tasks ──}} >_<
+    storage's save_tasks DATA_FILE / task_names / task_statuses / task_priorities // >_<
+    ngl {{}} >_<
+    ngl {{═══════════════════════════════════════════════}} >_<
+    ngl {{ 💼 HR Task Manager — session complete}} >_<
+    ngl {{ 🎯 Remember: every task terminated is a win!}} >_<
+    ngl {{═══════════════════════════════════════════════}} >_<
+{owo}
+
+~//~ 🚀 Launch the task manager!
+main // >_<

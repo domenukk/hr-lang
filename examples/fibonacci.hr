@@ -1,0 +1,25 @@
+~//~ ═══════════════════════════════════════════════════
+~//~  Fibonacci — each number is the sum of the two before it 🐇
+~//~  Like relationship baggage, it just keeps accumulating
+~//~ ═══════════════════════════════════════════════════
+cook fibonacci |d-_-b n| ~> d-_-b {uwu}
+    ~//~ 0 gives you nothing — story of my life
+    vibe n <=3 0 {uwu}
+        cooked 0 >_<
+    {owo}
+    ~//~ 1 is the loneliest number
+    vibe n =_= 1 {uwu}
+        cooked 1 >_<
+    {owo}
+    ~//~ The classic: call yourself twice because one existential crisis wasn't enough
+    jk ra ~> fibonacci n -_- 1 // >_<
+    jk rb ~> fibonacci n -_- 2 // >_<
+    cooked ra +_+ rb >_<
+{owo}
+
+~//~ Watch them grow ✨
+ngl {{Fibonacci sequence:}} >_<
+
+grind i <-- 0..=10 {uwu}
+    ngl fibonacci i // >_<
+{owo}

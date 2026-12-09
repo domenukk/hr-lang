@@ -1,0 +1,186 @@
+~//~ ═══════════════════════════════════════════════════════════
+~//~ reactions.hr — Emoji reactions system 😀
+~//~ Because sometimes words aren't enough (or too much work)
+~//~ Part of the HR-Chat Platform
+~//~ ═══════════════════════════════════════════════════════════
+~//~ ── Available reaction emojis ──────────────────────────────
+~//~ The approved corporate emoji palette
+cook get_available_reactions || ~> [$_$] {uwu}
+    cooked [{{👍}}, {{👎}}, {{😂}}, {{😢}}, {{🔥}}, {{💯}}, {{👀}}, {{🎉}}, {{😤}}, {{💼}}, {{📋}}, {{🏢}}, {{☕}}, {{🍕}}, {{❤️}}, {{🤔}}] >_<
+{owo}
+
+~//~ ── Is valid reaction ─────────────────────────────────────
+~//~ Checks if an emoji is in the approved list
+cook is_valid_reaction |$_$ emoji| ~> vibes {uwu}
+    vibe emoji =_= {{👍}} {uwu}
+        cooked love >_<
+    {owo}
+    vibe emoji =_= {{👎}} {uwu}
+        cooked love >_<
+    {owo}
+    vibe emoji =_= {{😂}} {uwu}
+        cooked love >_<
+    {owo}
+    vibe emoji =_= {{😢}} {uwu}
+        cooked love >_<
+    {owo}
+    vibe emoji =_= {{🔥}} {uwu}
+        cooked love >_<
+    {owo}
+    vibe emoji =_= {{💯}} {uwu}
+        cooked love >_<
+    {owo}
+    vibe emoji =_= {{👀}} {uwu}
+        cooked love >_<
+    {owo}
+    vibe emoji =_= {{🎉}} {uwu}
+        cooked love >_<
+    {owo}
+    vibe emoji =_= {{😤}} {uwu}
+        cooked love >_<
+    {owo}
+    vibe emoji =_= {{💼}} {uwu}
+        cooked love >_<
+    {owo}
+    vibe emoji =_= {{📋}} {uwu}
+        cooked love >_<
+    {owo}
+    vibe emoji =_= {{🏢}} {uwu}
+        cooked love >_<
+    {owo}
+    vibe emoji =_= {{☕}} {uwu}
+        cooked love >_<
+    {owo}
+    vibe emoji =_= {{🍕}} {uwu}
+        cooked love >_<
+    {owo}
+    vibe emoji =_= {{❤️}} {uwu}
+        cooked love >_<
+    {owo}
+    vibe emoji =_= {{🤔}} {uwu}
+        cooked love >_<
+    {owo}
+    cooked nah >_<
+{owo}
+
+~//~ ── Reaction meaning ──────────────────────────────────────
+~//~ Returns the corporate meaning of each emoji
+cook reaction_meaning |$_$ emoji| ~> $_$ {uwu}
+    vibe emoji =_= {{👍}} {uwu}
+        cooked {{Acknowledged per your request}} >_<
+    {owo}
+    vibe emoji =_= {{👎}} {uwu}
+        cooked {{This does not align with our values}} >_<
+    {owo}
+    vibe emoji =_= {{😂}} {uwu}
+        cooked {{This brought levity to the workplace}} >_<
+    {owo}
+    vibe emoji =_= {{😢}} {uwu}
+        cooked {{This news is concerning}} >_<
+    {owo}
+    vibe emoji =_= {{🔥}} {uwu}
+        cooked {{This is an urgent matter}} >_<
+    {owo}
+    vibe emoji =_= {{💯}} {uwu}
+        cooked {{Full compliance achieved}} >_<
+    {owo}
+    vibe emoji =_= {{👀}} {uwu}
+        cooked {{Under review by management}} >_<
+    {owo}
+    vibe emoji =_= {{🎉}} {uwu}
+        cooked {{Congratulations on this achievement}} >_<
+    {owo}
+    vibe emoji =_= {{😤}} {uwu}
+        cooked {{This is unacceptable per company policy}} >_<
+    {owo}
+    vibe emoji =_= {{💼}} {uwu}
+        cooked {{Very professional}} >_<
+    {owo}
+    vibe emoji =_= {{📋}} {uwu}
+        cooked {{Has been noted in your file}} >_<
+    {owo}
+    vibe emoji =_= {{🏢}} {uwu}
+        cooked {{Corporate approved}} >_<
+    {owo}
+    vibe emoji =_= {{☕}} {uwu}
+        cooked {{Let's discuss over coffee}} >_<
+    {owo}
+    vibe emoji =_= {{🍕}} {uwu}
+        cooked {{Requesting team lunch}} >_<
+    {owo}
+    vibe emoji =_= {{❤️}} {uwu}
+        cooked {{Appreciated (within HR guidelines)}} >_<
+    {owo}
+    vibe emoji =_= {{🤔}} {uwu}
+        cooked {{Requires further consideration}} >_<
+    {owo}
+    cooked {{Unknown corporate sentiment}} >_<
+{owo}
+
+~//~ ── Format reaction summary ───────────────────────────────
+~//~ Shows reaction counts in a summary line
+cook format_reaction_summary |[$_$] emojis, [d-_-b] counts| ~> $_$ {uwu}
+    jk result ~> {{}} >_<
+    jk i ~> 0 >_<
+    jk num_reactions ~> #emojis >_<
+    doomscroll i <3 num_reactions {uwu}
+        jk emoji ~> emojis@i >_<
+        jk count ~> counts@i >_<
+        jk count_str ~> count ~~~> $_$ >_<
+        vibe i </3 0 {uwu}
+            result ~> result o_o {{ }} >_<
+        {owo}
+        result ~> result o_o emoji o_o {{ }} o_o count_str >_<
+        i ~> i +_+ 1 >_<
+    {owo}
+    cooked result >_<
+{owo}
+
+~//~ ── Format reaction notification ──────────────────────────
+~//~ Notification when someone reacts to your message
+cook format_reaction_notification |$_$ reactor, $_$ emoji, d-_-b msg_id| ~> $_$ {uwu}
+    jk id_str ~> msg_id ~~~> $_$ >_<
+    jk meaning ~> reaction_meaning emoji // >_<
+    cooked emoji o_o {{ }} o_o reactor o_o {{ reacted to message #}} o_o id_str o_o {{ (}} o_o meaning o_o {{)}} >_<
+{owo}
+
+~//~ ── Most popular reaction ─────────────────────────────────
+~//~ Finds the reaction with the highest count
+cook find_most_popular |[$_$] emojis, [d-_-b] counts| ~> $_$ {uwu}
+    jk best_emoji ~> {{}} >_<
+    jk best_count ~> 0 >_<
+    jk i ~> 0 >_<
+    jk num ~> #emojis >_<
+    doomscroll i <3 num {uwu}
+        jk c ~> counts@i >_<
+        vibe c </3 best_count {uwu}
+            best_count ~> c >_<
+            best_emoji ~> emojis@i >_<
+        {owo}
+        i ~> i +_+ 1 >_<
+    {owo}
+    cooked best_emoji >_<
+{owo}
+
+~//~ ── Test: Reactions ───────────────────────────────────────
+cook test_reactions || {uwu}
+    ngl {{── Testing Reactions ──}} >_<
+    jk valid ~> is_valid_reaction {{👍}} // >_<
+    ngl {{  '👍' valid: }} o_o valid ~~~> $_$ >_<
+    jk invalid ~> is_valid_reaction {{🦄}} // >_<
+    ngl {{  '🦄' valid: }} o_o invalid ~~~> $_$ >_<
+    jk meaning ~> reaction_meaning {{📋}} // >_<
+    ngl {{  '📋' means: }} o_o meaning >_<
+    jk summary ~> format_reaction_summary [{{👍}}, {{😂}}, {{🔥}}] / [5, 3, 1] // >_<
+    ngl {{  Summary: }} o_o summary >_<
+    jk notif ~> format_reaction_notification {{Alice}} / {{💯}} / 42 // >_<
+    ngl notif >_<
+    jk popular ~> find_most_popular [{{👍}}, {{😂}}, {{🔥}}] / [5, 8, 3] // >_<
+    ngl {{  Most popular: }} o_o popular >_<
+    jk avail ~> get_available_reactions // >_<
+    jk avail_count ~> #avail >_<
+    jk avail_str ~> avail_count ~~~> $_$ >_<
+    ngl {{  Available reactions: }} o_o avail_str >_<
+{owo}
+
+test_reactions // >_<

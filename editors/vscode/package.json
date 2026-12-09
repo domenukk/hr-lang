@@ -1,0 +1,129 @@
+{
+  "name": "hr-lang",
+  "displayName": "HR-Lang",
+  "description": "Syntax highlighting, snippets, and Language Server Protocol support for HR-Lang (.hr).",
+  "version": "0.1.0",
+  "publisher": "hr-lang",
+  "license": "MIT OR Apache-2.0",
+  "engines": {
+    "vscode": "^1.75.0"
+  },
+  "categories": [
+    "Programming Languages"
+  ],
+  "activationEvents": [
+    "onLanguage:hr"
+  ],
+  "main": "./out/extension.js",
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": "limited",
+      "restrictedConfigurations": [
+        "hrLang.serverPath",
+        "hrLang.args"
+      ]
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run compile",
+    "compile": "tsc -p ./"
+  },
+  "devDependencies": {
+    "@vscode/vsce": "3.6.0",
+    "typescript": "5.6.3"
+  },
+  "contributes": {
+    "languages": [
+      {
+        "id": "hr",
+        "aliases": [
+          "HR-Lang",
+          "hr"
+        ],
+        "extensions": [
+          ".hr"
+        ],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "hr",
+        "scopeName": "source.hr",
+        "path": "./syntaxes/hr.tmLanguage.json"
+      }
+    ],
+    "snippets": [
+      {
+        "language": "hr",
+        "path": "./snippets/hr.code-snippets"
+      }
+    ],
+    "commands": [
+      {
+        "command": "hrLang.insertEqual",
+        "title": "HR-Lang: Insert Equality Operator (==)"
+      },
+      {
+        "command": "hrLang.insertNotEqual",
+        "title": "HR-Lang: Insert Inequality Operator (!=)"
+      },
+      {
+        "command": "hrLang.restartServer",
+        "title": "HR-Lang: Restart Language Server"
+      }
+    ],
+    "keybindings": [
+      {
+        "command": "hrLang.insertEqual",
+        "key": "ctrl+alt+=",
+        "mac": "cmd+alt+=",
+        "when": "editorTextFocus && editorLangId == hr"
+      },
+      {
+        "command": "hrLang.insertNotEqual",
+        "key": "ctrl+shift+alt+1",
+        "mac": "cmd+shift+alt+1",
+        "when": "editorTextFocus && editorLangId == hr"
+      }
+    ],
+    "configuration": {
+      "title": "HR-Lang",
+      "properties": {
+        "hrLang.serverPath": {
+          "type": "string",
+          "scope": "machine",
+          "default": "hr-lang",
+          "description": "Path or executable name for the hr-lang binary."
+        },
+        "hrLang.args": {
+          "type": "array",
+          "scope": "machine",
+          "items": {
+            "type": "string"
+          },
+          "default": [
+            "lsp"
+          ],
+          "description": "Command-line arguments passed when starting the HR-Lang language server."
+        }
+      }
+    }
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/domenukk/hr-lang",
+    "directory": "editors/vscode"
+  },
+  "homepage": "https://github.com/domenukk/hr-lang/tree/main/editors/vscode",
+  "bugs": {
+    "url": "https://github.com/domenukk/hr-lang/issues"
+  },
+  "keywords": [
+    "hr-lang",
+    "lsp",
+    "syntax",
+    "snippets",
+    "programming-language"
+  ]
+}

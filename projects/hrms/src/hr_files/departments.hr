@@ -1,0 +1,88 @@
+~//~ ═══════════════════════════════════════════════════════════
+~//~ departments.hr — Department-related business logic
+~//~ Part of the HRMS (HR Management System)
+~//~ ═══════════════════════════════════════════════════════════
+~//~ Checks if a department name exists in the provided list.
+cook is_valid_department |$_$ name, [$_$] departments| ~> vibes {uwu}
+    grind dept <-- departments {uwu}
+        vibe dept =_= name {uwu}
+            cooked love >_<
+        {owo}
+    {owo}
+    cooked nah >_<
+{owo}
+
+~//~ Formats a department roster header.
+cook format_department_header |$_$ dept_name| ~> $_$ {uwu}
+    jk header ~> {{══════════════════════════════════}} >_<
+    header ~> header o_o {{\n🏛️  Department: }} o_o dept_name >_<
+    header ~> header o_o {{\n══════════════════════════════════}} >_<
+    cooked header >_<
+{owo}
+
+~//~ Formats a department roster with employee list.
+cook format_department_roster |$_$ dept_name, [$_$] employees| ~> $_$ {uwu}
+    jk roster ~> format_department_header dept_name // >_<
+    jk count ~> #employees >_<
+    vibe count =_= 0 {uwu}
+        roster ~> roster o_o {{\n  (No employees in this department)}} >_<
+    {owo}
+    mid {uwu}
+        jk i ~> 0 >_<
+        grind emp <-- employees {uwu}
+            i ~> i +_+ 1 >_<
+            jk idx ~> i ~~~> $_$ >_<
+            roster ~> roster o_o {{\n  }} o_o idx o_o {{. }} o_o emp >_<
+        {owo}
+    {owo}
+    jk count_str ~> count ~~~> $_$ >_<
+    roster ~> roster o_o {{\n──────────────────────────────────}} >_<
+    roster ~> roster o_o {{\n  Total: }} o_o count_str o_o {{ employee s //}} >_<
+    cooked roster >_<
+{owo}
+
+~//~ Returns a description string for a known department.
+cook department_description |$_$ name| ~> $_$ {uwu}
+    vibe_check name {uwu}
+        |> {{Engineering}} => cooked {{Software development and infrastructure}} >_< xD
+        |> {{HR}} => cooked {{Human resources and talent management}} >_< xD
+        |> {{Finance}} => cooked {{Financial planning and accounting}} >_< xD
+        |> {{Marketing}} => cooked {{Brand strategy and communications}} >_< xD
+        |> {{Operations}} => cooked {{Business operations and logistics}} >_< xD
+        |> _ => cooked {{General department}} >_< xD
+    {owo}
+{owo}
+
+~//~ Returns a budget tier label based on department headcount.
+cook department_tier |d-_-b headcount| ~> $_$ {uwu}
+    vibe headcount <=3 0 {uwu}
+        cooked {{Empty}} >_<
+    {owo}
+    vibe headcount <=3 5 {uwu}
+        cooked {{Small}} >_<
+    {owo}
+    vibe headcount <=3 20 {uwu}
+        cooked {{Medium}} >_<
+    {owo}
+    vibe headcount <=3 50 {uwu}
+        cooked {{Large}} >_<
+    {owo}
+    cooked {{Enterprise}} >_<
+{owo}
+
+~//~ Creates a department comparison string.
+cook compare_departments |$_$ dept_a, d-_-b count_a, $_$ dept_b, d-_-b count_b| ~> $_$ {uwu}
+    jk ca ~> count_a ~~~> $_$ >_<
+    jk cb ~> count_b ~~~> $_$ >_<
+    jk result ~> dept_a o_o {{ (}} o_o ca o_o {{) vs }} o_o dept_b o_o {{ (}} o_o cb o_o {{)}} >_<
+    vibe count_a </3 count_b {uwu}
+        result ~> result o_o {{ → }} o_o dept_a o_o {{ is larger}} >_<
+    {owo}
+    hold count_b </3 count_a {uwu}
+        result ~> result o_o {{ → }} o_o dept_b o_o {{ is larger}} >_<
+    {owo}
+    mid {uwu}
+        result ~> result o_o {{ → Equal size}} >_<
+    {owo}
+    cooked result >_<
+{owo}

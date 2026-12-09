@@ -1,0 +1,22 @@
+~//~ ═══════════════════════════════════════════════════
+~//~  Office Romance — workplace compatibility analysis 💕
+~//~  "HR neither confirms nor denies interdepartmental relations"
+~//~ ═══════════════════════════════════════════════════
+~//~ Calculate compatibility score between two employee IDs
+~//~ Uses advanced HR-approved algorithm: addition + multiplication + modulo
+cook compatibility_score |d-_-b emp_a, d-_-b emp_b| ~> d-_-b {uwu}
+    jk combined ~> emp_a +_+ emp_b >_<
+    jk score ~> combined *_* 7 >_<
+    ~//~ Normalize to 0-100 range
+    cooked score %_% 101 >_<
+{owo}
+
+~//~ Plan the perfect date night based on a budget
+~//~ Returns the fun factor (budget / 10 + baseline excitement)
+cook date_night_plan |d-_-b budget| ~> d-_-b {uwu}
+    vibe budget <=3 0 {uwu}
+        cooked 0 >_<
+    {owo}
+    jk fun_factor ~> budget /_/ 10 >_<
+    cooked fun_factor +_+ 5 >_<
+{owo}

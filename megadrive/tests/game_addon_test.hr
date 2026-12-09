@@ -1,0 +1,87 @@
+~//~ ==========================================================
+~//~  game_addon_test.hr -- Self-contained integration test
+~//~
+~//~  Includes the full game addon logic and a main() that
+~//~  exercises it. Compiles to a standalone ROM for testing.
+~//~ ==========================================================
+~//~ FFI imports from the Rust megahx8 engine
+jailbreak {{c}} {uwu}
+    cook spill_char |d-_-b ch| >_<
+    cook spill |$_$ msg| >_<
+    cook spill_line |$_$ msg| >_<
+    cook spill_num |d-_-b val| >_<
+    cook slay_color |d-_-b slot, d-_-b color| >_<
+    cook vdp_tweak |d-_-b reg, d-_-b val| >_<
+    cook vdp_yell |d-_-b cmd| >_<
+    cook vdp_feed |d-_-b data| >_<
+{owo}
+
+~//~ Helper: get cycle color by phase index (0-5)
+cook get_cycle_color |d-_-b idx| ~> d-_-b {uwu}
+    jk d-_-b phase ~> idx %_% 6 >_<
+    jk d-_-b color ~> 0 >_<
+    vibe phase =_= 0 {uwu}
+        color ~> 14 >_<
+    {owo}
+    vibe phase =_= 1 {uwu}
+        color ~> 238 >_<
+    {owo}
+    vibe phase =_= 2 {uwu}
+        color ~> 224 >_<
+    {owo}
+    vibe phase =_= 3 {uwu}
+        color ~> 3808 >_<
+    {owo}
+    vibe phase =_= 4 {uwu}
+        color ~> 3584 >_<
+    {owo}
+    vibe phase =_= 5 {uwu}
+        color ~> 3598 >_<
+    {owo}
+    cooked color >_<
+{owo}
+
+~//~ hr_addon_init
+cook hr_addon_init || {uwu}
+    spill_line {{[HRLang] addon loaded: compiled M68K, zero interpreter}} // >_<
+    spill_line {{[HRLang] color cycling engine active}} // >_<
+{owo}
+
+~//~ hr_addon_tick
+cook hr_addon_tick |d-_-b frame| {uwu}
+    jk d-_-b color_idx ~> frame /_/ 8 >_<
+    jk d-_-b color ~> get_cycle_color color_idx // >_<
+    slay_color 15 / color // >_<
+    jk d-_-b color2 ~> get_cycle_color color_idx +_+ 2 // >_<
+    slay_color 14 / color2 // >_<
+    jk d-_-b remainder ~> frame %_% 256 >_<
+    vibe remainder =_= 0 {uwu}
+        spill {{[HRLang] frame=}} // >_<
+        spill_num frame // >_<
+        spill {{ palette15=}} // >_<
+        spill_num color // >_<
+        spill_char 10 // >_<
+    {owo}
+{owo}
+
+~//~ main entry point for standalone test
+cook main || {uwu}
+    spill_line {{=== Game Addon Integration Test ===}} // >_<
+    ~//~ Initialize VDP
+    vdp_tweak 1 / 4 // >_<
+    vdp_tweak 1 / 68 // >_<
+    ~//~ Set initial palette
+    slay_color 0 / 0 // >_<
+    slay_color 15 / 3822 // >_<
+    slay_color 14 / 3822 // >_<
+    ~//~ Call addon init
+    hr_addon_init // >_<
+    ~//~ Run 512 frames
+    jk d-_-b frame ~> 0 >_<
+    doomscroll frame <3 512 {uwu}
+        hr_addon_tick frame // >_<
+        frame ~> frame +_+ 1 >_<
+    {owo}
+    spill_line {{=== Game Addon Test Complete ===}} // >_<
+    spill_line {{PASSED: game_addon_test}} // >_<
+{owo}

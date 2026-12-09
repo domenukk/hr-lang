@@ -1,0 +1,41 @@
+~//~ ═══════════════════════════════════════════════════
+~//~  🗿 HR-Lang Rizz Demo — Inline Template Edition
+~//~  Crafting prompts with maximum charisma 💅
+~//~ ═══════════════════════════════════════════════════
+~//~ Step 1: Create a template from raw source text.
+~//~ Templates are like system prompts — craft them carefully.
+jk tmpl_src ~> {{{---
+params:
+  - name = str
+  - role = str
+---
+Welcome {{ name }}, our new {{ role }}!}}} >_<
+
+jk result ~> rizz' ayo tmpl_src // >_<
+
+vibe_check result {uwu}
+    |> nice(tmpl) => {uwu}
+        ~//~ Step 2: Create a fresh context — stock, ready to customize
+        jk ctx ~> rizz' blank // >_<
+        ~//~ Step 3: Put values on the context ✨
+        rizz' put_on ctx / {{name}} / {{Alex Rivera}} // >_<
+        rizz' put_on ctx / {{role}} / {{Senior VP of Vibes}} // >_<
+        ~//~ Step 4: Flex! Render that template with maximum rizz 💪
+        jk output ~> rizz' flex tmpl / ctx // >_<
+        ngl output >_<
+        ~//~ Peek at the template's inner metadata 🔭
+        jk info ~> rizz' peek_at tmpl // >_<
+        ngl info >_<
+        ~//~ Clean up — dump both handles 🗑️
+        rizz' dump ctx // >_<
+        rizz' dump tmpl // >_<
+    {owo} xD
+    |> dang(e) => {uwu}
+        ngl {{💥 Template ayo failed:}} >_<
+        ngl e >_<
+    {owo} xD
+{owo}
+
+ngl {{}} >_<
+
+ngl {{=== Done! Rizz deployed successfully. 😎 ===}} >_<

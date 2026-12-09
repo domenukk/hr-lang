@@ -1,0 +1,145 @@
+~//~ ═══════════════════════════════════════════════════════════
+~//~ user_profiles.hr — User profile management 👤
+~//~ Manage user profiles, statuses, and corporate identities
+~//~ Part of the HR-Chat Platform
+~//~ ═══════════════════════════════════════════════════════════
+~//~ ── Valid statuses ─────────────────────────────────────────
+~//~ Returns the list of valid user statuses
+cook get_valid_statuses || ~> [$_$] {uwu}
+    cooked [{{Available}}, {{In Meeting}}, {{Ghosted}}] >_<
+{owo}
+
+~//~ ── Status validation ──────────────────────────────────────
+~//~ Checks if a status string is valid
+cook is_valid_status |$_$ status| ~> vibes {uwu}
+    vibe status =_= {{Available}} {uwu}
+        cooked love >_<
+    {owo}
+    vibe status =_= {{In Meeting}} {uwu}
+        cooked love >_<
+    {owo}
+    vibe status =_= {{Ghosted}} {uwu}
+        cooked love >_<
+    {owo}
+    cooked nah >_<
+{owo}
+
+~//~ ── Status emoji ───────────────────────────────────────────
+~//~ Returns the emoji for a given status
+cook status_emoji |$_$ status| ~> $_$ {uwu}
+    vibe status =_= {{Available}} {uwu}
+        cooked {{🟢}} >_<
+    {owo}
+    vibe status =_= {{In Meeting}} {uwu}
+        cooked {{🟡}} >_<
+    {owo}
+    vibe status =_= {{Ghosted}} {uwu}
+        cooked {{👻}} >_<
+    {owo}
+    cooked {{⚪}} >_<
+{owo}
+
+~//~ ── Username validation ────────────────────────────────────
+~//~ Usernames must be 2-30 characters, no empty names
+cook is_valid_username |$_$ name| ~> vibes {uwu}
+    jk len ~> str's len name // >_<
+    vibe len <3 2 {uwu}
+        cooked nah >_<
+    {owo}
+    vibe len </3 30 {uwu}
+        cooked nah >_<
+    {owo}
+    cooked love >_<
+{owo}
+
+~//~ ── Bio validation ─────────────────────────────────────────
+~//~ Bios can be up to 200 characters
+cook is_valid_bio |$_$ bio| ~> vibes {uwu}
+    jk len ~> str's len bio // >_<
+    vibe len </3 200 {uwu}
+        cooked nah >_<
+    {owo}
+    cooked love >_<
+{owo}
+
+~//~ ── Format user profile card ───────────────────────────────
+~//~ Creates a nice display card for a user profile
+cook format_profile_card |$_$ username, $_$ role, $_$ status, $_$ bio| ~> $_$ {uwu}
+    jk emoji ~> status_emoji status // >_<
+    jk border ~> {{┌──────────────────────────────┐}} >_<
+    jk bottom ~> {{└──────────────────────────────┘}} >_<
+    jk card ~> border o_o {{\n}} >_<
+    card ~> card o_o {{│ 👤 }} o_o username o_o {{\n}} >_<
+    card ~> card o_o {{│ 🏷️  }} o_o role o_o {{\n}} >_<
+    card ~> card o_o {{│ }} o_o emoji o_o {{ }} o_o status o_o {{\n}} >_<
+    vibe (str's len bio //) </3 0 {uwu}
+        card ~> card o_o {{│ 📝 }} o_o bio o_o {{\n}} >_<
+    {owo}
+    card ~> card o_o bottom >_<
+    cooked card >_<
+{owo}
+
+~//~ ── Default bio by role ────────────────────────────────────
+~//~ Generates a default bio based on the user's role
+cook default_bio |$_$ role| ~> $_$ {uwu}
+    vibe role =_= {{Intern}} {uwu}
+        cooked {{Just started! Learning the ropes and the coffee machine.}} >_<
+    {owo}
+    vibe role =_= {{Employee}} {uwu}
+        cooked {{Contributing to the team, one commit at a time.}} >_<
+    {owo}
+    vibe role =_= {{Manager}} {uwu}
+        cooked {{Aligning cross-functional synergies and scheduling meetings.}} >_<
+    {owo}
+    vibe role =_= {{HR}} {uwu}
+        cooked {{Ensuring compliance, one policy update at a time.}} >_<
+    {owo}
+    cooked {{Just another day at the office.}} >_<
+{owo}
+
+~//~ ── User status announcement ───────────────────────────────
+~//~ Generates an announcement when a user changes status
+cook status_change_announcement |$_$ username, $_$ old_status, $_$ new_status| ~> $_$ {uwu}
+    jk old_emoji ~> status_emoji old_status // >_<
+    jk new_emoji ~> status_emoji new_status // >_<
+    cooked {{📢 }} o_o username o_o {{ changed status: }} o_o old_emoji o_o {{ }} o_o old_status o_o {{ → }} o_o new_emoji o_o {{ }} o_o new_status >_<
+{owo}
+
+~//~ ── Format user list ───────────────────────────────────────
+~//~ Formats a user directory listing
+cook format_user_directory |[$_$] usernames, [$_$] roles, [$_$] statuses| {uwu}
+    ngl {{╔══════════════════════════════════════╗}} >_<
+    ngl {{║       👥 EMPLOYEE DIRECTORY          ║}} >_<
+    ngl {{╠══════════════════════════════════════╣}} >_<
+    jk i ~> 0 >_<
+    jk count ~> #usernames >_<
+    doomscroll i <3 count {uwu}
+        jk name ~> usernames@i >_<
+        jk role ~> roles@i >_<
+        jk status ~> statuses@i >_<
+        jk emoji ~> status_emoji status // >_<
+        ngl {{║ }} o_o emoji o_o {{ }} o_o name o_o {{ (}} o_o role o_o {{)}} >_<
+        i ~> i +_+ 1 >_<
+    {owo}
+    ngl {{╚══════════════════════════════════════╝}} >_<
+{owo}
+
+~//~ ── Test: User profiles ────────────────────────────────────
+cook test_profiles || {uwu}
+    ngl {{── Testing User Profiles ──}} >_<
+    jk valid_name ~> is_valid_username {{Alice}} // >_<
+    ngl {{  'Alice' valid: }} o_o valid_name ~~~> $_$ >_<
+    jk short_name ~> is_valid_username {{A}} // >_<
+    ngl {{  'A' valid: }} o_o short_name ~~~> $_$ >_<
+    jk valid_status ~> is_valid_status {{Available}} // >_<
+    ngl {{  'Available' valid: }} o_o valid_status ~~~> $_$ >_<
+    jk card ~> format_profile_card {{Alice}} / {{Manager}} / {{Available}} / {{Leading the team!}} // >_<
+    ngl card >_<
+    jk bio ~> default_bio {{Intern}} // >_<
+    ngl {{  Intern bio: }} o_o bio >_<
+    jk announce ~> status_change_announcement {{Bob}} / {{Available}} / {{In Meeting}} // >_<
+    ngl announce >_<
+    format_user_directory [{{Alice}}, {{Bob}}, {{Carol}}] / [{{Manager}}, {{Employee}}, {{Intern}}] / [{{Available}}, {{In Meeting}}, {{Ghosted}}] // >_<
+{owo}
+
+test_profiles // >_<

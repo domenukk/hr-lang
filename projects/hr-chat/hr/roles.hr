@@ -1,0 +1,205 @@
+~//~ ═══════════════════════════════════════════════════════════
+~//~ roles.hr — User roles and permission system 🏷️
+~//~ Corporate hierarchy: Intern → Employee → Manager → HR
+~//~ Part of the HR-Chat Platform
+~//~ ═══════════════════════════════════════════════════════════
+~//~ ── Valid roles ────────────────────────────────────────────
+~//~ Returns the list of valid corporate roles
+cook get_valid_roles || ~> [$_$] {uwu}
+    cooked [{{Intern}}, {{Employee}}, {{Manager}}, {{HR}}] >_<
+{owo}
+
+~//~ ── Role validation ────────────────────────────────────────
+~//~ Checks if a role string is valid
+cook is_valid_role |$_$ role| ~> vibes {uwu}
+    vibe role =_= {{Intern}} {uwu}
+        cooked love >_<
+    {owo}
+    vibe role =_= {{Employee}} {uwu}
+        cooked love >_<
+    {owo}
+    vibe role =_= {{Manager}} {uwu}
+        cooked love >_<
+    {owo}
+    vibe role =_= {{HR}} {uwu}
+        cooked love >_<
+    {owo}
+    cooked nah >_<
+{owo}
+
+~//~ ── Permission level ──────────────────────────────────────
+~//~ Returns the numeric permission level for a role (1-4)
+cook permission_level |$_$ role| ~> d-_-b {uwu}
+    vibe role =_= {{Intern}} {uwu}
+        cooked 1 >_<
+    {owo}
+    vibe role =_= {{Employee}} {uwu}
+        cooked 2 >_<
+    {owo}
+    vibe role =_= {{Manager}} {uwu}
+        cooked 3 >_<
+    {owo}
+    vibe role =_= {{HR}} {uwu}
+        cooked 4 >_<
+    {owo}
+    cooked 0 >_<
+{owo}
+
+~//~ ── Role display name ─────────────────────────────────────
+~//~ Returns a fancy display name with emoji
+cook role_display |$_$ role| ~> $_$ {uwu}
+    vibe role =_= {{Intern}} {uwu}
+        cooked {{🐣 Intern}} >_<
+    {owo}
+    vibe role =_= {{Employee}} {uwu}
+        cooked {{👔 Employee}} >_<
+    {owo}
+    vibe role =_= {{Manager}} {uwu}
+        cooked {{🎩 Manager}} >_<
+    {owo}
+    vibe role =_= {{HR}} {uwu}
+        cooked {{👁️ HR}} >_<
+    {owo}
+    cooked {{❓ Unknown}} >_<
+{owo}
+
+~//~ ── Can create rooms ──────────────────────────────────────
+~//~ Interns cannot create rooms
+cook can_create_rooms |$_$ role| ~> vibes {uwu}
+    jk level ~> permission_level role // >_<
+    vibe level <=3 1 {uwu}
+        cooked nah >_<
+    {owo}
+    cooked love >_<
+{owo}
+
+~//~ ── Can moderate ──────────────────────────────────────────
+~//~ Only managers and HR can moderate
+cook can_moderate_role |$_$ role| ~> vibes {uwu}
+    jk level ~> permission_level role // >_<
+    vibe level <3 3 {uwu}
+        cooked nah >_<
+    {owo}
+    cooked love >_<
+{owo}
+
+~//~ ── Can send private messages ─────────────────────────────
+~//~ Interns can't send private messages
+cook can_send_pm |$_$ role| ~> vibes {uwu}
+    jk level ~> permission_level role // >_<
+    vibe level <3 2 {uwu}
+        cooked nah >_<
+    {owo}
+    cooked love >_<
+{owo}
+
+~//~ ── Can access executive lounge ───────────────────────────
+~//~ Only managers and HR
+cook can_access_executive |$_$ role| ~> vibes {uwu}
+    jk level ~> permission_level role // >_<
+    vibe level <3 3 {uwu}
+        cooked nah >_<
+    {owo}
+    cooked love >_<
+{owo}
+
+~//~ ── Can post in announcements ─────────────────────────────
+~//~ Only HR can post in the announcements channel
+cook can_post_announcements |$_$ role| ~> vibes {uwu}
+    vibe role =_= {{HR}} {uwu}
+        cooked love >_<
+    {owo}
+    cooked nah >_<
+{owo}
+
+~//~ ── Role hierarchy check ──────────────────────────────────
+~//~ Checks if role_a outranks role_b
+cook outranks |$_$ role_a, $_$ role_b| ~> vibes {uwu}
+    jk level_a ~> permission_level role_a // >_<
+    jk level_b ~> permission_level role_b // >_<
+    vibe level_a </3 level_b {uwu}
+        cooked love >_<
+    {owo}
+    cooked nah >_<
+{owo}
+
+~//~ ── Format role badge ─────────────────────────────────────
+~//~ Creates a visual badge for a role
+cook format_role_badge |$_$ role| ~> $_$ {uwu}
+    jk display ~> role_display role // >_<
+    jk level ~> permission_level role // >_<
+    jk level_str ~> level ~~~> $_$ >_<
+    cooked {{[}} o_o display o_o {{ | Lvl }} o_o level_str o_o {{]}} >_<
+{owo}
+
+~//~ ── Format permissions summary ────────────────────────────
+~//~ Lists what a role can and cannot do
+cook format_permissions |$_$ role| ~> $_$ {uwu}
+    jk display ~> role_display role // >_<
+    jk summary ~> {{Permissions for }} o_o display o_o {{:\n}} >_<
+    jk create ~> can_create_rooms role // >_<
+    vibe create =_= love {uwu}
+        summary ~> summary o_o {{  ✅ Create rooms\n}} >_<
+    {owo}
+    mid {uwu}
+        summary ~> summary o_o {{  ❌ Create rooms\n}} >_<
+    {owo}
+    jk moderate ~> can_moderate_role role // >_<
+    vibe moderate =_= love {uwu}
+        summary ~> summary o_o {{  ✅ Moderate messages\n}} >_<
+    {owo}
+    mid {uwu}
+        summary ~> summary o_o {{  ❌ Moderate messages\n}} >_<
+    {owo}
+    jk pm ~> can_send_pm role // >_<
+    vibe pm =_= love {uwu}
+        summary ~> summary o_o {{  ✅ Send private messages\n}} >_<
+    {owo}
+    mid {uwu}
+        summary ~> summary o_o {{  ❌ Send private messages\n}} >_<
+    {owo}
+    jk exec ~> can_access_executive role // >_<
+    vibe exec =_= love {uwu}
+        summary ~> summary o_o {{  ✅ Access Executive Lounge\n}} >_<
+    {owo}
+    mid {uwu}
+        summary ~> summary o_o {{  ❌ Access Executive Lounge\n}} >_<
+    {owo}
+    jk announce ~> can_post_announcements role // >_<
+    vibe announce =_= love {uwu}
+        summary ~> summary o_o {{  ✅ Post announcements}} >_<
+    {owo}
+    mid {uwu}
+        summary ~> summary o_o {{  ❌ Post announcements}} >_<
+    {owo}
+    cooked summary >_<
+{owo}
+
+~//~ ── Test: Roles and Permissions ───────────────────────────
+cook test_roles || {uwu}
+    ngl {{── Testing Roles & Permissions ──}} >_<
+    jk roles ~> get_valid_roles // >_<
+    ngl {{Valid roles:}} >_<
+    jk i ~> 0 >_<
+    jk count ~> #roles >_<
+    doomscroll i <3 count {uwu}
+        jk role ~> roles@i >_<
+        jk badge ~> format_role_badge role // >_<
+        ngl {{  }} o_o badge >_<
+        i ~> i +_+ 1 >_<
+    {owo}
+    ngl {{}} >_<
+    ngl {{Permission summaries:}} >_<
+    jk intern_perms ~> format_permissions {{Intern}} // >_<
+    ngl intern_perms >_<
+    ngl {{}} >_<
+    jk hr_perms ~> format_permissions {{HR}} // >_<
+    ngl hr_perms >_<
+    ngl {{}} >_<
+    jk ranks ~> outranks {{Manager}} / {{Intern}} // >_<
+    ngl {{Manager outranks Intern: }} o_o ranks ~~~> $_$ >_<
+    jk ranks2 ~> outranks {{Intern}} / {{Manager}} // >_<
+    ngl {{Intern outranks Manager: }} o_o ranks2 ~~~> $_$ >_<
+{owo}
+
+test_roles // >_<

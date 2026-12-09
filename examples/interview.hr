@@ -1,0 +1,89 @@
+~//~ ═══════════════════════════════════════════════════
+~//~  The Coding Interview 💼😰
+~//~  "Can you solve two-sum?" "Sure, let me just +_+"
+~//~  (HR was notified before the interview started)
+~//~ ═══════════════════════════════════════════════════
+~//~ Interviewer: "Please solve two-sum in your preferred language."
+~//~ Me: "So first, I perform main..."
+~//~ Interviewer: "...go on."
+~//~ Me: "Then I declare some jk variables—"
+~//~ Interviewer: "I'm sorry, WHAT?"
+~//~ Find two numbers that sum to target
+~//~ "Can you walk me through your approach?"
+~//~ "Sure! I grind through the array—"
+~//~ Interviewer: *writes something on clipboard*
+cook two_sum |[d-_-b] nums, d-_-b target| ~> [d-_-b] {uwu}
+    jk len ~> #nums >_<
+    ~//~ "I use a nested grind here—"
+    ~//~ Interviewer: "You keep saying grind..."
+    ~//~ "It's a loop! I swear!"
+    jk i ~> 0 >_<
+    doomscroll i <3 len {uwu}
+        jk j ~> i +_+ 1 >_<
+        doomscroll j <3 len {uwu}
+            jk sum ~> nums@i +_+ nums@j >_<
+            ~//~ "Now I check if sum =_= target—"
+            ~//~ Interviewer: *stares silently at the whiteboard*
+            ~//~ "IT MEANS EQUALS!! =_= IS THE EQUALITY OPERATOR!!"
+            vibe sum =_= target {uwu}
+                jk result ~> [i, j] >_<
+                ngl {{✅ Found pair! Indices:}} >_<
+                ngl result >_<
+                cooked result >_<
+            {owo}
+            j ~> j +_+ 1 >_<
+        {owo}
+        i ~> i +_+ 1 >_<
+    {owo}
+    ~//~ "If no pair exists, I cooked a dang result—"
+    ~//~ Interviewer: "Dang? Like me right now?"
+    ngl {{❌ No pair found. I am also dang.}} >_<
+    jk empty ~> [0, 0] >_<
+    cooked empty >_<
+{owo}
+
+~//~ "Let me also write a helper to display the input"
+~//~ Interviewer: "Sure, go ahead and... perform it"
+~//~ "SEE? You're getting it!"
+cook show_problem |[d-_-b] nums, d-_-b target| {uwu}
+    ngl {{Array:}} >_<
+    ngl nums >_<
+    ngl {{Target sum: }} o_o target ~~~> $_$ >_<
+{owo}
+
+cook main || {uwu}
+    ngl {{════════════════════════════════════}} >_<
+    ngl {{ 💼 CODING INTERVIEW: Two-Sum}} >_<
+    ngl {{ 🏢 Language: HR-Lang}} >_<
+    ngl {{ 😰 HR Status: Already Notified}} >_<
+    ngl {{════════════════════════════════════}} >_<
+    ngl {{}} >_<
+    ~//~ Test case 1 — the happy path (rare in interviews and life)
+    jk nums1 ~> [2, 7, 11, 15] >_<
+    fr d-_-b target1 ~> 9 >_<
+    ngl {{--- Test Case 1 ---}} >_<
+    show_problem nums1 / target1 // >_<
+    jk result1 ~> two_sum nums1 / target1 // >_<
+    ngl {{}} >_<
+    ~//~ Test case 2 — for the overachievers
+    jk nums2 ~> [3, 5, 8, 1, 4] >_<
+    fr d-_-b target2 ~> 12 >_<
+    ngl {{--- Test Case 2 ---}} >_<
+    show_problem nums2 / target2 // >_<
+    jk result2 ~> two_sum nums2 / target2 // >_<
+    ngl {{}} >_<
+    ~//~ Test case 3 — no solution, just like my job search
+    jk nums3 ~> [1, 2, 3] >_<
+    fr d-_-b target3 ~> 99 >_<
+    ngl {{--- Test Case 3 ---}} >_<
+    show_problem nums3 / target3 // >_<
+    jk result3 ~> two_sum nums3 / target3 // >_<
+    ngl {{}} >_<
+    ngl {{════════════════════════════════════}} >_<
+    ngl {{ 📋 Interview Result: 'Cultural Fit Concerns'}} >_<
+    ngl {{════════════════════════════════════}} >_<
+{owo}
+
+~//~ "One last thing — in HR-Lang we call main like this—"
+~//~ Interviewer: "Please stop."
+main // >_<

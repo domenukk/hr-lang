@@ -1,0 +1,114 @@
+~//~ ═══════════════════════════════════════════════════════════
+~//~ private_messages.hr — Private/direct messaging logic 💬
+~//~ For those conversations that don't need the whole office
+~//~ Part of the HR-Chat Platform
+~//~ ═══════════════════════════════════════════════════════════
+~//~ ── Can send DM ───────────────────────────────────────────
+~//~ Checks if a user's role allows sending DMs
+cook can_send_dm |$_$ sender_role| ~> vibes {uwu}
+    vibe sender_role =_= {{Intern}} {uwu}
+        cooked nah >_<
+    {owo}
+    cooked love >_<
+{owo}
+
+~//~ ── Format DM ─────────────────────────────────────────────
+~//~ Formats a private message for display
+cook format_dm |$_$ sender, $_$ recipient, $_$ content, d-_-b ts| ~> $_$ {uwu}
+    jk ts_str ~> ts ~~~> $_$ >_<
+    cooked {{💬 [DM T+}} o_o ts_str o_o {{] }} o_o sender o_o {{ → }} o_o recipient o_o {{: }} o_o content >_<
+{owo}
+
+~//~ ── Format DM notification ────────────────────────────────
+~//~ Notification sent when you receive a DM
+cook format_dm_received |$_$ sender, $_$ preview| ~> $_$ {uwu}
+    cooked {{💬 New message from }} o_o sender o_o {{: }} o_o preview >_<
+{owo}
+
+~//~ ── DM thread header ──────────────────────────────────────
+~//~ Header shown at the top of a DM conversation
+cook format_dm_header |$_$ user_a, $_$ user_b| ~> $_$ {uwu}
+    jk header ~> {{╔══════════════════════════════════════╗\n}} >_<
+    header ~> header o_o {{║  💬 Direct Messages\n}} >_<
+    header ~> header o_o {{║  }} o_o user_a o_o {{ ↔ }} o_o user_b o_o {{\n}} >_<
+    header ~> header o_o {{╚══════════════════════════════════════╝}} >_<
+    cooked header >_<
+{owo}
+
+~//~ ── DM read receipt ───────────────────────────────────────
+~//~ Formats a read receipt confirmation
+cook format_read_receipt |$_$ reader, d-_-b msg_id| ~> $_$ {uwu}
+    jk id_str ~> msg_id ~~~> $_$ >_<
+    cooked {{✓✓ }} o_o reader o_o {{ read message #}} o_o id_str >_<
+{owo}
+
+~//~ ── Self-DM check ─────────────────────────────────────────
+~//~ Can't DM yourself (that's just a diary)
+cook is_self_dm |$_$ sender, $_$ recipient| ~> vibes {uwu}
+    vibe sender =_= recipient {uwu}
+        cooked love >_<
+    {owo}
+    cooked nah >_<
+{owo}
+
+~//~ ── DM blocked check ──────────────────────────────────────
+~//~ HR can DM anyone; others respect status
+cook is_dm_blocked |$_$ recipient_status, $_$ sender_role| ~> vibes {uwu}
+    ~//~ HR can always DM
+    vibe sender_role =_= {{HR}} {uwu}
+        cooked nah >_<
+    {owo}
+    ~//~ Ghosted users block non-HR DMs
+    vibe recipient_status =_= {{Ghosted}} {uwu}
+        cooked love >_<
+    {owo}
+    cooked nah >_<
+{owo}
+
+~//~ ── DM blocked message ────────────────────────────────────
+~//~ Message shown when a DM is blocked
+cook dm_blocked_message |$_$ recipient| ~> $_$ {uwu}
+    cooked {{❌ Cannot send DM to }} o_o recipient o_o {{ — they are currently ghosting the office}} >_<
+{owo}
+
+~//~ ── Format DM summary ────────────────────────────────────
+~//~ Summary of DM conversation stats
+cook format_dm_summary |$_$ partner, d-_-b msg_count, d-_-b unread| ~> $_$ {uwu}
+    jk count_str ~> msg_count ~~~> $_$ >_<
+    jk unread_str ~> unread ~~~> $_$ >_<
+    jk summary ~> {{💬 }} o_o partner >_<
+    summary ~> summary o_o {{ — }} o_o count_str o_o {{ messages}} >_<
+    vibe unread </3 0 {uwu}
+        summary ~> summary o_o {{ (}} o_o unread_str o_o {{ unread)}} >_<
+    {owo}
+    cooked summary >_<
+{owo}
+
+~//~ ── Test: Private Messages ────────────────────────────────
+cook test_private_messages || {uwu}
+    ngl {{── Testing Private Messages ──}} >_<
+    jk can ~> can_send_dm {{Employee}} // >_<
+    ngl {{  Employee can DM: }} o_o can ~~~> $_$ >_<
+    jk cant ~> can_send_dm {{Intern}} // >_<
+    ngl {{  Intern can DM: }} o_o cant ~~~> $_$ >_<
+    jk dm ~> format_dm {{Alice}} / {{Bob}} / {{Hey, got a minute?}} / 42 // >_<
+    ngl dm >_<
+    jk header ~> format_dm_header {{Alice}} / {{Bob}} // >_<
+    ngl header >_<
+    jk receipt ~> format_read_receipt {{Bob}} / 5 // >_<
+    ngl receipt >_<
+    jk self_check ~> is_self_dm {{Alice}} / {{Alice}} // >_<
+    ngl {{  Self-DM check: }} o_o self_check ~~~> $_$ >_<
+    jk blocked ~> is_dm_blocked {{Ghosted}} / {{Employee}} // >_<
+    ngl {{  Ghosted blocks Employee: }} o_o blocked ~~~> $_$ >_<
+    jk hr_bypass ~> is_dm_blocked {{Ghosted}} / {{HR}} // >_<
+    ngl {{  Ghosted blocks HR: }} o_o hr_bypass ~~~> $_$ >_<
+    jk blocked_msg ~> dm_blocked_message {{Carol}} // >_<
+    ngl blocked_msg >_<
+    jk summary ~> format_dm_summary {{Bob}} / 15 / 3 // >_<
+    ngl summary >_<
+    jk summary_read ~> format_dm_summary {{Carol}} / 8 / 0 // >_<
+    ngl summary_read >_<
+{owo}
+
+test_private_messages // >_<

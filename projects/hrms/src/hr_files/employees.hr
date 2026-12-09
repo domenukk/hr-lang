@@ -1,0 +1,109 @@
+~//~ ═══════════════════════════════════════════════════════════
+~//~ employees.hr — Employee validation and formatting utilities
+~//~ Part of the HRMS (HR Management System)
+~//~ ═══════════════════════════════════════════════════════════
+~//~ Validates that a salary value is within acceptable range.
+~//~ Must be positive and not exceed 10,000,000.
+cook validate_salary |d-__-b salary| ~> vibes {uwu}
+    vibe salary <=3 0.0 {uwu}
+        cooked nah >_<
+    {owo}
+    vibe salary </3 10000000.0 {uwu}
+        cooked nah >_<
+    {owo}
+    cooked love >_<
+{owo}
+
+~//~ Formats an employee record as a displayable string.
+cook format_employee |$_$ name, $_$ role, $_$ dept, d-__-b salary| ~> $_$ {uwu}
+    jk result ~> {{👤 }} o_o name o_o {{ — }} o_o role o_o {{ in }} o_o dept >_<
+    jk salary_str ~> salary ~~~> $_$ >_<
+    result ~> result o_o {{ | 💰 $}} o_o salary_str >_<
+    cooked result >_<
+{owo}
+
+~//~ Converts a numeric status code to a human-readable label.
+~//~ 0 = Active, 1 = Terminated, 2 = On Leave
+cook employee_status_label |d-_-b status| ~> $_$ {uwu}
+    vibe_check status {uwu}
+        |> 0 => cooked {{Active}} >_< xD
+        |> 1 => cooked {{Terminated}} >_< xD
+        |> 2 => cooked {{On Leave}} >_< xD
+        |> _ => cooked {{Unknown}} >_< xD
+    {owo}
+{owo}
+
+~//~ Calculates years of service (seniority).
+cook calculate_seniority |d-_-b hire_year, d-_-b current_year| ~> d-_-b {uwu}
+    vibe current_year <3 hire_year {uwu}
+        cooked 0 >_<
+    {owo}
+    cooked current_year -_- hire_year >_<
+{owo}
+
+~//~ Creates a formatted employee summary card.
+cook employee_summary_card |$_$ name, $_$ role, $_$ dept, d-__-b salary, d-_-b seniority| ~> $_$ {uwu}
+    jk card ~> {{┌──────────────────────────────┐}} >_<
+    card ~> card o_o {{\n│ Employee Summary Card        │}} >_<
+    card ~> card o_o {{\n├──────────────────────────────┤}} >_<
+    card ~> card o_o {{\n│ Name: }} o_o name >_<
+    card ~> card o_o {{\n│ Role: }} o_o role >_<
+    card ~> card o_o {{\n│ Dept: }} o_o dept >_<
+    jk sal_str ~> salary ~~~> $_$ >_<
+    card ~> card o_o {{\n│ Salary: $}} o_o sal_str >_<
+    jk sen_str ~> seniority ~~~> $_$ >_<
+    card ~> card o_o {{\n│ Seniority: }} o_o sen_str o_o {{ years}} >_<
+    card ~> card o_o {{\n└──────────────────────────────┘}} >_<
+    cooked card >_<
+{owo}
+
+~//~ Checks if a role is a management position.
+cook is_management_role |$_$ role| ~> vibes {uwu}
+    vibe role =_= {{Manager}} {uwu}
+        cooked love >_<
+    {owo}
+    vibe role =_= {{Director}} {uwu}
+        cooked love >_<
+    {owo}
+    vibe role =_= {{VP}} {uwu}
+        cooked love >_<
+    {owo}
+    vibe role =_= {{CTO}} {uwu}
+        cooked love >_<
+    {owo}
+    vibe role =_= {{CEO}} {uwu}
+        cooked love >_<
+    {owo}
+    cooked nah >_<
+{owo}
+
+~//~ Generates a short employee ID badge string.
+cook format_id_badge |d-_-b id, $_$ name, $_$ dept| ~> $_$ {uwu}
+    jk id_str ~> id ~~~> $_$ >_<
+    jk badge ~> {{[ID:}} o_o id_str o_o {{] }} o_o name o_o {{ (}} o_o dept o_o {{)}} >_<
+    cooked badge >_<
+{owo}
+
+~//~ Returns a greeting message based on the time of day.
+~//~ hour: 0-23
+cook time_greeting |d-_-b hour| ~> $_$ {uwu}
+    vibe hour <3 12 {uwu}
+        cooked {{Good morning}} >_<
+    {owo}
+    vibe hour <3 17 {uwu}
+        cooked {{Good afternoon}} >_<
+    {owo}
+    cooked {{Good evening}} >_<
+{owo}
+
+~//~ Validates employee name length (2-100 characters).
+cook validate_employee_name |$_$ name| ~> vibes {uwu}
+    jk len ~> str's len name // >_<
+    vibe len <3 2 {uwu}
+        cooked nah >_<
+    {owo}
+    vibe len </3 100 {uwu}
+        cooked nah >_<
+    {owo}
+    cooked love >_<
+{owo}

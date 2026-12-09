@@ -1,0 +1,126 @@
+~//~ ═══════════════════════════════════════════════════════════
+~//~ commands.hr — Chat command processing 🤖
+~//~ Slash commands like /status, /help, /rooms
+~//~ Part of the HR-Chat Platform
+~//~ ═══════════════════════════════════════════════════════════
+~//~ ── Check if message is a command ─────────────────────────
+~//~ Commands start with /
+cook is_command |$_$ content| ~> vibes {uwu}
+    vibe (str's len content //) <3 1 {uwu}
+        cooked nah >_<
+    {owo}
+    vibe (str's contains content / {{/}} //) =_= love {uwu}
+        ~//~ Check if it starts with /
+        jk parts ~> str's split content / {{/}} // >_<
+        jk first ~> parts@0 >_<
+        vibe (str's len first //) =_= 0 {uwu}
+            cooked love >_<
+        {owo}
+    {owo}
+    cooked nah >_<
+{owo}
+
+~//~ ── Available commands ────────────────────────────────────
+~//~ Returns the list of available slash commands
+cook get_available_commands || ~> [$_$] {uwu}
+    cooked [{{/help}}, {{/status}}, {{/rooms}}, {{/users}}, {{/me}}, {{/memo}}, {{/shrug}}, {{/tableflip}}, {{/nick}}, {{/clear}}] >_<
+{owo}
+
+~//~ ── Help text ─────────────────────────────────────────────
+~//~ Returns the help text for all commands
+cook command_help || ~> $_$ {uwu}
+    jk help ~> {{📚 Available Commands:\n}} >_<
+    help ~> help o_o {{═══════════════════════════════════════\n}} >_<
+    help ~> help o_o {{  /help          Show this help message\n}} >_<
+    help ~> help o_o {{  /status <s>    Set status (available/in-meeting/ghosted)\n}} >_<
+    help ~> help o_o {{  /rooms         List all rooms\n}} >_<
+    help ~> help o_o {{  /users         List online users\n}} >_<
+    help ~> help o_o {{  /me <action>   Perform an action\n}} >_<
+    help ~> help o_o {{  /memo <text>   Send as interoffice memo\n}} >_<
+    help ~> help o_o {{  /shrug         ¯\\_(ツ)_/¯\n}} >_<
+    help ~> help o_o {{  /tableflip     (╯°□°)╯︵ ┻━┻\n}} >_<
+    help ~> help o_o {{  /nick <name>   Change display name\n}} >_<
+    help ~> help o_o {{  /clear         Clear chat view\n}} >_<
+    help ~> help o_o {{═══════════════════════════════════════}} >_<
+    cooked help >_<
+{owo}
+
+~//~ ── Process /me command ───────────────────────────────────
+~//~ Formats an action message
+cook process_me_command |$_$ username, $_$ action| ~> $_$ {uwu}
+    cooked {{✨ }} o_o username o_o {{ }} o_o action >_<
+{owo}
+
+~//~ ── Process /shrug command ────────────────────────────────
+cook process_shrug |$_$ username| ~> $_$ {uwu}
+    cooked username o_o {{: ¯\\_(ツ)_/¯}} >_<
+{owo}
+
+~//~ ── Process /tableflip command ────────────────────────────
+cook process_tableflip |$_$ username| ~> $_$ {uwu}
+    cooked username o_o {{: (╯°□°)╯︵ ┻━┻}} >_<
+{owo}
+
+~//~ ── Format command error ──────────────────────────────────
+~//~ Error message for unknown or invalid commands
+cook format_command_error |$_$ command| ~> $_$ {uwu}
+    cooked {{❌ Unknown command: }} o_o command o_o {{. Type /help for available commands.}} >_<
+{owo}
+
+~//~ ── Format command response ───────────────────────────────
+~//~ Wraps command output in a system message style
+cook format_command_response |$_$ content| ~> $_$ {uwu}
+    cooked {{🤖 }} o_o content >_<
+{owo}
+
+~//~ ── Process command dispatcher ────────────────────────────
+~//~ Routes a command to the right handler
+cook describe_command |$_$ command| ~> $_$ {uwu}
+    vibe command =_= {{/help}} {uwu}
+        cooked {{Shows available commands and their usage}} >_<
+    {owo}
+    vibe command =_= {{/status}} {uwu}
+        cooked {{Changes your online status}} >_<
+    {owo}
+    vibe command =_= {{/rooms}} {uwu}
+        cooked {{Lists all available chat rooms}} >_<
+    {owo}
+    vibe command =_= {{/users}} {uwu}
+        cooked {{Lists all online users}} >_<
+    {owo}
+    vibe command =_= {{/me}} {uwu}
+        cooked {{Performs an action in the chat}} >_<
+    {owo}
+    vibe command =_= {{/memo}} {uwu}
+        cooked {{Sends your message formatted as an interoffice memo}} >_<
+    {owo}
+    vibe command =_= {{/shrug}} {uwu}
+        cooked {{¯\\_(ツ)_/¯}} >_<
+    {owo}
+    vibe command =_= {{/tableflip}} {uwu}
+        cooked {{(╯°□°)╯︵ ┻━┻}} >_<
+    {owo}
+    cooked {{Unknown command}} >_<
+{owo}
+
+~//~ ── Test: Commands ────────────────────────────────────────
+cook test_commands || {uwu}
+    ngl {{── Testing Commands ──}} >_<
+    jk is_cmd ~> is_command {{/help}} // >_<
+    ngl {{  '/help' is command: }} o_o is_cmd ~~~> $_$ >_<
+    jk not_cmd ~> is_command {{hello}} // >_<
+    ngl {{  'hello' is command: }} o_o not_cmd ~~~> $_$ >_<
+    jk help ~> command_help // >_<
+    ngl help >_<
+    jk me_msg ~> process_me_command {{Alice}} / {{waves at everyone}} // >_<
+    ngl me_msg >_<
+    jk shrug ~> process_shrug {{Bob}} // >_<
+    ngl shrug >_<
+    jk flip ~> process_tableflip {{Carol}} // >_<
+    ngl flip >_<
+    jk err ~> format_command_error {{/unknown}} // >_<
+    ngl err >_<
+    jk desc ~> describe_command {{/memo}} // >_<
+    ngl {{  /memo description: }} o_o desc >_<
+{owo}
+~//~ test_commands // >_<

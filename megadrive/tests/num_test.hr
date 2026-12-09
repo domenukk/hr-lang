@@ -1,0 +1,13 @@
+~//~ Minimal number test
+jailbreak {{c}} {uwu}
+    cook spill_char |d-_-b ch| >_<
+    cook spill_num |d-_-b val| >_<
+{owo}
+
+cook main || {uwu}
+    ~//~ 'N'
+    spill_char 78 // >_<
+    spill_num 42 // >_<
+    ~//~ '\n'
+    spill_char 10 // >_<
+{owo}

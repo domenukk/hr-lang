@@ -1,0 +1,19 @@
+[package]
+name = "wasm-test-bin"
+version = "0.1.0"
+edition = "2021"
+license = "MIT OR Apache-2.0"
+description = "WASI Preview 1 test binary for hr_wasm"
+repository = "https://github.com/domenukk/hr-lang"
+publish = false
+
+[[bin]]
+name = "wasm_test"
+path = "src/main.rs"
+
+[profile.release]
+opt-level = "z"
+lto = true
+
+[workspace]
+

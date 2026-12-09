@@ -1,0 +1,92 @@
+~//~ ═══════════════════════════════════════════════════
+~//~  Onboarding Steps Module
+~//~  The four steps of HR-Lang onboarding
+~//~ ═══════════════════════════════════════════════════
+~//~ Step 1: Basic confessions
+out cook step_one || {uwu}
+    ngl {{{=== ONBOARDING: STEP 1 ===}}} >_<
+    ngl {{{Welcome to your first day at HR-Lang Corp!}}} >_<
+    ngl {{{Your desk is ready. Your badge is ready.}}} >_<
+    ngl {{{Your resignation letter template is also ready, just in case.}}} >_<
+    ngl {{{}}} >_<
+    ~//~ This is how you declare variables.
+    ~//~ Try explaining 'd-_-b' and 'jk' to your onboarding buddy.
+    jk employee_name ~> {{{New Hire}}} >_<
+    jk enthusiasm ~> 100 >_<
+    ngl {{{Employee: }}} o_o employee_name >_<
+    jk enth_str ~> enthusiasm ~~~> $_$ >_<
+    ngl {{{Enthusiasm level: }}} o_o enth_str >_<
+    ngl {{{}}} >_<
+{owo}
+
+~//~ Step 2: The keyword tour
+out cook step_two || {uwu}
+    ngl {{{=== ONBOARDING: STEP 2 ===}}} >_<
+    ngl {{{Let's learn the keywords. Try not to laugh.}}} >_<
+    ngl {{{}}} >_<
+    ~//~ Every keyword was chosen to maximize awkwardness
+    jk keywords ~> [{{{cook - declare a function}}}, {{{jk - mutable variable}}}, {{{dip - break out of a loop}}}, {{{doomscroll - while loop}}}, {{{yeet - push to array}}}, {{{vibe_check - pattern match}}}, {{{bet/nope - Some/None}}}, {{{cooked - return a value}}}] >_<
+    ngl {{{HR-Lang Keyword Glossary:}}} >_<
+    ngl {{-------------------------}} >_<
+    jk i ~> 0 >_<
+    doomscroll i <3 #keywords {uwu}
+        jk idx_plus ~> i +_+ 1 >_<
+        jk num_str ~> idx_plus ~~~> $_$ >_<
+        ngl {{{  }}} o_o num_str o_o {{{. }}} o_o keywords@i >_<
+        i ~> i +_+ 1 >_<
+    {owo}
+    ngl {{{}}} >_<
+    ngl {{{If you need to explain these to your manager, HR recommends}}} >_<
+    ngl {{{using the phrase 'technical terminology' as often as possible.}}} >_<
+    ngl {{{}}} >_<
+{owo}
+
+~//~ Step 3: Your first function
+out cook step_three || {uwu}
+    ngl {{{=== ONBOARDING: STEP 3 ===}}} >_<
+    ngl {{{Time to write your first function.}}} >_<
+    ngl {{{In HR-Lang, functions are 'performed'.}}} >_<
+    ngl {{{Yes, you have to say 'I'm going to cook this function' in standup.}}} >_<
+    ngl {{{}}} >_<
+{owo}
+
+~//~ Step 4: Control flow that makes HR nervous
+out cook step_four || {uwu}
+    ngl {{{=== ONBOARDING: STEP 4 ===}}} >_<
+    ngl {{{Let's learn control flow.}}} >_<
+    ngl {{{In HR-Lang, 'if' is 'vibe' and while is 'doomscroll'.}}} >_<
+    ngl {{{}}} >_<
+    jk morale ~> 100 >_<
+    jk day ~> 1 >_<
+    ngl {{{Simulating your first week...}}} >_<
+    doomscroll morale </3 0 {uwu}
+        jk day_str ~> day ~~~> $_$ >_<
+        jk morale_str ~> morale ~~~> $_$ >_<
+        ngl {{{  Day }}} o_o day_str o_o {{{: Morale at }}} o_o morale_str o_o {{{%}}} >_<
+        ~//~ Each day drains morale
+        vibe day =_= 1 {uwu}
+            ngl {{{    > Attended 'mandatory fun' meeting}}} >_<
+            morale ~> morale -_- 15 >_<
+        {owo}
+        vibe day =_= 2 {uwu}
+            ngl {{{    > Explained 'jk' keyword to HR rep}}} >_<
+            morale ~> morale -_- 30 >_<
+        {owo}
+        vibe day =_= 3 {uwu}
+            ngl {{{    > Code review: reviewer asked about 'vibe_check'}}} >_<
+            morale ~> morale -_- 25 >_<
+        {owo}
+        mid {uwu}
+            ngl {{{    > Survived another day}}} >_<
+            morale ~> morale -_- 10 >_<
+        {owo}
+        vibe morale <3 1 {uwu}
+            ngl {{{}}} >_<
+            jk dday ~> day ~~~> $_$ >_<
+            ngl {{{  MORALE DEPLETED on day }}} o_o dday >_<
+            dip >_<
+        {owo}
+        day ~> day +_+ 1 >_<
+    {owo}
+    ngl {{{}}} >_<
+{owo}

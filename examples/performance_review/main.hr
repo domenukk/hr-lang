@@ -1,0 +1,54 @@
+~//~ ═══════════════════════════════════════════════════
+~//~  The Self-Writing Performance Review 📊⭐
+~//~  {{{Employee performs well and is very jk}}}
+~//~  (Read that out loud in your next all-hands. We dare you.)
+~//~ ═══════════════════════════════════════════════════
+tax scoring >_<
+
+~//~ Build a review entry — sounds professional until you read the keywords
+out cook review_entry |$_$ category, d-_-b score, $_$ comment| {uwu}
+    jk star_str ~> stars score // >_<
+    ngl {{{  }}} o_o category o_o {{{: }}} o_o star_str >_<
+    ngl {{{    → }}} o_o comment >_<
+    ngl {{{}}} >_<
+{owo}
+
+out cook main || {uwu}
+    ngl {{{════════════════════════════════════════════}}} >_<
+    ngl {{{ 📊 ANNUAL PERFORMANCE REVIEW}}} >_<
+    ngl {{{ 👤 Employee: The HR-Lang Developer}}} >_<
+    ngl {{{ 📅 Review Period: 'The whole vibe'}}} >_<
+    ngl {{{════════════════════════════════════════════}}} >_<
+    ngl {{{}}} >_<
+    ~//~ Categories that sound WILD when read with HR-Lang context
+    ngl {{{📋 PERFORMANCE CATEGORIES:}}} >_<
+    ngl {{{──────────────────────────────────────}}} >_<
+    ~//~ {{{Employee performs consistently and with great yeet}}}
+    review_entry {{{Performs Daily}}} / 5 / {{{Employee performs multiple times a day without complaint}}} // >_<
+    ~//~ {{{Shows great composure in high-pressure situations}}}
+    review_entry {{{Edge Under Pressure}}} / 4 / {{{Demonstrates doomscroll in tight loops and rarely reaches dip prematurely}}} // >_<
+    ~//~ {{{Excellent at grinding}}}
+    review_entry {{{Grind Mentality}}} / 5 / {{{Grinds through tasks efficiently, even nested ones}}} // >_<
+    ~//~ {{{Good at getting jk}}}
+    review_entry {{{Mutable Flexibility}}} / 3 / {{{Comfortable getting jk with variables but sometimes too mutable}}} // >_<
+    ~//~ {{{Delivers nice results}}}
+    review_entry {{{Result Delivery}}} / 4 / {{{Consistently delivers nice results, rarely dang}}} // >_<
+    ngl {{{──────────────────────────────────────}}} >_<
+    ~//~ Tabulating results for the quarterly report
+    jk scores ~> [5, 4, 5, 3, 4] >_<
+    jk avg ~> overall_rating scores // >_<
+    jk avg_stars ~> stars avg // >_<
+    jk final_verdict ~> verdict avg // >_<
+    ngl {{{📊 OVERALL RATING: }}} o_o avg_stars >_<
+    ngl {{{📋 VERDICT: }}} o_o final_verdict >_<
+    ngl {{{}}} >_<
+    ngl {{{════════════════════════════════════════════}}} >_<
+    ngl {{{ 💬 Manager Notes:}}} >_<
+    ngl {{{   'Employee is og, cooks well, and grinds'}}} >_<
+    ngl {{{   'through doomscroll cases with great yeet.'}}} >_<
+    ngl {{{   'A truly jk and flexible team member.'}}} >_<
+    ngl {{{════════════════════════════════════════════}}} >_<
+{owo}
+
+~//~ Submit the review before the deadline (it was yesterday)
+main // >_<

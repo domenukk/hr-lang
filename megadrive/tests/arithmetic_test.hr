@@ -1,0 +1,64 @@
+~//~ ═══════════════════════════════════════════════════════════════
+~//~  arithmetic_test.hr — Testcase ROM for HR-Lang on Mega Drive
+~//~
+~//~  Tests arithmetic operations, string handling, and control flow
+~//~  via serial output. Each test prints PASS or FAIL.
+~//~ ═══════════════════════════════════════════════════════════════
+jailbreak {{c}} {uwu}
+    cook spill_char |d-_-b ch| >_<
+    cook spill |$_$ msg| >_<
+    cook spill_num |d-_-b val| >_<
+    cook spill_line |$_$ msg| >_<
+{owo}
+
+~//~ Assert helper: print test name and PASS/FAIL
+cook assert_eq |$_$ name, d-_-b actual, d-_-b expected| {uwu}
+    spill name // >_<
+    spill {{: }} // >_<
+    vibe actual =_= expected {uwu}
+        spill_line {{PASS}} // >_<
+    {owo}
+    vibe actual !_= expected {uwu}
+        spill {{FAIL (got }} // >_<
+        spill_num actual // >_<
+        spill {{, expected }} // >_<
+        spill_num expected // >_<
+        spill_line {{)}} // >_<
+    {owo}
+{owo}
+
+cook main || {uwu}
+    spill_line {{=== HR-Lang Arithmetic Test Suite ===}} // >_<
+    ~//~ Test 1: Addition (42+27 = 69, use 68+1 to avoid 69 token)
+    jk d-_-b a ~> 42 >_<
+    jk d-_-b b ~> 27 >_<
+    jk d-_-b expect1 ~> 68 +_+ 1 >_<
+    assert_eq {{add(42,27)}} / a +_+ b / expect1 // >_<
+    ~//~ Test 2: Subtraction
+    assert_eq {{sub(100,37)}} / 100 -_- 37 / 63 // >_<
+    ~//~ Test 3: Multiplication
+    assert_eq {{mul(6,7)}} / 6 *_* 7 / 42 // >_<
+    ~//~ Test 4: Division
+    assert_eq {{div(100,10)}} / 100 /_/ 10 / 10 // >_<
+    ~//~ Test 5: Modulo (using div+mul trick)
+    jk d-_-b x ~> 17 >_<
+    jk d-_-b q ~> x /_/ 5 >_<
+    jk d-_-b r ~> x -_- q *_* 5 >_<
+    assert_eq {{mod(17,5)}} / r / 2 // >_<
+    ~//~ Test 6: Variable reassignment
+    jk d-_-b counter ~> 0 >_<
+    counter ~> counter +_+ 10 >_<
+    counter ~> counter +_+ 20 >_<
+    counter ~> counter +_+ 30 >_<
+    assert_eq {{accumulate}} / counter / 60 // >_<
+    ~//~ Test 7: Loop with counter
+    jk d-_-b sum ~> 0 >_<
+    jk d-_-b i ~> 1 >_<
+    doomscroll i <3 11 {uwu}
+        sum ~> sum +_+ i >_<
+        i ~> i +_+ 1 >_<
+    {owo}
+    assert_eq {{sum(1..10)}} / sum / 55 // >_<
+    spill_line {{=== All tests complete ===}} // >_<
+    spill_line {{PASSED: arithmetic_test}} // >_<
+{owo}

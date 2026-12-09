@@ -1,0 +1,140 @@
+~//~ ═══════════════════════════════════════════════════════════
+~//~ payroll.hr — Core payroll calculations
+~//~ Part of the HRMS (HR Management System)
+~//~ ═══════════════════════════════════════════════════════════
+~//~ Calculates income tax using progressive brackets.
+~//~ Bracket 1: $0 - $30,000 → 10%
+~//~ Bracket 2: $30,001 - $70,000 → 20%
+~//~ Bracket 3: $70,001 - $120,000 → 30%
+~//~ Bracket 4: $120,001+ → 35%
+cook calculate_tax |d-__-b salary| ~> d-__-b {uwu}
+    jk tax_amt ~> 0.0 >_<
+    jk remaining ~> salary >_<
+    ~//~ Bracket 1: first 30000 at 10%
+    vibe remaining <=3 0.0 {uwu}
+        cooked tax_amt >_<
+    {owo}
+    vibe remaining <=3 30000.0 {uwu}
+        tax_amt ~> tax_amt +_+ remaining *_* 0.1 >_<
+        cooked tax_amt >_<
+    {owo}
+    tax_amt ~> tax_amt +_+ 30000.0 *_* 0.1 >_<
+    remaining ~> remaining -_- 30000.0 >_<
+    ~//~ Bracket 2: next 40000 at 20%
+    vibe remaining <=3 40000.0 {uwu}
+        tax_amt ~> tax_amt +_+ remaining *_* 0.2 >_<
+        cooked tax_amt >_<
+    {owo}
+    tax_amt ~> tax_amt +_+ 40000.0 *_* 0.2 >_<
+    remaining ~> remaining -_- 40000.0 >_<
+    ~//~ Bracket 3: next 50000 at 30%
+    vibe remaining <=3 50000.0 {uwu}
+        tax_amt ~> tax_amt +_+ remaining *_* 0.3 >_<
+        cooked tax_amt >_<
+    {owo}
+    tax_amt ~> tax_amt +_+ 50000.0 *_* 0.3 >_<
+    remaining ~> remaining -_- 50000.0 >_<
+    ~//~ Bracket 4: everything above at 35%
+    tax_amt ~> tax_amt +_+ remaining *_* 0.35 >_<
+    cooked tax_amt >_<
+{owo}
+
+~//~ Calculates standard deductions from salary.
+~//~ Health insurance: $250/month = $3000/year
+~//~ Retirement: 5% of salary
+cook calculate_deductions |d-__-b salary| ~> d-__-b {uwu}
+    jk health ~> 3000.0 >_<
+    jk retirement ~> salary *_* 0.05 >_<
+    cooked health +_+ retirement >_<
+{owo}
+
+~//~ Calculates the health insurance deduction.
+cook health_deduction || ~> d-__-b {uwu}
+    cooked 3000.0 >_<
+{owo}
+
+~//~ Calculates the retirement contribution.
+cook retirement_contribution |d-__-b salary| ~> d-__-b {uwu}
+    cooked salary *_* 0.05 >_<
+{owo}
+
+~//~ Calculates net pay: gross minus tax minus deductions.
+cook calculate_net_pay |d-__-b salary| ~> d-__-b {uwu}
+    jk tax_amt ~> calculate_tax salary // >_<
+    jk deductions ~> calculate_deductions salary // >_<
+    jk net ~> salary -_- tax_amt -_- deductions >_<
+    cooked net >_<
+{owo}
+
+~//~ Generates a formatted payslip for an employee.
+cook generate_payslip |$_$ name, d-__-b salary| ~> $_$ {uwu}
+    jk tax_amt ~> calculate_tax salary // >_<
+    jk deductions ~> calculate_deductions salary // >_<
+    jk net ~> calculate_net_pay salary // >_<
+    jk health ~> health_deduction // >_<
+    jk retire ~> retirement_contribution salary // >_<
+    jk sal_str ~> salary ~~~> $_$ >_<
+    jk tax_str ~> tax_amt ~~~> $_$ >_<
+    jk ded_str ~> deductions ~~~> $_$ >_<
+    jk net_str ~> net ~~~> $_$ >_<
+    jk health_str ~> health ~~~> $_$ >_<
+    jk retire_str ~> retire ~~~> $_$ >_<
+    jk slip ~> {{╔══════════════════════════════════════╗}} >_<
+    slip ~> slip o_o {{\n║         PAYSLIP                      ║}} >_<
+    slip ~> slip o_o {{\n╠══════════════════════════════════════╣}} >_<
+    slip ~> slip o_o {{\n║ Employee: }} o_o name >_<
+    slip ~> slip o_o {{\n╠══════════════════════════════════════╣}} >_<
+    slip ~> slip o_o {{\n║ Gross Salary:    $}} o_o sal_str >_<
+    slip ~> slip o_o {{\n║ Tax:             $}} o_o tax_str >_<
+    slip ~> slip o_o {{\n║ Health Ins:      $}} o_o health_str >_<
+    slip ~> slip o_o {{\n║ Retirement:      $}} o_o retire_str >_<
+    slip ~> slip o_o {{\n║ Total Deductions:$}} o_o ded_str >_<
+    slip ~> slip o_o {{\n╠══════════════════════════════════════╣}} >_<
+    slip ~> slip o_o {{\n║ Net Pay:         $}} o_o net_str >_<
+    slip ~> slip o_o {{\n╚══════════════════════════════════════╝}} >_<
+    cooked slip >_<
+{owo}
+
+~//~ Calculates a performance bonus based on salary and rating.
+~//~ rating: 1-5, where 5 is outstanding
+cook calculate_bonus |d-__-b salary, d-_-b performance_rating| ~> d-__-b {uwu}
+    vibe_check performance_rating {uwu}
+        |> 1 => cooked 0.0 >_< xD
+        |> 2 => cooked salary *_* 0.02 >_< xD
+        |> 3 => cooked salary *_* 0.05 >_< xD
+        |> 4 => cooked salary *_* 0.10 >_< xD
+        |> 5 => cooked salary *_* 0.15 >_< xD
+        |> _ => cooked 0.0 >_< xD
+    {owo}
+{owo}
+
+~//~ Calculates annual cost to company (CTC).
+cook calculate_ctc |d-__-b salary, d-_-b rating| ~> d-__-b {uwu}
+    jk bonus ~> calculate_bonus salary / rating // >_<
+    jk employer_tax ~> salary *_* 0.0765 >_<
+    cooked salary +_+ bonus +_+ employer_tax >_<
+{owo}
+
+~//~ Determines salary band based on amount.
+cook salary_band |d-__-b salary| ~> $_$ {uwu}
+    vibe salary <3 40000.0 {uwu}
+        cooked {{Entry Level}} >_<
+    {owo}
+    vibe salary <3 70000.0 {uwu}
+        cooked {{Mid Level}} >_<
+    {owo}
+    vibe salary <3 120000.0 {uwu}
+        cooked {{Senior Level}} >_<
+    {owo}
+    vibe salary <3 200000.0 {uwu}
+        cooked {{Leadership}} >_<
+    {owo}
+    cooked {{Executive}} >_<
+{owo}
+
+~//~ Calculates overtime pay (1.5x hourly rate).
+cook calculate_overtime |d-__-b annual_salary, d-__-b overtime_hours| ~> d-__-b {uwu}
+    jk hourly_rate ~> annual_salary /_/ 2080.0 >_<
+    jk ot_rate ~> hourly_rate *_* 1.5 >_<
+    cooked ot_rate *_* overtime_hours >_<
+{owo}

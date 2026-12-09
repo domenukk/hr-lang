@@ -1,0 +1,40 @@
+~//~ ═══════════════════════════════════════════════════
+~//~  🗿 HR-Lang Regex Demo — Hookups in Action
+~//~  Uses the `rx` module (regex crate binding)
+~//~ ═══════════════════════════════════════════════════
+~//~ ── Quick inline patterns (no handle needed) ──────
+ngl {{=== Inline Pattern Matching ===}} >_<
+
+~//~ Test if a string matches a pattern
+ngl rx' vibes_with {{\\d+}} / {{I have 42 problems}} // >_<
+
+ngl rx' vibes_with {{\\d+}} / {{no numbers here}} // >_<
+
+~//~ Find all matches
+jk all_nums ~> rx' mega_sus {{\\d+}} / {{a1 b22 c333 d4444}} // >_<
+
+ngl all_nums >_<
+
+~//~ Replace first match
+ngl rx' makeover {{\\d+}} / {{version 1.2.3}} / {{X}} // >_<
+
+~//~ Replace all matches
+ngl rx' full_makeover {{\\d+}} / {{version 1.2.3}} / {{X}} // >_<
+
+~//~ Split by pattern
+jk parts ~> rx' break_up {{[,;]\\s*}} / {{alice, bob; carol, dave}} // >_<
+
+ngl parts >_<
+
+~//~ ── Pre-compiled regex (for repeated use) ─────────
+ngl {{}} >_<
+
+ngl {{=== Pre-compiled Regex ===}} >_<
+
+jk re ~> rx' ayo {{[A-Z][a-z]+}} // >_<
+
+ngl re >_<
+
+ngl {{}} >_<
+
+ngl {{=== Done! ===}} >_<

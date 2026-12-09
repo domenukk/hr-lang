@@ -1,0 +1,19 @@
+~//~ ═══════════════════════════════════════════════════
+~//~  Greetings from HR! 💼
+~//~  A simple HR-Lang program embedded in a Rust crate.
+~//~  Because every good project needs an HR department.
+~//~ ═══════════════════════════════════════════════════
+cook greet |$_$ name| {uwu}
+    ngl {{Welcome aboard, }} o_o name o_o {{! HR has been notified. 💼}} >_<
+{owo}
+
+cook calculate_bonus |d-_-b years| ~> d-_-b {uwu}
+    vibe years <=3 0 {uwu}
+        cooked 0 >_<
+    {owo}
+    cooked years *_* 100 >_<
+{owo}
+
+greet {{Cargo}} // >_<
+
+ngl calculate_bonus 5 // >_<

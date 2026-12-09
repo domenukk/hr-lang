@@ -1,0 +1,79 @@
+~//~ ═══════════════════════════════════════════════════
+~//~  HR-Lang HTTP Client — hr-curl 📨
+~//~  A lightweight client that connects to a server
+~//~  and reads the response. Like curl, with peak aura.
+~//~ ═══════════════════════════════════════════════════
+~//~ ── Configuration ─────────────────────────────────
+og $_$ DEFAULT_HOST ~> {{localhost}} >_<
+
+og d-_-b DEFAULT_PORT ~> 8080 >_<
+
+~//~ ── Build the HTTP GET request ────────────────────
+cook build_request |$_$ host, $_$ path| ~> $_$ {uwu}
+    jk request_line ~> {{GET }} o_o path o_o {{ HTTP/1.1\r\n}} >_<
+    jk host_header ~> {{Host: }} o_o host o_o {{\r\n}} >_<
+    jk headers ~> {{User-Agent: hr-curl/1.0 (Locked In)\r\n}} >_<
+    jk connection ~> {{Connection: close\r\n}} >_<
+    jk end ~> {{\r\n}} >_<
+    cooked request_line o_o host_header o_o headers o_o connection o_o end >_<
+{owo}
+
+~//~ ── Parse and display the response ────────────────
+cook show_response |$_$ raw_response| {uwu}
+    ngl raw_response >_<
+{owo}
+
+~//~ ── Perform the HTTP GET request ──────────────────
+cook do_request |d-_-b stream, $_$ host, $_$ path| {uwu}
+    ~//~ Build and send the HTTP request
+    jk request ~> build_request host / path // >_<
+    jk send_result ~> net's rant stream / request // >_<
+    vibe_check send_result {uwu}
+        |> nice(_) => {uwu}
+            ~//~ Read the response
+            jk response_result ~> net's binge stream // >_<
+            vibe_check response_result {uwu}
+                |> nice(response) => {uwu}
+                    ngl {{📨 Response received:}} >_<
+                    ngl {{───────────────────────────────────────────}} >_<
+                    show_response response // >_<
+                    ngl {{───────────────────────────────────────────}} >_<
+                    ngl {{}} >_<
+                    ngl {{✅ Done! Request locked in.}} >_<
+                {owo} xD
+                |> dang(err) => ngl {{💔 Failed to read response: }} o_o err >_< xD
+            {owo}
+        {owo} xD
+        |> dang(err) => ngl {{💔 Failed to send request: }} o_o err >_< xD
+    {owo}
+    ~//~ Ghost the connection
+    net's ghost stream // >_<
+{owo}
+
+~//~ ── Main entry point ──────────────────────────────
+cook main || {uwu}
+    ngl {{═══════════════════════════════════════════}} >_<
+    ngl {{ 📨 hr-curl — HR-Lang HTTP Client}} >_<
+    ngl {{═══════════════════════════════════════════}} >_<
+    ngl {{}} >_<
+    ~//~ Build the target address
+    jk port_str ~> DEFAULT_PORT ~~~> $_$ >_<
+    jk addr ~> DEFAULT_HOST o_o {{:}} o_o port_str >_<
+    jk path ~> {{/}} >_<
+    ~//~ Show what we're doing
+    jk url ~> {{http://}} o_o addr o_o path >_<
+    ngl fmt's format {{🔗 Sliding into {}...}} / url // >_<
+    ngl {{}} >_<
+    ~//~ Connect to the server
+    jk connect_result ~> net's slide_into addr // >_<
+    vibe_check connect_result {uwu}
+        |> nice(stream_handle) => do_request stream_handle / DEFAULT_HOST / path // >_< xD
+        |> dang(err) => {uwu}
+            ngl {{💔 Couldn't slide in: }} o_o err >_<
+            ngl {{   Make sure a server is running!}} >_<
+            ngl fmt's format {{   Try: ./examples/webserver (port {})}} / port_str // >_<
+        {owo} xD
+    {owo}
+{owo}
+
+main // >_<

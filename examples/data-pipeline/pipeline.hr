@@ -1,0 +1,216 @@
+~//~ ═══════════════════════════════════════════════════
+~//~  HR Data Pipeline — Main 📊🔧
+~//~  Reads CSV-like employee data, transforms it,
+~//~  filters it, aggregates it, and outputs a formatted
+~//~  report. Like a performance review, but automated.
+~//~
+~//~  Demonstrates: string processing, array operations,
+~//~  math, and the crushing weight of data analysis.
+~//~
+~//~  "In God we trust. All others must bring data."
+~//~    — W. Edwards Deming (probably an HR manager)
+~//~ ═══════════════════════════════════════════════════
+tax transforms >_<
+
+~//~ ── Raw Data ───────────────────────────────────────
+~//~ Employee records in CSV-ish format:
+~//~   name,department,salary,performance_score
+~//~ This is what HR actually does instead of helping people.
+og $_$ CSV_HEADER ~> {{name,department,salary,performance_score}} >_<
+
+~//~ ── Build sample dataset ──────────────────────────
+~//~ Returns arrays of employee data fields.
+~//~ It's like a spreadsheet but without the existential dread
+~//~ of accidentally deleting column G.
+out cook build_dataset || ~> ([$_$], [$_$], [d-_-b], [d-_-b]) {uwu}
+    ~//~ Employee names — all fictional, any resemblance to
+    ~//~ actual employees is grounds for an HR complaint
+    jk names ~> [{{Alice}}, {{Bob}}, {{Carol}}, {{Dave}}, {{Eve}}, {{Frank}}, {{Grace}}, {{Hank}}, {{Ivy}}, {{Jack}}] >_<
+    ~//~ Departments — where dreams go to get organized
+    jk departments ~> [{{Engineering}}, {{Engineering}}, {{Marketing}}, {{Engineering}}, {{HR}}, {{Marketing}}, {{Engineering}}, {{HR}}, {{Marketing}}, {{Engineering}}] >_<
+    ~//~ Salaries — completely made up numbers (like real ones)
+    jk salaries ~> [95000, 87000, 72000, 110000, 65000, 78000, 102000, 68000, 75000, 98000] >_<
+    ~//~ Performance scores (1-10) — also completely arbitrary
+    jk scores ~> [9, 7, 8, 10, 6, 7, 9, 5, 8, 8] >_<
+    cooked (names, departments, salaries, scores) >_<
+{owo}
+
+~//~ ── Print raw data ────────────────────────────────
+~//~ Shows the raw dataset in a table format.
+~//~ Like a spreadsheet screenshot in a PowerPoint. Classic HR.
+out cook print_data |[$_$] names, [$_$] departments, [d-_-b] salaries, [d-_-b] scores| {uwu}
+    jk count ~> #names >_<
+    ngl {{┌──────────┬──────────────┬──────────┬───────┐}} >_<
+    ngl {{│ Name     │ Department   │ Salary   │ Score │}} >_<
+    ngl {{├──────────┼──────────────┼──────────┼───────┤}} >_<
+    jk i ~> 0 >_<
+    doomscroll i <3 count {uwu}
+        jk name ~> names@i >_<
+        jk dept ~> departments@i >_<
+        jk sal ~> salaries@i >_<
+        jk score ~> scores@i >_<
+        jk sal_str ~> sal ~~~> $_$ >_<
+        jk score_str ~> score ~~~> $_$ >_<
+        ngl {{│ }} o_o name o_o {{\t│ }} o_o dept o_o {{\t│ $}} o_o sal_str o_o {{\t│ }} o_o score_str o_o {{     │}} >_<
+        i ~> i +_+ 1 >_<
+    {owo}
+    ngl {{└──────────┴──────────────┴──────────┴───────┘}} >_<
+{owo}
+
+~//~ ── Calculate department stats ────────────────────
+~//~ Aggregates salary and score data by department.
+~//~ This is the kind of analysis that makes managers
+~//~ feel like they're making "data-driven decisions."
+out cook department_stats |[$_$] names, [$_$] departments, [d-_-b] salaries, [d-_-b] scores| {uwu}
+    ~//~ Collect unique departments
+    jk unique_depts ~> [{{_placeholder_}}] >_<
+    withdraw unique_depts // >_<
+    jk count ~> #names >_<
+    jk i ~> 0 >_<
+    doomscroll i <3 count {uwu}
+        jk dept ~> departments@i >_<
+        vibe !> unique_depts' contains dept // {uwu}
+            yeet unique_depts / dept // >_<
+        {owo}
+        i ~> i +_+ 1 >_<
+    {owo}
+    ngl {{}} >_<
+    ngl {{┌─────────────────────────────────────────────┐}} >_<
+    ngl {{│         📊 DEPARTMENT ANALYSIS              │}} >_<
+    ngl {{├─────────────────────────────────────────────┤}} >_<
+    ~//~ For each unique department, compute stats
+    jk num_depts ~> #unique_depts >_<
+    jk d ~> 0 >_<
+    doomscroll d <3 num_depts {uwu}
+        jk target_dept ~> unique_depts@d >_<
+        ~//~ Sum salaries and scores for this department
+        jk dept_total_salary ~> 0 >_<
+        jk dept_total_score ~> 0 >_<
+        jk dept_count ~> 0 >_<
+        jk dept_max_salary ~> 0 >_<
+        jk dept_min_salary ~> 999999 >_<
+        jk j ~> 0 >_<
+        doomscroll j <3 count {uwu}
+            jk dept ~> departments@j >_<
+            vibe dept =_= target_dept {uwu}
+                jk sal ~> salaries@j >_<
+                jk score ~> scores@j >_<
+                dept_total_salary ~> dept_total_salary +_+ sal >_<
+                dept_total_score ~> dept_total_score +_+ score >_<
+                dept_count ~> dept_count +_+ 1 >_<
+                vibe sal </3 dept_max_salary {uwu}
+                    dept_max_salary ~> sal >_<
+                {owo}
+                vibe sal <3 dept_min_salary {uwu}
+                    dept_min_salary ~> sal >_<
+                {owo}
+            {owo}
+            j ~> j +_+ 1 >_<
+        {owo}
+        ~//~ Calculate averages
+        jk avg_salary ~> dept_total_salary /_/ dept_count >_<
+        jk avg_score ~> dept_total_score /_/ dept_count >_<
+        jk cnt_str ~> dept_count ~~~> $_$ >_<
+        jk tot_str ~> dept_total_salary ~~~> $_$ >_<
+        jk avg_sal_str ~> avg_salary ~~~> $_$ >_<
+        jk avg_scr_str ~> avg_score ~~~> $_$ >_<
+        jk max_str ~> dept_max_salary ~~~> $_$ >_<
+        jk min_str ~> dept_min_salary ~~~> $_$ >_<
+        ngl {{│  📁 }} o_o target_dept >_<
+        ngl {{│    Headcount:  }} o_o cnt_str >_<
+        ngl {{│    Total pay:  $}} o_o tot_str >_<
+        ngl {{│    Avg salary: $}} o_o avg_sal_str >_<
+        ngl {{│    Avg score:  }} o_o avg_scr_str >_<
+        ngl {{│    Salary range: $}} o_o min_str o_o {{ — $}} o_o max_str >_<
+        ngl {{│}} >_<
+        d ~> d +_+ 1 >_<
+    {owo}
+    ngl {{└─────────────────────────────────────────────┘}} >_<
+{owo}
+
+~//~ ── Main: run the pipeline ────────────────────────
+~//~ The full data pipeline experience:
+~//~ 1. Load data (pretend it came from a CSV)
+~//~ 2. Display raw data
+~//~ 3. Filter (high performers only)
+~//~ 4. Transform (salary adjustments)
+~//~ 5. Aggregate (department stats)
+~//~ 6. Generate report
+out cook main || {uwu}
+    ngl {{═══════════════════════════════════════════════}} >_<
+    ngl {{ 📊 HR Data Pipeline v1.0}} >_<
+    ngl {{ 🔧 Transform, Filter, Aggregate, Report}} >_<
+    ngl {{ 💼 Making data-driven HR decisions since 2024}} >_<
+    ngl {{═══════════════════════════════════════════════}} >_<
+    ngl {{}} >_<
+    ~//~ Step 1: Load the raw data
+    ngl {{── Step 1: Loading employee data ──}} >_<
+    jk names ~> [{{Alice}}, {{Bob}}, {{Carol}}, {{Dave}}, {{Eve}}, {{Frank}}, {{Grace}}, {{Hank}}, {{Ivy}}, {{Jack}}] >_<
+    jk departments ~> [{{Engineering}}, {{Engineering}}, {{Marketing}}, {{Engineering}}, {{HR}}, {{Marketing}}, {{Engineering}}, {{HR}}, {{Marketing}}, {{Engineering}}] >_<
+    jk salaries ~> [95000, 87000, 72000, 110000, 65000, 78000, 102000, 68000, 75000, 98000] >_<
+    jk scores ~> [9, 7, 8, 10, 6, 7, 9, 5, 8, 8] >_<
+    jk total_str ~> (#names) ~~~> $_$ >_<
+    ngl {{  Loaded }} o_o total_str o_o {{ employee records}} >_<
+    ngl {{}} >_<
+    ~//~ Step 2: Display raw data
+    ngl {{── Step 2: Raw data ──}} >_<
+    print_data names / departments / salaries / scores // >_<
+    ngl {{}} >_<
+    ~//~ Step 3: Filter high performers (score >= 8)
+    ngl {{── Step 3: Filtering high performers (score >= 8) ──}} >_<
+    jk hp_names ~> [{{_}}] >_<
+    withdraw hp_names // >_<
+    jk hp_depts ~> [{{_}}] >_<
+    withdraw hp_depts // >_<
+    jk hp_sals ~> [0] >_<
+    withdraw hp_sals // >_<
+    jk hp_scores ~> [0] >_<
+    withdraw hp_scores // >_<
+    jk count ~> #names >_<
+    jk fi ~> 0 >_<
+    doomscroll fi <3 count {uwu}
+        jk score ~> scores@fi >_<
+        vibe score </3 7 {uwu}
+            yeet hp_names / names@fi // >_<
+            yeet hp_depts / departments@fi // >_<
+            yeet hp_sals / salaries@fi // >_<
+            yeet hp_scores / score // >_<
+        {owo}
+        fi ~> fi +_+ 1 >_<
+    {owo}
+    jk hp_count_str ~> (#hp_names) ~~~> $_$ >_<
+    ngl {{  Found }} o_o hp_count_str o_o {{ high performers:}} >_<
+    print_data hp_names / hp_depts / hp_sals / hp_scores // >_<
+    ngl {{}} >_<
+    ~//~ Step 4: Transform — apply salary adjustments
+    ngl {{── Step 4: Salary adjustments ──}} >_<
+    ngl {{  Applying 10% raise to high performers...}} >_<
+    jk adj_sals ~> transforms' apply_raises hp_sals / 10 // >_<
+    print_data hp_names / hp_depts / adj_sals / hp_scores // >_<
+    ngl {{}} >_<
+    ~//~ Step 5: Aggregate — department statistics
+    ngl {{── Step 5: Department aggregation ──}} >_<
+    department_stats names / departments / salaries / scores // >_<
+    ngl {{}} >_<
+    ~//~ Step 6: Summary statistics
+    ngl {{── Step 6: Summary ──}} >_<
+    jk total_salary ~> transforms' sum_array salaries // >_<
+    jk avg_salary ~> total_salary /_/ count >_<
+    jk total_score ~> transforms' sum_array scores // >_<
+    jk avg_score ~> total_score /_/ count >_<
+    jk tot_sal_str ~> total_salary ~~~> $_$ >_<
+    jk avg_sal_str ~> avg_salary ~~~> $_$ >_<
+    jk avg_scr_str ~> avg_score ~~~> $_$ >_<
+    ngl {{  Total payroll:     $}} o_o tot_sal_str >_<
+    ngl {{  Average salary:    $}} o_o avg_sal_str >_<
+    ngl {{  Average score:     }} o_o avg_scr_str >_<
+    ngl {{}} >_<
+    ngl {{═══════════════════════════════════════════════}} >_<
+    ngl {{ ✅ Pipeline complete!}} >_<
+    ngl {{ 📋 HR has been notified.}} >_<
+    ngl {{ 🎯 Data-driven decisions: engaged.}} >_<
+    ngl {{═══════════════════════════════════════════════}} >_<
+{owo}
+
+~//~ 🚀 Run the pipeline!
+main // >_<

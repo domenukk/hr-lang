@@ -1,0 +1,87 @@
+~//~ ═══════════════════════════════════════════════════════════════
+~//~  loop_stress.hr — Loop and control flow stress test ROM
+~//~
+~//~  Tests deeply nested loops, large iteration counts, and
+~//~  complex control flow. Exercises the CCR fixup paths in the
+~//~  LLVM M68K backend.
+~//~ ═══════════════════════════════════════════════════════════════
+jailbreak {{c}} {uwu}
+    cook spill_char |d-_-b ch| >_<
+    cook spill |$_$ msg| >_<
+    cook spill_line |$_$ msg| >_<
+    cook spill_num |d-_-b val| >_<
+{owo}
+
+cook assert_eq |$_$ name, d-_-b actual, d-_-b expected| {uwu}
+    spill name // >_<
+    spill {{: }} // >_<
+    vibe actual =_= expected {uwu}
+        spill_line {{PASS}} // >_<
+    {owo}
+    vibe actual !_= expected {uwu}
+        spill {{FAIL (got }} // >_<
+        spill_num actual // >_<
+        spill {{, expected }} // >_<
+        spill_num expected // >_<
+        spill_line {{)}} // >_<
+    {owo}
+{owo}
+
+cook main || {uwu}
+    spill_line {{=== HR-Lang Loop Stress Test ===}} // >_<
+    ~//~ Test 1: Sum 1..100
+    jk d-_-b sum ~> 0 >_<
+    jk d-_-b i ~> 1 >_<
+    doomscroll i <3 101 {uwu}
+        sum ~> sum +_+ i >_<
+        i ~> i +_+ 1 >_<
+    {owo}
+    assert_eq {{sum(1..100)}} / sum / 5050 // >_<
+    ~//~ Test 2: Counting down from 10 to 0
+    jk d-_-b countdown ~> 10 >_<
+    jk d-_-b count ~> 0 >_<
+    doomscroll countdown </3 0 {uwu}
+        count ~> count +_+ 1 >_<
+        countdown ~> countdown -_- 1 >_<
+    {owo}
+    assert_eq {{countdown}} / count / 10 // >_<
+    ~//~ Test 3: Nested loops (multiplication table sum)
+    jk d-_-b total ~> 0 >_<
+    jk d-_-b outer ~> 1 >_<
+    doomscroll outer <3 6 {uwu}
+        jk d-_-b inner ~> 1 >_<
+        doomscroll inner <3 6 {uwu}
+            total ~> total +_+ outer *_* inner >_<
+            inner ~> inner +_+ 1 >_<
+        {owo}
+        outer ~> outer +_+ 1 >_<
+    {owo}
+    ~//~ 1*(1+2+3+4+5) + 2*(1+2+3+4+5) + ... + 5*(1+2+3+4+5) = 15*15 = 225
+    assert_eq {{nested_loops}} / total / 225 // >_<
+    ~//~ Test 4: Conditional inside loop
+    jk d-_-b evens ~> 0 >_<
+    jk d-_-b j ~> 0 >_<
+    doomscroll j <3 20 {uwu}
+        jk d-_-b half ~> j /_/ 2 >_<
+        jk d-_-b back ~> half *_* 2 >_<
+        vibe back =_= j {uwu}
+            evens ~> evens +_+ 1 >_<
+        {owo}
+        j ~> j +_+ 1 >_<
+    {owo}
+    assert_eq {{even_count(0..19)}} / evens / 10 // >_<
+    ~//~ Test 5: Fibonacci (iterative)
+    jk d-_-b fib_a ~> 0 >_<
+    jk d-_-b fib_b ~> 1 >_<
+    jk d-_-b k ~> 0 >_<
+    doomscroll k <3 10 {uwu}
+        jk d-_-b tmp ~> fib_b >_<
+        fib_b ~> fib_a +_+ fib_b >_<
+        fib_a ~> tmp >_<
+        k ~> k +_+ 1 >_<
+    {owo}
+    ~//~ fib(10) = 55
+    assert_eq {{fib(10)}} / fib_a / 55 // >_<
+    spill_line {{=== All tests complete ===}} // >_<
+    spill_line {{PASSED: loop_stress}} // >_<
+{owo}

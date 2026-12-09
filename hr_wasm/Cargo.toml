@@ -1,0 +1,44 @@
+[package]
+name = "hr_wasm"
+version = "0.1.0"
+edition = "2021"
+license = "MIT OR Apache-2.0"
+description = "WebAssembly JIT compiler and WASI runtime for HR-OS"
+repository = "https://github.com/domenukk/hr-lang"
+readme = "README.md"
+publish = false
+
+[lib]
+crate-type = ["rlib"]
+
+[features]
+default = []
+# Build for userspace execution (syscall-based I/O, brk-based heap).
+# Without this feature, the crate links against runtime_nostd for kernel-space use.
+userspace = []
+
+[dependencies]
+libhr_common = { path = "../crates/libhr_common", default-features = false }
+wasmparser = { version = "0.239", default-features = false, features = ["validate", "features"] }
+cranelift-codegen = { version = "0.130", default-features = false, features = ["x86", "arm64"] }
+cranelift-frontend = { path = "../cranelift-frontend-nostd", default-features = false, features = ["core"] }
+target-lexicon = { version = "0.13", default-features = false }
+md-tmpl = { version = "0.10.9", default-features = false }
+
+[dev-dependencies]
+hr-codegen-cl = { path = "../hr-codegen-cl" }
+libc = "0.2"
+
+[workspace]
+
+[patch.crates-io]
+cranelift-control = { path = "../cranelift-control-nostd" }
+
+[profile.dev]
+panic = "abort"
+
+[profile.release]
+panic = "abort"
+opt-level = "z"
+lto = true
+codegen-units = 1

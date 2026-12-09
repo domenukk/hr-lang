@@ -1,0 +1,183 @@
+~//~ ═══════════════════════════════════════════════════
+~//~  HR-Lang HTTP Webserver 💋
+~//~  A steamy little server that opens up on port 8080
+~//~  and lets anyone in who asks nicely.
+~//~ ═══════════════════════════════════════════════════
+~//~ ── Configuration ─────────────────────────────────
+og $_$ HOST ~> {{0.0.0.0}} >_<
+
+og d-_-b PORT ~> 6969 >_<
+
+og $_$ WEB_ROOT ~> {{examples/www}} >_<
+
+og $_$ SERVER_NAME ~> {{HR-OS/HR-Lang/1.0 (Hot & Ready)}} >_<
+
+~//~ ── Helper: build a full file path from the web root ──
+cook resolve_path |$_$ request_path| ~> $_$ {uwu}
+    ~//~ Strip leading slash and prepend web root
+    vibe request_path =_= {{/}} {uwu}
+        cooked WEB_ROOT o_o {{/index.html}} >_<
+    {owo}
+    cooked WEB_ROOT o_o request_path >_<
+{owo}
+
+~//~ ── Route: health check endpoint ─────────────────
+cook serve_health || ~> $_$ {uwu}
+    jk resp_payload ~> {{ {'status': 'nice', 'mood': 'hot and ready'} }} >_<
+    cooked http's format_response 200 / {{application/json}} / resp_payload // >_<
+{owo}
+
+~//~ ── Route: serve a static file from WEB_ROOT ─────
+cook serve_file |$_$ request_path| ~> $_$ {uwu}
+    jk lower_path ~> str's to_lower rebound(request_path) // >_<
+    vibe (str's contains lower_path / {{..}} //) ||> (str's contains lower_path / {{%2e}} //) ||> (str's contains lower_path / {{~\\~}} //) {uwu}
+        cooked http's format_response 403 / {{text/plain}} / {{403 Forbidden: path traversal denied}} // >_<
+    {owo}
+    jk req_path_copy ~> rebound(request_path) >_<
+    jk file_path ~> resolve_path req_path_copy // >_<
+    ~//~ Optimistically read the file first
+    jk file_path_for_read ~> rebound(file_path) >_<
+    jk content ~> fax' read_file file_path_for_read // >_<
+    ~//~ If content is empty, check if it actually exists or if it was just an error
+    vibe content =_= {{}} {uwu}
+        jk file_path_for_exists ~> rebound(file_path) >_<
+        jk exists ~> fax' file_exists file_path_for_exists // >_<
+        vibe exists =_= nah {uwu}
+            cooked serve_404 request_path // >_<
+        {owo}
+    {owo}
+    jk content_type ~> fax' mime_type file_path // >_<
+    cooked http's format_response 200 / content_type / content // >_<
+{owo}
+
+~//~ ── Route: 404 Not Found ─────────────────────────
+cook serve_404 |$_$ path| ~> $_$ {uwu}
+    jk resp_payload ~> {{<!DOCTYPE html>_<html>_<head>_<title>404 - Ghosted</title>}} o_o {{<style>body{font-family:sans-serif;text-align:center;padding:50px;} }} o_o {{h1{font-size:72px;margin:0;}p{font-size:24px;color:#666;}</style>_</head>}} o_o {{<body>_<h1>👻 404</h1>}} o_o {{<p>You've been ghosted!</p>}} o_o {{<p>_<small>Could not find: }} o_o path o_o {{</small>_</p>}} o_o {{<p>_<a href='/'>Go back to the love shack</a>_</p>}} o_o {{</body>_</html>}} >_<
+    cooked http's format_response 404 / {{text/html}} / resp_payload // >_<
+{owo}
+
+~//~ ── Route: 500 Internal Server Error ─────────────
+cook serve_500 |$_$ message| ~> $_$ {uwu}
+    jk resp_payload ~> {{<!DOCTYPE html>_<html>_<head>_<title>500 - Performance Issues</title>}} o_o {{<style>body{font-family:sans-serif;text-align:center;padding:50px;} }} o_o {{h1{font-size:72px;margin:0;}p{font-size:24px;color:#666;}</style>_</head>}} o_o {{<body>_<h1>😰 500</h1>}} o_o {{<p>Performance issues — couldn't finish!</p>}} o_o {{<p>_<small>}} o_o message o_o {{</small>_</p>}} o_o {{</body>_</html>}} >_<
+    cooked http's format_response 500 / {{text/html}} / resp_payload // >_<
+{owo}
+
+~//~ ── Route: 405 Method Not Allowed ────────────────
+cook serve_405 |$_$ method| ~> $_$ {uwu}
+    jk resp_payload ~> {{<!DOCTYPE html>_<html>_<body>}} o_o {{<h1>🚫 405 — Not Into That</h1>}} o_o {{<p>Method '}} o_o method o_o {{' is not our thing. Try GET.</p>}} o_o {{</body>_</html>}} >_<
+    cooked http's format_response 405 / {{text/html}} / resp_payload // >_<
+{owo}
+
+~//~ ── Request Router ────────────────────────────────
+~//~ Dispatches the parsed request to the right handler
+~//~ based on method and path. Like a dating app but for URLs.
+cook route_request |$_$ method, $_$ path| ~> $_$ {uwu}
+    ~//~ Only GET requests get our attention
+    vibe method =_= {{GET}} {uwu}
+        ~//~ Route based on the path
+        vibe_check path {uwu}
+            |> {{/}} => cooked serve_file {{/index.html}} // >_< xD
+            |> {{/health}} => cooked serve_health // >_< xD
+            |> _ => cooked serve_file path // >_< xD
+        {owo}
+    {owo}
+    ~//~ Anything else: try to serve it as a static file
+    ~//~ Not a GET? We're not that kind of server.
+    cooked serve_405 method // >_<
+{owo}
+
+~//~ ── Log a completed request ───────────────────────
+cook log_request |$_$ addr, $_$ method, $_$ path, d-_-b status| {uwu}
+    jk status_str ~> status ~~~> $_$ >_<
+    jk status_text ~> http's status_text status // >_<
+    jk msg ~> fmt's format {{ {} — {} {} → {} {} }} / addr / method / path / status_str / status_text // >_<
+    vibe status <3 400 {uwu}
+        log's info msg // >_<
+    {owo}
+    hold status <3 500 {uwu}
+        log's warn msg // >_<
+    {owo}
+    mid {uwu}
+        log's error msg // >_<
+    {owo}
+{owo}
+
+~//~ ── Handle a single client connection ─────────────
+~//~ Read the request, route it, send the response,
+~//~ then ghost the connection. Classic.
+cook handle_client |d-_-b stream, $_$ addr| {uwu}
+    ~//~ Read the raw request
+    jk raw_result ~> net's binge stream // >_<
+    vibe_check raw_result {uwu}
+        |> nice(raw_data) => {uwu}
+            ~//~ Parse the HTTP request (returns HashMap directly)
+            jk request ~> http's parse_request raw_data // >_<
+            jk method ~> request@[{{method}}] >_<
+            jk path ~> request@[{{path}}] >_<
+            ~//~ Route and get response
+            jk method_for_route ~> rebound(method) >_<
+            jk path_for_route ~> rebound(path) >_<
+            jk response ~> route_request method_for_route / path_for_route // >_<
+            ~//~ Log the request
+            jk addr_for_log ~> rebound(addr) >_<
+            log_request addr_for_log / method / path / 200 // >_<
+            ~//~ Send the response — sweet nothings
+            jk send_result ~> net's rant stream / response // >_<
+            vibe_check send_result {uwu}
+                |> nice(_) => {uwu}
+                {owo} xD
+                |> dang(err) => log's error (fmt's format {{💔 Failed to send response to {}: {} }} / addr / err //) // >_< xD
+            {owo}
+        {owo} xD
+        |> dang(err) => log's error (fmt's format {{💔 Failed to read from {}: {} }} / addr / err //) // >_< xD
+    {owo}
+    ~//~ Successfully whispered back
+    ~//~ Couldn't read from the connection at all
+    ~//~ Ghost the connection — we got what we needed
+    net's ghost stream // >_<
+{owo}
+
+~//~ ── Main: Start the server ────────────────────────
+~//~ The main event. Open up, let them in, handle them,
+~//~ ghost them, repeat. The circle of server life.
+cook main || {uwu}
+    jk bind_addr ~> HOST o_o {{:}} o_o PORT ~~~> $_$ >_<
+    ngl {{═══════════════════════════════════════════}} >_<
+    ngl {{ 💋 HR-Lang Webserver — Hot & Ready}} >_<
+    ngl {{═══════════════════════════════════════════}} >_<
+    log's info (fmt's format {{🔥 Opening up on {}...}} / bind_addr //) // >_<
+    ~//~ Bind the listener — open up and get ready
+    jk listener_result ~> net's open_up bind_addr // >_<
+    vibe_check listener_result {uwu}
+        |> nice(listener) => {uwu}
+            log's info (fmt's format {{👂 Listening on http://{} }} / bind_addr //) // >_<
+            log's info (fmt's format {{📁 Serving files from: {} }} / WEB_ROOT //) // >_<
+            ngl fmt's format {{🌐 Visit http://localhost:{} }} / PORT ~~~> $_$ // >_<
+            ngl {{}} >_<
+            ~//~ Accept connections forever — we never get tired
+            yolo {uwu}
+                jk accept_result ~> net's let_in listener // >_<
+                vibe_check accept_result {uwu}
+                    |> nice(connection) => {uwu}
+                        jk stream ~> connection@0 >_<
+                        jk addr ~> connection@1 >_<
+                        log's debug (fmt's format {{💕 New connection from {} }} / addr //) // >_<
+                        handle_client stream / addr // >_<
+                    {owo} xD
+                    |> dang(err) => {uwu}
+                        log's error (fmt's format {{💔 Accept failed: {} }} / err //) // >_<
+                        ~//~ Brief cooldown before trying again
+                        thread's sleep 100 // >_<
+                    {owo} xD
+                {owo}
+            {owo}
+        {owo} xD
+        |> dang(err) => {uwu}
+            cope fmt's format {{💀 FATAL: Could not open up on {}: {} }} / bind_addr / err // >_<
+            process' exit 1 // >_<
+        {owo} xD
+    {owo}
+{owo}
+
+~//~ 🚀 Launch!
+main // >_<

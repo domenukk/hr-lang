@@ -1,0 +1,30 @@
+[package]
+name = "hr-runtime"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.87"
+license = "MIT OR Apache-2.0"
+homepage = "https://domenukk.github.io/hr-lang/"
+repository = "https://github.com/domenukk/hr-lang"
+documentation = "https://docs.rs/hr-runtime"
+description = "Native runtime library and C-ABI support functions for compiled HR-Lang binaries"
+readme = "README.md"
+keywords = ["hr-lang", "runtime", "ffi", "compiler"]
+categories = ["compilers", "development-tools"]
+include = ["/Cargo.toml", "/LICENSE-APACHE", "/LICENSE-MIT", "/README.md", "/src/**"]
+
+[lib]
+name = "hr_runtime"
+crate-type = ["staticlib", "rlib"]
+# staticlib → produces libhr_runtime.a for linking into compiled HR-Lang binaries
+# rlib → allows the compiler crate to import types/constants if needed
+
+[features]
+default = ["md-tmpl", "regex"]
+md-tmpl = ["dep:md-tmpl"]
+regex = ["dep:regex"]
+
+[dependencies]
+regex = { version = "1", optional = true }
+rustc-hash = "2.1.2"
+md-tmpl = { version = "0.10.9", default-features = false, features = ["std"], optional = true }

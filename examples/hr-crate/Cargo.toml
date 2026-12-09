@@ -1,0 +1,17 @@
+[workspace]
+
+[package]
+name = "hr-crate-example"
+version = "0.1.0"
+edition = "2021"
+license = "MIT OR Apache-2.0"
+description = "Example crate demonstrating HR-Lang cargo integration"
+repository = "https://github.com/domenukk/hr-lang"
+readme = "README.md"
+publish = false
+
+[dependencies]
+hr-lang = { path = "../.." }
+
+[build-dependencies]
+hr-lang = { path = "../.." }

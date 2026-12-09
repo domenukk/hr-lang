@@ -1,0 +1,213 @@
+~//~ ═══════════════════════════════════════════════════
+~//~  Employee Records Database 📁
+~//~  An in-memory key-value store for employee records,
+~//~  where every record is a permanent record.
+~//~  "We put the 'base' in database."
+~//~ ═══════════════════════════════════════════════════
+~//~ ── Helper: print a status line ───────────────────
+~//~ Formats a nice banner for each phase.
+cook print_phase |$_$ label| {uwu}
+    ngl {{}} >_<
+    ngl {{── }} o_o label o_o {{ ──}} >_<
+{owo}
+
+~//~ ── Helper: print a result ────────────────────────
+~//~ Takes a key and result message, prints them together.
+cook print_result |$_$ key, $_$ status| {uwu}
+    ngl {{  }} o_o key o_o {{: }} o_o status >_<
+{owo}
+
+~//~ ═══════════════════════════════════════════════════
+~//~  Main: The full employee lifecycle
+~//~  From hire to fire, all in one HashMap.
+~//~  "It's not downsizing, it's right-sizing."
+~//~ ═══════════════════════════════════════════════════
+cook main || {uwu}
+    ngl {{═══════════════════════════════════════}} >_<
+    ngl {{ 📁 Employee Records Database v1.0}} >_<
+    ngl {{ 'Where every record is a permanent record'}} >_<
+    ngl {{═══════════════════════════════════════}} >_<
+    ~//~ Create our employee database with a sentinel entry
+    jk db ~> {| {{system}}: {{initialized}} |} >_<
+    ~//~ ── Phase 1: Onboarding ───────────────────────
+    print_phase {{📥 Phase 1: Onboarding new hires}} // >_<
+    ~//~ Onboard Alice
+    vibe db's contains {{Alice}} // {uwu}
+        ngl {{  Alice: Already on payroll!}} >_<
+    {owo}
+    mid {uwu}
+        db's insert {{Alice}} / {{Senior Complainer}} // >_<
+        ngl {{  Alice: Onboarded as Senior Complainer}} >_<
+    {owo}
+    ~//~ Onboard Bob
+    vibe db's contains {{Bob}} // {uwu}
+        ngl {{  Bob: Already on payroll!}} >_<
+    {owo}
+    mid {uwu}
+        db's insert {{Bob}} / {{Chief Napping Officer}} // >_<
+        ngl {{  Bob: Onboarded as Chief Napping Officer}} >_<
+    {owo}
+    ~//~ Onboard Carol
+    vibe db's contains {{Carol}} // {uwu}
+        ngl {{  Carol: Already on payroll!}} >_<
+    {owo}
+    mid {uwu}
+        db's insert {{Carol}} / {{Meetings Survivor}} // >_<
+        ngl {{  Carol: Onboarded as Meetings Survivor}} >_<
+    {owo}
+    ~//~ Onboard Dave
+    vibe db's contains {{Dave}} // {uwu}
+        ngl {{  Dave: Already on payroll!}} >_<
+    {owo}
+    mid {uwu}
+        db's insert {{Dave}} / {{Professional Email Ignorer}} // >_<
+        ngl {{  Dave: Onboarded as Professional Email Ignorer}} >_<
+    {owo}
+    ~//~ Try to double-hire Alice (should fail)
+    vibe db's contains {{Alice}} // {uwu}
+        ngl {{  Alice: Already on payroll! (duplicate rejected)}} >_<
+    {owo}
+    mid {uwu}
+        db's insert {{Alice}} / {{Duplicate Entry}} // >_<
+        ngl {{  Alice: Onboarded (this shouldn't happen)}} >_<
+    {owo}
+    ~//~ ── Phase 2: Headcount ────────────────────────
+    print_phase {{📊 Phase 2: Checking headcount}} // >_<
+    jk count ~> db's len // >_<
+    jk count_str ~> count ~~~> $_$ >_<
+    ngl {{  Total records: }} o_o count_str >_<
+    ~//~ ── Phase 3: File lookups ──────────────────────
+    print_phase {{🔍 Phase 3: Looking up employee files}} // >_<
+    ~//~ Look up Alice (exists)
+    jk alice_file ~> db's get {{Alice}} // >_<
+    vibe_check alice_file {uwu}
+        |> bet(role) => ngl {{  Alice: }} o_o role >_< xD
+        |> nope => ngl {{  Alice: Not found}} >_< xD
+    {owo}
+    ~//~ Look up Bob (exists)
+    jk bob_file ~> db's get {{Bob}} // >_<
+    vibe_check bob_file {uwu}
+        |> bet(role) => ngl {{  Bob: }} o_o role >_< xD
+        |> nope => ngl {{  Bob: Not found}} >_< xD
+    {owo}
+    ~//~ Look up Zach (doesn't exist)
+    jk zach_file ~> db's get {{Zach}} // >_<
+    vibe_check zach_file {uwu}
+        |> bet(role) => ngl {{  Zach: }} o_o role >_< xD
+        |> nope => ngl {{  Zach: Not found (never hired)}} >_< xD
+    {owo}
+    ~//~ ── Phase 4: Performance reviews ──────────────
+    print_phase {{✏️ Phase 4: Performance reviews}} // >_<
+    ~//~ Promote Bob
+    vibe db's contains {{Bob}} // {uwu}
+        db's insert {{Bob}} / {{Promoted to Chief Sleeping Officer}} // >_<
+        ngl {{  Bob: Promoted to Chief Sleeping Officer}} >_<
+    {owo}
+    mid {uwu}
+        ngl {{  Bob: Employee not found}} >_<
+    {owo}
+    ~//~ Try updating Ghost (doesn't exist)
+    vibe db's contains {{Ghost}} // {uwu}
+        db's insert {{Ghost}} / {{Phantom Worker}} // >_<
+        ngl {{  Ghost: Updated}} >_<
+    {owo}
+    mid {uwu}
+        ngl {{  Ghost: Employee not found (nice try)}} >_<
+    {owo}
+    ~//~ ── Phase 5: Layoffs ──────────────────────────
+    ~//~ We don't delete records — that's evidence tampering.
+    ~//~ We mark them as [TERMINATED] for "compliance."
+    print_phase {{🪓 Phase 5: Budget cuts (a.k.a. layoffs)}} // >_<
+    ~//~ Terminate Dave
+    vibe db's contains {{Dave}} // {uwu}
+        db's insert {{Dave}} / {{[TERMINATED]}} // >_<
+        ngl {{  Dave: Terminated}} >_<
+    {owo}
+    mid {uwu}
+        ngl {{  Dave: Can't fire someone who doesn't work here}} >_<
+    {owo}
+    ~//~ Try to fire Nobody (doesn't exist)
+    vibe db's contains {{Nobody}} // {uwu}
+        db's insert {{Nobody}} / {{[TERMINATED]}} // >_<
+        ngl {{  Nobody: Terminated}} >_<
+    {owo}
+    mid {uwu}
+        ngl {{  Nobody: Can't fire someone who doesn't work here}} >_<
+    {owo}
+    ~//~ Double-fire Dave (he's already terminated but still in records)
+    jk dave_status ~> db's get {{Dave}} // >_<
+    vibe_check dave_status {uwu}
+        |> bet(role) => {uwu}
+            vibe role =_= {{[TERMINATED]}} {uwu}
+                ngl {{  Dave: Already terminated (HR never forgets)}} >_<
+            {owo}
+            mid {uwu}
+                db's insert {{Dave}} / {{[TERMINATED]}} // >_<
+                ngl {{  Dave: Terminated (again)}} >_<
+            {owo}
+        {owo} xD
+        |> nope => ngl {{  Dave: Not found}} >_< xD
+    {owo}
+    ~//~ ── Phase 6: Annual review ────────────────────
+    print_phase {{📋 Phase 6: Annual review of remaining staff}} // >_<
+    ngl {{┌─────────────────────────────────────┐}} >_<
+    ngl {{│       📋 ANNUAL REVIEW REPORT       │}} >_<
+    ngl {{├─────────────────────────────────────┤}} >_<
+    jk keys ~> db's keys // >_<
+    jk num_keys ~> #keys >_<
+    vibe num_keys =_= 0 {uwu}
+        ngl {{│  (No employees found. Budget cuts?) │}} >_<
+    {owo}
+    mid {uwu}
+        jk i ~> 0 >_<
+        doomscroll i <3 num_keys {uwu}
+            jk k ~> keys@i >_<
+            jk v ~> db's get k // >_<
+            vibe_check v {uwu}
+                |> bet(val) => print_result k / val // >_< xD
+                |> nope => print_result k / {{(missing)}} // >_< xD
+            {owo}
+            i ~> i +_+ 1 >_<
+        {owo}
+    {owo}
+    ngl {{└─────────────────────────────────────┘}} >_<
+    ~//~ ── Phase 7: Search by role ───────────────────
+    print_phase {{🔎 Phase 7: Searching for specific roles}} // >_<
+    jk search_role ~> {{Meetings Survivor}} >_<
+    ngl {{  Looking for: }} o_o search_role >_<
+    jk search_keys ~> db's keys // >_<
+    jk found_any ~> nah >_<
+    jk j ~> 0 >_<
+    jk search_count ~> #search_keys >_<
+    doomscroll j <3 search_count {uwu}
+        jk sk ~> search_keys@j >_<
+        jk sv ~> db's get sk // >_<
+        vibe_check sv {uwu}
+            |> bet(role) => {uwu}
+                vibe role =_= search_role {uwu}
+                    ngl {{  Found: }} o_o sk >_<
+                    found_any ~> love >_<
+                {owo}
+            {owo} xD
+            |> nope => {uwu}
+            {owo} xD
+        {owo}
+        j ~> j +_+ 1 >_<
+    {owo}
+    vibe !> found_any {uwu}
+        ngl {{  (no matches found)}} >_<
+    {owo}
+    ~//~ ── Phase 8: Final headcount ──────────────────
+    print_phase {{📊 Phase 8: Final headcount}} // >_<
+    jk final_count ~> db's len // >_<
+    jk final_str ~> final_count ~~~> $_$ >_<
+    ngl {{  Total records (including terminated): }} o_o final_str >_<
+    ngl {{}} >_<
+    ngl {{═══════════════════════════════════════}} >_<
+    ngl {{ 💼 Database operations complete.}} >_<
+    ngl {{ Remember: every exit interview is optional.}} >_<
+    ngl {{═══════════════════════════════════════}} >_<
+{owo}
+
+~//~ 🚀 Boot up the HR machine
+main // >_<

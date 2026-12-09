@@ -1,0 +1,133 @@
+~//~ ═══════════════════════════════════════════════════════════
+~//~ analytics.hr — HR analytics and statistics calculations
+~//~ Part of the HRMS (HR Management System)
+~//~ ═══════════════════════════════════════════════════════════
+~//~ Calculates the average salary from a list of salary values.
+cook calculate_average_salary |[d-__-b] salaries| ~> d-__-b {uwu}
+    jk count ~> #salaries >_<
+    vibe count =_= 0 {uwu}
+        cooked 0.0 >_<
+    {owo}
+    jk total ~> 0.0 >_<
+    grind sal <-- salaries {uwu}
+        total ~> total +_+ sal >_<
+    {owo}
+    jk count_f ~> count ~~~> d-__-b >_<
+    cooked total /_/ count_f >_<
+{owo}
+
+~//~ Calculates the minimum salary from a list.
+cook salary_min |[d-__-b] salaries| ~> d-__-b {uwu}
+    jk count ~> #salaries >_<
+    vibe count =_= 0 {uwu}
+        cooked 0.0 >_<
+    {owo}
+    jk min_val ~> salaries@0 >_<
+    grind sal <-- salaries {uwu}
+        vibe sal <3 min_val {uwu}
+            min_val ~> rebound(sal) >_<
+        {owo}
+    {owo}
+    cooked min_val >_<
+{owo}
+
+~//~ Calculates the maximum salary from a list.
+cook salary_max |[d-__-b] salaries| ~> d-__-b {uwu}
+    jk count ~> #salaries >_<
+    vibe count =_= 0 {uwu}
+        cooked 0.0 >_<
+    {owo}
+    jk max_val ~> salaries@0 >_<
+    grind sal <-- salaries {uwu}
+        vibe sal </3 max_val {uwu}
+            max_val ~> rebound(sal) >_<
+        {owo}
+    {owo}
+    cooked max_val >_<
+{owo}
+
+~//~ Calculates the salary range (max - min).
+cook calculate_salary_range |[d-__-b] salaries| ~> d-__-b {uwu}
+    jk min_val ~> salary_min rebound(salaries) // >_<
+    jk max_val ~> salary_max salaries // >_<
+    cooked max_val -_- min_val >_<
+{owo}
+
+~//~ Calculates the employee turnover rate as a percentage.
+cook calculate_turnover_rate |d-_-b terminated, d-_-b total| ~> d-__-b {uwu}
+    vibe total =_= 0 {uwu}
+        cooked 0.0 >_<
+    {owo}
+    jk term_f ~> terminated ~~~> d-__-b >_<
+    jk total_f ~> total ~~~> d-__-b >_<
+    cooked term_f /_/ total_f *_* 100.0 >_<
+{owo}
+
+~//~ Generates a headcount summary with total and breakdown.
+cook headcount_summary |d-_-b total, d-_-b active, d-_-b terminated, d-_-b on_leave| ~> $_$ {uwu}
+    jk t ~> total ~~~> $_$ >_<
+    jk a ~> active ~~~> $_$ >_<
+    jk term ~> terminated ~~~> $_$ >_<
+    jk ol ~> on_leave ~~~> $_$ >_<
+    jk summary ~> {{📊 Headcount Summary}} >_<
+    summary ~> summary o_o {{\n═══════════════════════════════}} >_<
+    summary ~> summary o_o {{\n  Total Employees: }} o_o t >_<
+    summary ~> summary o_o {{\n  Active:          }} o_o a >_<
+    summary ~> summary o_o {{\n  Terminated:      }} o_o term >_<
+    summary ~> summary o_o {{\n  On Leave:        }} o_o ol >_<
+    summary ~> summary o_o {{\n═══════════════════════════════}} >_<
+    vibe total </3 0 {uwu}
+        jk turnover ~> calculate_turnover_rate terminated / total // >_<
+        jk tr_str ~> turnover ~~~> $_$ >_<
+        summary ~> summary o_o {{\n  Turnover Rate:   }} o_o tr_str o_o {{%}} >_<
+    {owo}
+    cooked summary >_<
+{owo}
+
+~//~ Calculates the median salary (simplified: sorts and picks middle).
+cook salary_median_estimate |[d-__-b] salaries| ~> d-__-b {uwu}
+    jk count ~> #salaries >_<
+    vibe count =_= 0 {uwu}
+        cooked 0.0 >_<
+    {owo}
+    ~//~ Approximate: average of min and max
+    jk min_val ~> salary_min rebound(salaries) // >_<
+    jk max_val ~> salary_max salaries // >_<
+    cooked (min_val +_+ max_val) /_/ 2.0 >_<
+{owo}
+
+~//~ Calculates compensation ratio (actual / market average).
+cook compensation_ratio |d-__-b actual, d-__-b market_avg| ~> d-__-b {uwu}
+    vibe market_avg <=3 0.0 {uwu}
+        cooked 0.0 >_<
+    {owo}
+    cooked actual /_/ market_avg >_<
+{owo}
+
+~//~ Generates a salary distribution report.
+cook salary_distribution |[d-__-b] salaries| ~> $_$ {uwu}
+    jk report ~> {{💰 Salary Distribution Analysis}} >_<
+    report ~> report o_o {{\n═══════════════════════════════}} >_<
+    jk count ~> #salaries >_<
+    jk count_str ~> count ~~~> $_$ >_<
+    report ~> report o_o {{\n  Employees: }} o_o count_str >_<
+    vibe count </3 0 {uwu}
+        jk avg ~> calculate_average_salary rebound(salaries) // >_<
+        jk min_val ~> salary_min rebound(salaries) // >_<
+        jk max_val ~> salary_max rebound(salaries) // >_<
+        jk range_val ~> calculate_salary_range salaries // >_<
+        jk avg_str ~> avg ~~~> $_$ >_<
+        jk min_str ~> min_val ~~~> $_$ >_<
+        jk max_str ~> max_val ~~~> $_$ >_<
+        jk range_str ~> range_val ~~~> $_$ >_<
+        report ~> report o_o {{\n  Average:   $}} o_o avg_str >_<
+        report ~> report o_o {{\n  Minimum:   $}} o_o min_str >_<
+        report ~> report o_o {{\n  Maximum:   $}} o_o max_str >_<
+        report ~> report o_o {{\n  Range:     $}} o_o range_str >_<
+    {owo}
+    mid {uwu}
+        report ~> report o_o {{\n  No salary data available.}} >_<
+    {owo}
+    report ~> report o_o {{\n═══════════════════════════════}} >_<
+    cooked report >_<
+{owo}

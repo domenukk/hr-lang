@@ -1,0 +1,15 @@
+[workspace]
+
+[package]
+name = "hr-embed-demo"
+version = "0.1.0"
+edition = "2021"
+license = "MIT OR Apache-2.0"
+description = "Demo: embedding HR-Lang in Rust with hr-embed + hr-macros"
+repository = "https://github.com/domenukk/hr-lang"
+publish = false
+
+[dependencies]
+hr-lang = { path = "../.." }
+hr-embed = { path = "../../crates/hr-embed" }
+hr-macros = { path = "../../crates/hr-macros" }

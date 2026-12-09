@@ -1,0 +1,99 @@
+{
+  "Function Declaration (cook)": {
+    "prefix": "cook",
+    "body": [
+      "cook ${1:name} |${2:d-_-b arg}| ~> ${3:d-_-b} {uwu}",
+      "\tcooked ${4:0} >_<",
+      "{owo}"
+    ],
+    "description": "Declare an HR-Lang function with cook and cooked."
+  },
+  "Struct Declaration (drip)": {
+    "prefix": "drip",
+    "body": [
+      "drip ${1:StructName} {uwu}",
+      "\t${2:d-_-b} ${3:field} >_<",
+      "{owo}"
+    ],
+    "description": "Declare an HR-Lang struct with drip."
+  },
+  "Enum Declaration (mood)": {
+    "prefix": "mood",
+    "body": [
+      "mood ${1:EnumName} {uwu}",
+      "\t${2:Variant} >_<",
+      "{owo}"
+    ],
+    "description": "Declare an HR-Lang enum with mood."
+  },
+  "Trait Declaration (aura)": {
+    "prefix": "aura",
+    "body": [
+      "aura ${1:TraitName} {uwu}",
+      "\tcook ${2:method} |&me| ~> ${3:\\$_\\$} >_<",
+      "{owo}"
+    ],
+    "description": "Declare an HR-Lang trait with aura."
+  },
+  "Impl Block (lock_in)": {
+    "prefix": "lock_in",
+    "body": [
+      "lock_in ${1:TargetType} {uwu}",
+      "\tcook ${2:method} |&me| ~> ${3:d-_-b} {uwu}",
+      "\t\tcooked ${4:0} >_<",
+      "\t{owo}",
+      "{owo}"
+    ],
+    "description": "Implement methods or a trait on a type with lock_in."
+  },
+  "Conditional Branch (vibe)": {
+    "prefix": "vibe",
+    "body": [
+      "vibe ${1:condition} {uwu}",
+      "\t$0",
+      "{owo}"
+    ],
+    "description": "Conditional if block using vibe."
+  },
+  "Pattern Match (vibe_check)": {
+    "prefix": "vibe_check",
+    "body": [
+      "vibe_check ${1:value} {uwu}",
+      "\t|> ${2:_} => ${3:ngl {{matched\\}\\} >_<} xD",
+      "{owo}"
+    ],
+    "description": "Pattern matching block using vibe_check."
+  },
+  "For-In Loop (grind)": {
+    "prefix": "grind",
+    "body": [
+      "grind ${1:item} <-- ${2:0..10} {uwu}",
+      "\t$0",
+      "{owo}"
+    ],
+    "description": "Iterate over a range or array with grind."
+  },
+  "While Loop (doomscroll)": {
+    "prefix": "doomscroll",
+    "body": [
+      "doomscroll ${1:condition} {uwu}",
+      "\t$0",
+      "{owo}"
+    ],
+    "description": "Loop while a condition holds with doomscroll."
+  },
+  "Equality Operator (eq)": {
+    "prefix": "eq",
+    "body": [
+      "=_="
+    ],
+    "description": "Insert the HR-Lang equality operator (=_=). Shortcut: Ctrl+Alt+=."
+  },
+  "Inequality Operator (neq)": {
+    "prefix": "neq",
+    "body": [
+      "!_="
+    ],
+    "description": "Insert the HR-Lang inequality operator (!_=). Shortcut: Ctrl+Shift+Alt+1."
+  }
+}

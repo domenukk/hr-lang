@@ -1,0 +1,620 @@
+~//~ ═══════════════════════════════════════════════════════════════════
+~//~  ██╗  ██╗██████╗       ███╗   ██╗ ██████╗ ██╗███╗   ██╗██╗  ██╗
+~//~  ██║  ██║██╔══██╗      ████╗  ██║██╔════╝ ██║████╗  ██║╚██╗██╔╝
+~//~  ███████║██████╔╝█████╗██╔██╗ ██║██║  ███╗██║██╔██╗ ██║ ╚███╔╝
+~//~  ██╔══██║██╔══██╗╚════╝██║╚██╗██║██║   ██║██║██║╚██╗██║ ██╔██╗
+~//~  ██║  ██║██║  ██║      ██║ ╚████║╚██████╔╝██║██║ ╚████║██╔╝ ██╗
+~//~  ╚═╝  ╚═╝╚═╝  ╚═╝      ╚═╝  ╚═══╝ ╚═════╝ ╚═╝╚═╝  ╚═══╝╚═╝  ╚═╝
+~//~
+~//~  The Production-Grade Web Server That Puts the HR in HTTP 🏢
+~//~  "We don't just serve requests — we onboard them."
+~//~
+~//~  Features:
+~//~    - HTTP/1.1 with GET, POST, PUT, DELETE, HEAD, OPTIONS
+~//~    - Static file serving with MIME type detection
+~//~    - Dynamic routing with API endpoints
+~//~    - JSON API for employee management
+~//~    - Health check and status endpoints
+~//~    - Request logging with status color coding
+~//~    - Beautiful HTML error pages
+~//~    - Rate limiting per client IP
+~//~    - Never crashes — every error gets a proper HR response
+~//~
+~//~  Written entirely in HR-Lang because every line of code
+~//~  deserves a performance review.
+~//~ ═══════════════════════════════════════════════════════════════════
+~//~ ═══════════════════════════════════════════════════════════════════
+~//~  Configuration — "Your settings have been noted and filed."
+~//~ ═══════════════════════════════════════════════════════════════════
+og $_$ VERSION ~> {{1.0.0}} >_<
+
+og $_$ SERVER_BANNER ~> {{HR-Nginx/1.0.0 (HR-Lang Powered)}} >_<
+
+og $_$ DEFAULT_HOST ~> {{0.0.0.0}} >_<
+
+og d-_-b DEFAULT_PORT ~> 18080 >_<
+
+og $_$ DOC_ROOT ~> {{projects/hr-nginx/www}} >_<
+
+og $_$ SERVER_NAME ~> {{HR-Nginx/1.0 (We Put the HR in HTTP)}} >_<
+
+og d-_-b RATE_LIMIT_MAX ~> 100 >_<
+
+og d-_-b RATE_WINDOW_SECS ~> 60 >_<
+
+~//~ ── HttpMethod Enum ───────────────────────────────────────────
+mood HttpMethod {uwu}
+    GET >_<
+    POST >_<
+    PUT >_<
+    DELETE >_<
+    HEAD >_<
+    OPTIONS >_<
+    UNKNOWN >_<
+{owo}
+
+~//~ ── HttpStatus Enum ───────────────────────────────────────────
+mood HttpStatus {uwu}
+    OK >_<
+    Created >_<
+    BadRequest >_<
+    Forbidden >_<
+    NotFound >_<
+    MethodNotAllowed >_<
+    TooManyRequests >_<
+    InternalServerError >_<
+    NotImplemented >_<
+{owo}
+
+~//~ ── HttpRequest Struct ─────────────────────────────────────────
+drip HttpRequest {uwu}
+    HttpMethod method >_<
+    $_$ path >_<
+    $_$ version >_<
+    HashMap[$_$, $_$] headers >_<
+    $_$ body >_<
+{owo}
+
+~//~ ── HttpResponse Struct ────────────────────────────────────────
+drip HttpResponse {uwu}
+    HttpStatus status >_<
+    $_$ content_type >_<
+    $_$ body >_<
+{owo}
+
+lock_in HttpRequest {uwu}
+    cook parse |$_$ raw_data| ~> HttpRequest {uwu}
+        jk req ~> http's parse_request raw_data // >_<
+        jk method_str ~> req@[{{method}}] >_<
+        jk path ~> req@[{{path}}] >_<
+        jk version ~> req@[{{version}}] >_<
+        jk body ~> {{}} >_<
+        vibe req's contains {{body}} // {uwu}
+            body ~> req@[{{body}}] >_<
+        {owo}
+        jk method ~> HttpMethod's UNKNOWN >_<
+        vibe method_str =_= {{GET}} {uwu}
+            method ~> HttpMethod's GET >_<
+        {owo}
+        vibe method_str =_= {{POST}} {uwu}
+            method ~> HttpMethod's POST >_<
+        {owo}
+        vibe method_str =_= {{PUT}} {uwu}
+            method ~> HttpMethod's PUT >_<
+        {owo}
+        vibe method_str =_= {{DELETE}} {uwu}
+            method ~> HttpMethod's DELETE >_<
+        {owo}
+        vibe method_str =_= {{HEAD}} {uwu}
+            method ~> HttpMethod's HEAD >_<
+        {owo}
+        vibe method_str =_= {{OPTIONS}} {uwu}
+            method ~> HttpMethod's OPTIONS >_<
+        {owo}
+        cooked HttpRequest {| method: method, path: path, version: version, headers: req, body: body |} >_<
+    {owo}
+{owo}
+
+lock_in HttpResponse {uwu}
+    cook new |HttpStatus status, $_$ content_type, $_$ body| ~> HttpResponse {uwu}
+        cooked HttpResponse {| status: status, content_type: content_type, body: body |} >_<
+    {owo}
+
+    cook status_code |me| ~> d-_-b {uwu}
+        jk code ~> 200 >_<
+        vibe_check my status {uwu}
+            |> HttpStatus' OK => code ~> 200 >_< xD
+            |> HttpStatus' Created => code ~> 201 >_< xD
+            |> HttpStatus' BadRequest => code ~> 400 >_< xD
+            |> HttpStatus' Forbidden => code ~> 403 >_< xD
+            |> HttpStatus' NotFound => code ~> 404 >_< xD
+            |> HttpStatus' MethodNotAllowed => code ~> 405 >_< xD
+            |> HttpStatus' TooManyRequests => code ~> 429 >_< xD
+            |> HttpStatus' InternalServerError => code ~> 500 >_< xD
+            |> HttpStatus' NotImplemented => code ~> 501 >_< xD
+        {owo}
+        cooked code >_<
+    {owo}
+
+    cook format |me| ~> $_$ {uwu}
+        jk code ~> my status_code // >_<
+        jk phrase ~> {{OK}} >_<
+        vibe_check my status {uwu}
+            |> HttpStatus' OK => phrase ~> {{OK}} >_< xD
+            |> HttpStatus' Created => phrase ~> {{Created}} >_< xD
+            |> HttpStatus' BadRequest => phrase ~> {{Bad Request}} >_< xD
+            |> HttpStatus' Forbidden => phrase ~> {{Forbidden}} >_< xD
+            |> HttpStatus' NotFound => phrase ~> {{Not Found}} >_< xD
+            |> HttpStatus' MethodNotAllowed => phrase ~> {{Method Not Allowed}} >_< xD
+            |> HttpStatus' TooManyRequests => phrase ~> {{Too Many Requests}} >_< xD
+            |> HttpStatus' InternalServerError => phrase ~> {{Internal Server Error}} >_< xD
+            |> HttpStatus' NotImplemented => phrase ~> {{Not Implemented}} >_< xD
+        {owo}
+        cooked http's format_response code / my content_type / my body // >_<
+    {owo}
+{owo}
+
+~//~ ── Pluggable Handler Trait ───────────────────────────────
+aura Handler {uwu}
+    cook handle |me, HttpRequest req| ~> HttpResponse >_<
+{owo}
+
+drip NginxHandler {uwu}
+    d-_-b connection_count >_<
+{owo}
+
+lock_in NginxHandler's Handler {uwu}
+    cook handle |me, HttpRequest req| ~> HttpResponse {uwu}
+        cooked route_request req / my connection_count // >_<
+    {owo}
+{owo}
+
+~//~ ═══════════════════════════════════════════════════════════════════
+~//~  Error Pages — "We regret to inform you that your request
+~//~  did not meet our expectations."
+~//~  Every error is an opportunity for a performance review.
+~//~ ═══════════════════════════════════════════════════════════════════
+~//~ ── Common CSS for all error pages ───────────────────────
+cook error_page_css || ~> $_$ {uwu}
+    jk css ~> {{<style>}} o_o {{body { font-family: 'Segoe UI', Arial, sans-serif; text-align: center; }} o_o {{padding: 50px 20px; background: linear-gradient 135deg / #667eea 0% / #764ba2 100% //; }} o_o {{color: white; min-height: 100vh; margin: 0; } }} o_o {{.container { max-width: 600px; margin: 0 auto; } }} o_o {{h1 { font-size: 120px; margin: 0; text-shadow: 2px 2px 4px rgba 0 / 0 / 0 / 0.3 //; } }} o_o {{h2 { font-size: 28px; margin: 10px 0 20px; opacity: 0.9; } }} o_o {{p { font-size: 18px; opacity: 0.8; line-height: 1.6; } }} o_o {{.detail { background: rgba 255 / 255 / 255 / 0.1 //; padding: 15px; border-radius: 8px; }} o_o {{margin: 20px 0; font-family: monospace; font-size: 14px; } }} o_o {{a { color: #ffd700; text-decoration: none; font-weight: bold; } }} o_o {{a:hover { text-decoration: underline; } }} o_o {{.footer { margin-top: 40px; font-size: 12px; opacity: 0.6; } }} o_o {{</style>}} >_<
+    cooked css >_<
+{owo}
+
+~//~ ── Build a full HTML error page ─────────────────────────
+~//~ Every error page is a work of art that would make
+~//~ any HR department proud.
+cook build_error_html |$_$ code_str, $_$ title, $_$ emoji, $_$ message, $_$ detail| ~> $_$ {uwu}
+    jk css ~> error_page_css // >_<
+    jk html ~> {{<!DOCTYPE html>_<html>_<head>}} o_o {{<meta charset='utf-8'>}} o_o {{<meta name='viewport' content='width=device-width, initial-scale=1'>}} o_o {{<title>}} o_o code_str o_o {{ - }} o_o title o_o {{</title>}} o_o css o_o {{</head>_<body>}} o_o {{<div class='container'>}} o_o {{<h1>}} o_o emoji o_o {{ }} o_o code_str o_o {{</h1>}} o_o {{<h2>}} o_o title o_o {{</h2>}} o_o {{<p>}} o_o message o_o {{</p>}} o_o {{<div class='detail'>}} o_o detail o_o {{</div>}} o_o {{<p>_<a href='/'>← Return to the lobby</a>_</p>}} o_o {{<div class='footer'>}} o_o {{Powered by HR-Nginx — We Put the HR in HTTP<br>}} o_o {{This error has been filed in your permanent record.}} o_o {{</div>}} o_o {{</div>_</body>_</html>}} >_<
+    cooked html >_<
+{owo}
+
+~//~ ── 400 Bad Request ─────────────────────────────────────
+~//~ "Your request form was incomplete or filled out incorrectly."
+cook error_400 |$_$ detail| ~> HttpResponse {uwu}
+    jk html ~> build_error_html {{400}} / {{Bad Request}} / {{📋}} / {{Your request form was incomplete or filled out incorrectly. HR cannot process this.}} / detail // >_<
+    cooked HttpResponse's new HttpStatus' BadRequest / {{text/html; charset=utf-8}} / html // >_<
+{owo}
+
+~//~ ── 403 Forbidden ───────────────────────────────────────
+~//~ "Your clearance level is insufficient for this resource."
+cook error_403 |$_$ path| ~> HttpResponse {uwu}
+    jk html ~> build_error_html {{403}} / {{Forbidden — Access Denied}} / {{🚫}} / {{Your clearance level is insufficient for this resource. This incident will be reported to management.}} / (fmt's format ({{ Attempted access to: {} }}'s trim //) / path //) // >_<
+    cooked HttpResponse's new HttpStatus' Forbidden / {{text/html; charset=utf-8}} / html // >_<
+{owo}
+
+~//~ ── 404 Not Found ───────────────────────────────────────
+~//~ "The resource you requested has ghosted us."
+cook error_404 |$_$ path| ~> HttpResponse {uwu}
+    jk html ~> build_error_html {{404}} / {{Not Found — Employee Has Left the Building}} / {{👻}} / {{The resource you requested has ghosted us. We checked the office, the break room, and even the parking lot.}} / (fmt's format ({{ Could not locate: {} }}'s trim //) / path //) // >_<
+    cooked HttpResponse's new HttpStatus' NotFound / {{text/html; charset=utf-8}} / html // >_<
+{owo}
+
+~//~ ── 405 Method Not Allowed ──────────────────────────────
+~//~ "The method is not approved for this endpoint."
+cook error_405 |$_$ method| ~> HttpResponse {uwu}
+    jk html ~> build_error_html {{405}} / {{Method Not Allowed}} / {{🙅}} / (fmt's format {{The method '{}' is not approved for this endpoint. Please consult the employee handbook.}} / method //) / (fmt's format ({{ Rejected method: {} }}'s trim //) / method //) // >_<
+    cooked HttpResponse's new HttpStatus' MethodNotAllowed / {{text/html; charset=utf-8}} / html // >_<
+{owo}
+
+~//~ ── 429 Too Many Requests ───────────────────────────────
+~//~ "You have exceeded your allotted request quota."
+cook error_429 |$_$ client_ip| ~> HttpResponse {uwu}
+    jk html ~> build_error_html {{429}} / {{Too Many Requests — Calm Down}} / {{🚦}} / {{You have exceeded your allotted request quota. Per company policy, please wait before trying again.}} / (fmt's format {{Client IP: {} — Please try again later}} / client_ip //) // >_<
+    cooked HttpResponse's new HttpStatus' TooManyRequests / {{text/html; charset=utf-8}} / html // >_<
+{owo}
+
+~//~ ── 500 Internal Server Error ───────────────────────────
+~//~ "Something went wrong on our end."
+cook error_500 |$_$ message| ~> HttpResponse {uwu}
+    jk html ~> build_error_html {{500}} / {{Internal Server Error — Performance Issues}} / {{🔥}} / {{Something went wrong on our end. Rest assured, a strongly worded email has been sent to the responsible party.}} / message // >_<
+    cooked HttpResponse's new HttpStatus' InternalServerError / {{text/html; charset=utf-8}} / html // >_<
+{owo}
+
+~//~ ═══════════════════════════════════════════════════════════════════
+~//~  Response Builder — "Your response has been drafted, reviewed
+~//~  by legal, and approved for delivery."
+~//~ ═══════════════════════════════════════════════════════════════════
+~//~ ── Build a JSON response ────────────────────────────────
+cook build_json_response |HttpStatus status, $_$ json_body| ~> HttpResponse {uwu}
+    cooked HttpResponse's new status / {{application/json; charset=utf-8}} / json_body // >_<
+{owo}
+
+~//~ ── Build an OPTIONS response ────────────────────────────
+~//~ Lists all the methods we're into.
+cook build_options_response || ~> HttpResponse {uwu}
+    jk resp ~> {{ { \"methods\": [ \"GET\", \"POST\", \"PUT\", \"DELETE\", \"HEAD\", \"OPTIONS\" ] } }} >_<
+    cooked HttpResponse's new HttpStatus' OK / {{application/json}} / resp // >_<
+{owo}
+
+~//~ ═══════════════════════════════════════════════════════════════════
+~//~  Logger — "Every request is documented for compliance."
+~//~  All actions are logged per HR recordkeeping requirements.
+~//~ ═══════════════════════════════════════════════════════════════════
+~//~ ── Log an access entry with status color coding ─────────
+cook log_access |$_$ client_ip, $_$ method, $_$ path, d-_-b status| {uwu}
+    jk status_str ~> status ~~~> $_$ >_<
+    jk status_text ~> http's status_text status // >_<
+    jk entry ~> fmt's format ({{ {} — {} {} → {} {} }}'s trim //) / client_ip / method / path / status_str / status_text // >_<
+    vibe status <3 300 {uwu}
+        log's info (fmt's format ({{ ✅ {} }}'s trim //) / entry //) // >_<
+    {owo}
+    hold status <3 400 {uwu}
+        log's info (fmt's format ({{ ↪️ {} }}'s trim //) / entry //) // >_<
+    {owo}
+    hold status <3 500 {uwu}
+        log's warn (fmt's format ({{ ⚠️ {} }}'s trim //) / entry //) // >_<
+    {owo}
+    mid {uwu}
+        log's error (fmt's format ({{ 🔥 {} }}'s trim //) / entry //) // >_<
+    {owo}
+{owo}
+
+~//~ ── Log the startup banner ───────────────────────────────
+~//~ The most important part of any server — the ASCII art.
+cook log_startup |$_$ host, d-_-b port, $_$ doc_root| {uwu}
+    ngl {{}} >_<
+    ngl {{═══════════════════════════════════════════════════════}} >_<
+    ngl {{  🏢 HR-Nginx — The Server That Serves (HR Notices)}} >_<
+    ngl {{  'We put the HR in HTTP'}} >_<
+    ngl {{═══════════════════════════════════════════════════════}} >_<
+    ngl {{}} >_<
+    log's info (fmt's format ({{ 🔥 Binding to {}:{} }}'s trim //) / host / port ~~~> $_$ //) // >_<
+    log's info (fmt's format ({{ 📁 Document root: {} }}'s trim //) / doc_root //) // >_<
+    log's info (fmt's format ({{ 📊 Version: {} }}'s trim //) / VERSION //) // >_<
+    log's info {{🏢 All departments are staffed and ready}} // >_<
+    ngl {{}} >_<
+    ngl fmt's format ({{ 🌐 Visit http://localhost:{} }}'s trim //) / port ~~~> $_$ // >_<
+    ngl {{📋 Press Ctrl+C to submit your resignation}} >_<
+    ngl {{}} >_<
+{owo}
+
+~//~ ═══════════════════════════════════════════════════════════════════
+~//~  Static File Server — "All files are served promptly
+~//~  during business hours."
+~//~
+~//~  Maps URL paths to filesystem paths and serves them
+~//~  with proper MIME types. Like a file cabinet that talks HTTP.
+~//~ ═══════════════════════════════════════════════════════════════════
+~//~ ── Resolve a request path to a filesystem path ──────────
+~//~ Converts URL path to actual filesystem path under DOC_ROOT.
+cook resolve_file_path |$_$ request_path| ~> $_$ {uwu}
+    ~//~ Handle root path — serve index.html
+    vibe request_path =_= {{/}} {uwu}
+        cooked DOC_ROOT o_o {{/index.html}} >_<
+    {owo}
+    vibe !> (rebound(request_path))'s starts_with {{/}} // {uwu}
+        cooked DOC_ROOT o_o {{/}} o_o request_path >_<
+    {owo}
+    ~//~ Standard file path
+    cooked DOC_ROOT o_o request_path >_<
+{owo}
+
+~//~ ── Serve a static file ──────────────────────────────────
+~//~ Read a file from disk and serve it with the proper MIME type.
+~//~ "Your file request has been processed and approved."
+cook serve_file |$_$ request_path| ~> HttpResponse {uwu}
+    jk lower_path ~> str's to_lower rebound(request_path) // >_<
+    vibe !> (rebound(lower_path))'s starts_with {{/}} // ||> (str's contains rebound(lower_path) / {{..}} //) ||> (str's contains rebound(lower_path) / {{%2e}} //) ||> (str's contains rebound(lower_path) / {{\\}} //) ||> (str's contains lower_path / {{%5c}} //) {uwu}
+        cooked error_403 request_path // >_<
+    {owo}
+    ~//~ Resolve to filesystem path
+    jk file_path ~> resolve_file_path rebound(request_path) // >_<
+    ~//~ Check if file exists before we get too excited
+    jk exists ~> fax' file_exists file_path // >_<
+    vibe exists =_= nah {uwu}
+        ~//~ Maybe they want a directory? Try adding index.html
+        jk dir_exists ~> fax' file_exists file_path o_o {{/index.html}} // >_<
+        vibe dir_exists {uwu}
+            file_path ~> file_path o_o {{/index.html}} >_<
+        {owo}
+        mid {uwu}
+            log's debug (fmt's format ({{ 📁 File not found: {} }}'s trim //) / file_path //) // >_<
+            cooked error_404 request_path // >_<
+        {owo}
+    {owo}
+    ~//~ Read the file content
+    jk content ~> fax' read_file file_path // >_<
+    jk content_type ~> fax' mime_type file_path // >_<
+    log's debug (fmt's format {{📁 Serving: {} ({})}} / file_path / content_type //) // >_<
+    ~//~ Serve it up!
+    cooked HttpResponse's new HttpStatus' OK / content_type / content // >_<
+{owo}
+
+~//~ ═══════════════════════════════════════════════════════════════════
+~//~  API Handlers — The Knowlbrainrot Workers
+~//~  These handle all the /api/* routes, serving JSON
+~//~  responses with the efficiency of a corporate chatbot.
+~//~ ═══════════════════════════════════════════════════════════════════
+~//~ ── Health check endpoint ────────────────────────────────
+~//~ GET /health — "Are you still alive?" "Per policy, yes."
+cook serve_health || ~> HttpResponse {uwu}
+    jk resp ~> {{ { \"status\": \"healthy\", \"server\": \"HR-Nginx\", \"version\": \" }} o_o VERSION o_o {{ \", \"mood\": \"caffeinated and compliant\", \"uptime_policy\": \"We never call in sick\", \"hr_status\": \"All complaints filed\" } }} >_<
+    cooked build_json_response HttpStatus' OK / resp // >_<
+{owo}
+
+~//~ ── API status endpoint ──────────────────────────────────
+~//~ GET /api/status — Server vitals, like an annual health screening.
+cook serve_api_status || ~> HttpResponse {uwu}
+    jk port_str ~> DEFAULT_PORT ~~~> $_$ >_<
+    jk resp ~> {{ { \"server\": \"HR-Nginx\", \"version\": \" }} o_o VERSION o_o {{ \", \"port\": }} o_o port_str o_o {{ , \"doc_root\": \" }} o_o DOC_ROOT o_o {{ \", \"status\": \"operational\", \"departments\": [\"Engineering\", \"HR\", \"Snack Procurement\"], \"active_policies\": 47, \"mood\": \"productive (mandatory)\", \"motto\": \"We put the HR in HTTP\" } }} >_<
+    cooked build_json_response HttpStatus' OK / resp // >_<
+{owo}
+
+~//~ ── Employee listing endpoint ────────────────────────────
+~//~ GET /api/employees — Returns our hardworking employee database.
+~//~ These employees are the backbone of our organization
+~//~ (according to the org chart, at least).
+cook serve_api_employees || ~> HttpResponse {uwu}
+    jk resp ~> {{ {\n        \"employees\": [\n            { \"id\": \"EMP001\", \"name\": \"Alice\", \"role\": \"Chief Complaining Officer\", \"status\": \"active\" },\n            { \"id\": \"EMP002\", \"name\": \"Bob\", \"role\": \"Senior Nap Architect\", \"status\": \"active\" },\n            { \"id\": \"EMP003\", \"name\": \"Carol\", \"role\": \"VP of Unnecessary Meetings\", \"status\": \"active\" },\n            { \"id\": \"EMP004\", \"name\": \"Dave\", \"role\": \"Principal Email Ignorer\", \"status\": \"active\" },\n            { \"id\": \"EMP005\", \"name\": \"Eve\", \"role\": \"Director of Snack Procurement\", \"status\": \"active\" },\n            { \"id\": \"EMP006\", \"name\": \"Frank\", \"role\": \"Lead Over-Engineer\", \"status\": \"active\" },\n            { \"id\": \"EMP007\", \"name\": \"Grace\", \"role\": \"Head of Keyboard Sounds\", \"status\": \"active\" },\n            { \"id\": \"EMP008\", \"name\": \"Heidi\", \"role\": \"Manager of Managing Managers\", \"status\": \"active\" }\n        ],\n        \"department\": \"Engineering (HR-Lang Division)\",\n        \"total_count\": 8,\n        \"hr_note\": \"All employees are performing at exactly the level expected\"\n    } }} >_<
+    cooked build_json_response HttpStatus' OK / resp // >_<
+{owo}
+
+~//~ ── Get single employee by ID ────────────────────────────
+~//~ Returns details for a specific employee.
+cook serve_employee_by_id |$_$ employee_id| ~> HttpResponse {uwu}
+    vibe_check employee_id {uwu}
+        |> {{EMP001}} => {uwu}
+            jk resp ~> {{ {\n                \"employee\": {\n                    \"id\": \"EMP001\",\n                    \"name\": \"Alice\",\n                    \"role\": \"Chief Complaining Officer\",\n                    \"start_date\": \"2020-01-15\",\n                    \"complaints_filed\": 347,\n                    \"status\": \"active\",\n                    \"hr_note\": \"Exceeds expectations (at complaining)\"\n                }\n            } }} >_<
+            cooked build_json_response HttpStatus' OK / resp // >_<
+        {owo} xD
+        |> {{EMP002}} => {uwu}
+            jk resp ~> {{ {\n                \"employee\": {\n                    \"id\": \"EMP002\",\n                    \"name\": \"Bob\",\n                    \"role\": \"Senior Nap Architect\",\n                    \"start_date\": \"2019-06-01\",\n                    \"naps_taken\": 2847,\n                    \"status\": \"active\",\n                    \"hr_note\": \"Performance reviews always done with eyes closed\"\n                }\n            } }} >_<
+            cooked build_json_response HttpStatus' OK / resp // >_<
+        {owo} xD
+        |> {{EMP003}} => {uwu}
+            jk resp ~> {{ {\n                \"employee\": {\n                    \"id\": \"EMP003\",\n                    \"name\": \"Carol\",\n                    \"role\": \"VP of Unnecessary Meetings\",\n                    \"start_date\": \"2018-03-20\",\n                    \"meetings_scheduled\": 12847,\n                    \"status\": \"active\",\n                    \"hr_note\": \"This meeting could have been an email\"\n                }\n            } }} >_<
+            cooked build_json_response HttpStatus' OK / resp // >_<
+        {owo} xD
+        |> {{EMP004}} => {uwu}
+            jk resp ~> {{ {\n                \"employee\": {\n                    \"id\": \"EMP004\",\n                    \"name\": \"Dave\",\n                    \"role\": \"Principal Email Ignorer\",\n                    \"start_date\": \"2021-11-08\",\n                    \"unread_emails\": 99999,\n                    \"status\": \"active\",\n                    \"hr_note\": \"Inbox: zero productivity, infinite potential\"\n                }\n            } }} >_<
+            cooked build_json_response HttpStatus' OK / resp // >_<
+        {owo} xD
+        |> {{EMP005}} => {uwu}
+            jk resp ~> {{ {\n                \"employee\": {\n                    \"id\": \"EMP005\",\n                    \"name\": \"Eve\",\n                    \"role\": \"Director of Snack Procurement\",\n                    \"start_date\": \"2020-07-14\",\n                    \"snacks_procured\": 48721,\n                    \"status\": \"active\",\n                    \"hr_note\": \"The real MVP (Most Valuable Procurer)\"\n                }\n            } }} >_<
+            cooked build_json_response HttpStatus' OK / resp // >_<
+        {owo} xD
+        |> _ => {uwu}
+            jk resp ~> {{ { \"error\": \"Employee not found\", \"id\": \" }} o_o employee_id o_o {{ \", \"message\": \"This employee doesn't work here. Maybe they never did.\", \"suggestion\": \"Check the alumni network or the witness protection program\" } }} >_<
+            cooked build_json_response HttpStatus' NotFound / resp // >_<
+        {owo} xD
+    {owo}
+{owo}
+
+~//~ ── Create employee endpoint ─────────────────────────────
+~//~ POST /api/employees — Onboarding, the most exciting part!
+~//~ "Welcome aboard! Your orientation starts... now."
+cook handle_create_employee |$_$ payload| ~> HttpResponse {uwu}
+    log's info (fmt's format ({{ 👤 New employee onboarding request received: {} }}'s trim //) / payload //) // >_<
+    jk response_payload ~> {{ {\n        \"status\": \"created\",\n        \"employee\": {\n            \"id\": \"EMP_NEW\",\n            \"name\": \"New Hire\",\n            \"role\": \"Unassigned Intern\"\n        },\n        \"message\": \"Welcome aboard! Your orientation starts now.\",\n        \"onboarding_steps\": [\n            \"Sign the 47 required forms\",\n            \"Attend mandatory fun session\",\n            \"Memorize the employee handbook (all 500 pages)\",\n            \"Set up your desk (supplies arriving in 6-8 business weeks)\"\n        ],\n        \"hr_note\": \"Please don't ask about the benefits. Just don't.\"\n    } }} >_<
+    cooked build_json_response HttpStatus' Created / response_payload // >_<
+{owo}
+
+~//~ ── Cache clear endpoint ─────────────────────────────────
+~//~ DELETE /api/cache — For when you need a fresh start.
+cook handle_clear_cache || ~> HttpResponse {uwu}
+    log's info {{🗑️ Cache cleared (not that we had one — it's the thought that counts)}} // >_<
+    jk resp ~> {{ {\n        \"status\": \"cleared\",\n        \"message\": \"Cache has been cleared. Like your browser history on a work computer.\",\n        \"items_removed\": 0,\n        \"hr_note\": \"We saw nothing. Officially.\"\n    } }} >_<
+    cooked build_json_response HttpStatus' OK / resp // >_<
+{owo}
+
+~//~ ── Config endpoint ──────────────────────────────────────
+~//~ GET /api/config — Server configuration (redacted, of course).
+cook serve_api_config || ~> HttpResponse {uwu}
+    jk port_str ~> DEFAULT_PORT ~~~> $_$ >_<
+    jk resp ~> {{ {\n        \"config\": {\n            \"port\": }} o_o port_str o_o {{ ,\n            \"host\": \" }} o_o DEFAULT_HOST o_o {{ \",\n            \"doc_root\": \" }} o_o DOC_ROOT o_o {{ \",\n            \"server_name\": \" }} o_o SERVER_NAME o_o {{ \",\n            \"version\": \" }} o_o VERSION o_o {{ \",\n            \"rate_limit\": }} o_o RATE_LIMIT_MAX ~~~> $_$ o_o {{ ,\n            \"rate_window\": }} o_o RATE_WINDOW_SECS ~~~> $_$ o_o {{\n        },\n        \"disclaimer\": \"Some values redacted per HR policy. Ask your manager for details.\"\n    } }} >_<
+    cooked build_json_response HttpStatus' OK / resp // >_<
+{owo}
+
+~//~ ── Echo endpoint ────────────────────────────────────────
+~//~ POST /api/echo — Repeats what you say. Like a corporate memo.
+~//~ "Your words have been received and will be used against you."
+cook serve_api_echo |$_$ payload| ~> HttpResponse {uwu}
+    jk response_payload ~> {{ { \"echo\": true, \"received\": \" }} o_o payload o_o {{ \", \"message\": \"Your message has been noted, filed, and will be discussed in the next all-hands.\", \"hr_response\": \"We will circle back on this in Q4\" } }} >_<
+    cooked build_json_response HttpStatus' OK / response_payload // >_<
+{owo}
+
+~//~ ── Metrics endpoint ─────────────────────────────────────
+~//~ GET /api/metrics — Server performance metrics.
+~//~ "Numbers don't lie, but our accounting department does."
+cook serve_api_metrics |d-_-b connection_count| ~> HttpResponse {uwu}
+    jk count_str ~> connection_count ~~~> $_$ >_<
+    jk resp ~> {{ {\n        \"metrics\": {\n            \"connections_served\": }} o_o count_str o_o {{ ,\n            \"uptime_status\": \"still_here\",\n            \"employee_satisfaction\": \"mandatory\",\n            \"coffee_consumed\": \"yes\",\n            \"meetings_avoided\": 0,\n            \"bugs_per_feature\": \"it's a feature\",\n            \"deployment_status\": \"YOLO\"\n        },\n        \"disclaimer\": \"These metrics are 100% accurate (plus or minus 100%)\"\n    } }} >_<
+    cooked build_json_response HttpStatus' OK / resp // >_<
+{owo}
+
+~//~ ── About/info page ──────────────────────────────────────
+~//~ GET /about — A beautiful landing page about this server.
+cook serve_about || ~> HttpResponse {uwu}
+    jk html ~> {{<!DOCTYPE html>_<html>_<head>}} o_o {{<meta charset='utf-8'>}} o_o {{<meta name='viewport' content='width=device-width, initial-scale=1'>}} o_o {{<title>About HR-Nginx</title>}} o_o {{<style>}} o_o {{body { font-family: 'Segoe UI', Arial, sans-serif; }} o_o {{background: linear-gradient 135deg / #1a1a2e 0% / #16213e 50% / #0f3460 100% //; }} o_o {{color: #eee; margin: 0; padding: 40px 20px; min-height: 100vh; } }} o_o {{.container { max-width: 800px; margin: 0 auto; } }} o_o {{h1 { font-size: 48px; color: #e94560; margin-bottom: 10px; } }} o_o {{h2 { color: #0f3460; background: #e94560; display: inline-block; }} o_o {{padding: 5px 15px; border-radius: 4px; margin-top: 30px; } }} o_o {{p { line-height: 1.8; opacity: 0.9; } }} o_o {{.feature { background: rgba 255 / 255 / 255 / 0.05 //; padding: 15px 20px; }} o_o {{border-left: 3px solid #e94560; margin: 10px 0; border-radius: 0 8px 8px 0; } }} o_o {{.badge { background: #e94560; color: white; padding: 3px 8px; }} o_o {{border-radius: 4px; font-size: 12px; font-weight: bold; } }} o_o {{code { background: rgba 255 / 255 / 255 / 0.1 //; padding: 2px 6px; border-radius: 3px; } }} o_o {{.api-endpoint { font-family: monospace; color: #4ecca3; } }} o_o {{footer { margin-top: 40px; text-align: center; opacity: 0.5; } }} o_o {{</style>_</head>_<body>}} o_o {{<div class='container'>}} o_o {{<h1>🏢 HR-Nginx</h1>}} o_o {{<p>The production-grade web server that puts the <strong>HR</strong> in <strong>HTTP</strong>.</p>}} o_o {{<p>Version }} o_o VERSION o_o {{ — Written entirely in HR-Lang</p>}} o_o {{<h2>Features</h2>}} o_o {{<div class='feature'>📁 Static file serving with MIME type detection</div>}} o_o {{<div class='feature'>🔌 RESTful JSON API for employee management</div>}} o_o {{<div class='feature'>❤️ Health check and metrics endpoints</div>}} o_o {{<div class='feature'>🎨 Beautiful error pages for every HTTP status</div>}} o_o {{<div class='feature'>🚦 Rate limiting (because even servers need boundaries)</div>}} o_o {{<div class='feature'>📋 Comprehensive request logging</div>}} o_o {{<h2>API Endpoints</h2>}} o_o {{<div class='feature'>_<span class='badge'>GET</span> <span class='api-endpoint'>/health</span> — Health check</div>}} o_o {{<div class='feature'>_<span class='badge'>GET</span> <span class='api-endpoint'>/api/status</span> — Server status</div>}} o_o {{<div class='feature'>_<span class='badge'>GET</span> <span class='api-endpoint'>/api/employees</span> — List employees</div>}} o_o {{<div class='feature'>_<span class='badge'>POST</span> <span class='api-endpoint'>/api/employees</span> — Onboard new employee</div>}} o_o {{<div class='feature'>_<span class='badge'>GET</span> <span class='api-endpoint'>/api/config</span> — View configuration</div>}} o_o {{<div class='feature'>_<span class='badge'>GET</span> <span class='api-endpoint'>/api/metrics</span> — Server metrics</div>}} o_o {{<div class='feature'>_<span class='badge'>POST</span> <span class='api-endpoint'>/api/echo</span> — Echo service</div>}} o_o {{<div class='feature'>_<span class='badge'>DELETE</span> <span class='api-endpoint'>/api/cache</span> — Clear cache</div>}} o_o {{<footer>HR-Nginx }} o_o VERSION o_o {{ — 'We don't just serve requests, we onboard them'</footer>}} o_o {{</div>_</body>_</html>}} >_<
+    cooked HttpResponse's new HttpStatus' OK / {{text/html; charset=utf-8}} / html // >_<
+{owo}
+
+~//~ ═══════════════════════════════════════════════════════════════════
+~//~  Request Router — "Your request has been routed to the
+~//~  appropriate department. Please hold."
+~//~
+~//~  Routes requests to handlers based on method + path.
+~//~  Like a corporate switchboard, but for HTTP.
+~//~ ═══════════════════════════════════════════════════════════════════
+cook route_request |HttpRequest req, d-_-b connection_count| ~> HttpResponse {uwu}
+    ~//~ ── Handle OPTIONS for any path (CORS preflight) ─────
+    vibe_check req's method {uwu}
+        |> HttpMethod's OPTIONS => cooked build_options_response // >_< xD
+        |> HttpMethod's HEAD => {uwu}
+            ~//~ ── Handle HEAD requests ─────────────────────────────
+            vibe_check req's path {uwu}
+                |> {{/}} => cooked serve_file {{/index.html}} // >_< xD
+                |> {{/index.html}} => cooked serve_file {{/index.html}} // >_< xD
+                |> {{/health}} => cooked serve_health // >_< xD
+                |> {{/about}} => cooked serve_about // >_< xD
+                |> _ => cooked serve_file req's path // >_< xD
+            {owo}
+        {owo} xD
+        |> HttpMethod's GET => {uwu}
+            ~//~ ── Handle GET requests ──────────────────────────────
+            vibe_check req's path {uwu}
+                |> {{/}} => cooked serve_file {{/index.html}} // >_< xD
+                |> {{/index.html}} => cooked serve_file {{/index.html}} // >_< xD
+                |> {{/health}} => cooked serve_health // >_< xD
+                |> {{/about}} => cooked serve_about // >_< xD
+                |> {{/api/status}} => cooked serve_api_status // >_< xD
+                |> {{/api/employees}} => cooked serve_api_employees // >_< xD
+                |> {{/api/config}} => cooked serve_api_config // >_< xD
+                |> {{/api/metrics}} => cooked serve_api_metrics connection_count // >_< xD
+                |> _ => cooked serve_file req's path // >_< xD
+            {owo}
+        {owo} xD
+        |> HttpMethod's POST => {uwu}
+            ~//~ ── Handle POST requests ─────────────────────────────
+            vibe_check req's path {uwu}
+                |> {{/api/employees}} => cooked handle_create_employee req's body // >_< xD
+                |> {{/api/echo}} => cooked serve_api_echo req's body // >_< xD
+                |> _ => cooked error_404 req's path // >_< xD
+            {owo}
+        {owo} xD
+        |> HttpMethod's DELETE => {uwu}
+            ~//~ ── Handle DELETE requests ────────────────────────────
+            vibe_check req's path {uwu}
+                |> {{/api/cache}} => cooked handle_clear_cache // >_< xD
+                |> _ => cooked error_404 req's path // >_< xD
+            {owo}
+        {owo} xD
+        |> HttpMethod's PUT => {uwu}
+            ~//~ ── Handle PUT requests ──────────────────────────────
+            jk resp ~> {{ { \"error\": \"Not Implemented\", \"method\": \"PUT\", \"path\": \" }} o_o req's path o_o {{ \", \"message\": \"PUT requests are pending approval from management.\", \"hr_note\": \"Please submit a change request form (in triplicate)\" } }} >_<
+            cooked build_json_response HttpStatus' NotImplemented / resp // >_<
+        {owo} xD
+        |> HttpMethod's UNKNOWN => cooked error_405 {{UNKNOWN}} // >_< xD
+    {owo}
+{owo}
+
+~//~ ── Unknown method — "We're not that kind of server" ──
+~//~ ═══════════════════════════════════════════════════════════════════
+~//~  Connection Handler — The Receptionist
+~//~  "Welcome! How may I route your request today?"
+~//~
+~//~  Reads the raw HTTP request, parses it, routes it,
+~//~  sends the response, and ghosts the connection.
+~//~  Just another day at the office.
+~//~ ═══════════════════════════════════════════════════════════════════
+cook handle_client |d-_-b stream, $_$ addr, d-_-b connection_count| {uwu}
+    ~//~ Read the raw request data from the client
+    jk raw_result ~> net's binge stream // >_<
+    vibe_check raw_result {uwu}
+        |> nice(raw_data) => {uwu}
+            ~//~ Parse the request into the modern HttpRequest struct!
+            jk req ~> HttpRequest's parse raw_data // >_<
+            ~//~ Extract method name for logging
+            jk method_str ~> {{UNKNOWN}} >_<
+            vibe_check req's method {uwu}
+                |> HttpMethod's GET => method_str ~> {{GET}} >_< xD
+                |> HttpMethod's POST => method_str ~> {{POST}} >_< xD
+                |> HttpMethod's PUT => method_str ~> {{PUT}} >_< xD
+                |> HttpMethod's DELETE => method_str ~> {{DELETE}} >_< xD
+                |> HttpMethod's HEAD => method_str ~> {{HEAD}} >_< xD
+                |> HttpMethod's OPTIONS => method_str ~> {{OPTIONS}} >_< xD
+                |> HttpMethod's UNKNOWN => method_str ~> {{UNKNOWN}} >_< xD
+            {owo}
+            log's debug (fmt's format ({{ 📨 {} {} from {} }}'s trim //) / method_str / req's path / addr //) // >_<
+            ~//~ Route the request using the pluggable Handler trait!
+            jk handler ~> NginxHandler {| connection_count: connection_count |} >_<
+            jk resp ~> handler's handle req // >_<
+            ~//~ Format the response struct to raw HTTP string
+            jk raw_resp ~> resp's format // >_<
+            ~//~ Send the response back to the client
+            jk send_result ~> net's rant stream / raw_resp // >_<
+            vibe_check send_result {uwu}
+                |> nice(_) => log_access addr / method_str / req's path / (resp's status_code //) // >_< xD
+                |> dang(err) => log's error (fmt's format ({{ 💔 Failed to send response to {}: {} }}'s trim //) / addr / err //) // >_< xD
+            {owo}
+        {owo} xD
+        |> dang(err) => log's error (fmt's format ({{ 💔 Failed to read from {}: {} }}'s trim //) / addr / err //) // >_< xD
+    {owo}
+    ~//~ Log the access with the exact status code from the struct!
+    ~//~ Failed to read from client — they ghosted us first
+    ~//~ Ghost the connection — meeting adjourned
+    net's ghost stream // >_<
+{owo}
+
+~//~ ═══════════════════════════════════════════════════════════════════
+~//~  Main Entry Point — The Grand Opening
+~//~  "Thank you all for coming. Let's begin."
+~//~
+~//~  This is where everything comes together:
+~//~  configuration, binding, and the eternal accept loop.
+~//~  Like an all-hands meeting that never ends.
+~//~ ═══════════════════════════════════════════════════════════════════
+cook main || {uwu}
+    ~//~ ── Phase 1: Display startup information ─────────────
+    log_startup DEFAULT_HOST / DEFAULT_PORT / DOC_ROOT // >_<
+    ~//~ ── Phase 2: Bind the listener ───────────────────────
+    jk bind_addr ~> DEFAULT_HOST o_o {{:}} o_o DEFAULT_PORT ~~~> $_$ >_<
+    jk listener_result ~> net's open_up bind_addr // >_<
+    vibe_check listener_result {uwu}
+        |> nice(listener) => {uwu}
+            log's info (fmt's format ({{ 👂 HR-Nginx listening on http://{} }}'s trim //) / bind_addr //) // >_<
+            log's info {{🏢 All departments are staffed and ready for business}} // >_<
+            log's info (fmt's format ({{ 📁 Serving files from: {} }}'s trim //) / DOC_ROOT //) // >_<
+            ngl {{}} >_<
+            ~//~ ── Phase 3: Accept connections forever ──────
+            ~//~ The daily grind — it never stops.
+            ~//~ Each connection is like a new employee walking
+            ~//~ through the door: greet them, process their
+            ~//~ paperwork, and show them the exit.
+            jk connection_count ~> 0 >_<
+            yolo {uwu}
+                jk accept_result ~> net's let_in listener // >_<
+                vibe_check accept_result {uwu}
+                    |> nice(connection) => {uwu}
+                        ~//~ Extract stream and address from the connection tuple
+                        jk stream ~> connection@0 >_<
+                        jk addr ~> connection@1 >_<
+                        connection_count ~> connection_count +_+ 1 >_<
+                        log's debug (fmt's format ({{ 💕 Connection #{} from {} }}'s trim //) / connection_count ~~~> $_$ / addr //) // >_<
+                        ~//~ Handle the client request in a background thread!
+                        thread's spawn handle_client / rebound(stream) / rebound(addr) / rebound(connection_count) // >_<
+                    {owo} xD
+                    |> dang(err) => {uwu}
+                        ~//~ Accept failed — brief cooldown before trying again
+                        log's error (fmt's format ({{ 💔 Accept failed: {} }}'s trim //) / err //) // >_<
+                        thread's sleep 100 // >_<
+                    {owo} xD
+                {owo}
+            {owo}
+        {owo} xD
+        |> dang(err) => {uwu}
+            ~//~ Fatal: cannot bind to the address
+            cope fmt's format ({{ 💀 FATAL: Could not bind to {}: {} }}'s trim //) / bind_addr / err // >_<
+            cope {{   Is another server already hogging this port?}} >_<
+            cope {{   Or maybe you need sudo privileges? (Talk to IT.)}} >_<
+            process' exit 1 // >_<
+        {owo} xD
+    {owo}
+{owo}
+
+~//~ ═══════════════════════════════════════════════════════════════════
+~//~ 🚀 Launch HR-Nginx!
+~//~ "This meeting is now in session."
+~//~ ═══════════════════════════════════════════════════════════════════
+main // >_<

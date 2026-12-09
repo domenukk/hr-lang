@@ -1,0 +1,16 @@
+# 🗿 hookups.toml — After Hours Export Config
+# "What happens after 5pm stays in the compiled binary"
+
+[project]
+name = "after-hours"
+edition = "69"
+
+[exports]
+name = "after-hours-export"
+version = "0.1.0"
+description = "HR-Lang functions for performance reviews, team synergy, and happy hour"
+
+[exports.modules]
+"src/hr_files/performance_review.hr" = { functions = ["rate_employee", "calculate_raise"], as = "performance" }
+"src/hr_files/team_synergy.hr" = { functions = ["compatibility_score", "date_night_plan"], as = "synergy" }
+"src/hr_files/happy_hour.hr" = { functions = ["drinks_needed", "bar_tab"], as = "drinks" }

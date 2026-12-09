@@ -1,0 +1,123 @@
+~//~ ═══════════════════════════════════════════════════
+~//~  Employee Management Portal — Main Entry Point 🏢
+~//~  A multi-file web application demonstrating the
+~//~  HR-lang module system (pride/tax).
+~//~
+~//~  This portal manages employees like a real HR dept:
+~//~  slowly, with excessive bureaucracy, and with a
+~//~  complete inability to actually delete anyone.
+~//~ ═══════════════════════════════════════════════════
+~//~ ── Import our modules ─────────────────────────────
+~//~ Swallow the modules like HR swallows your complaints:
+~//~ completely and without acknowledgment.
+tax html >_<
+
+tax database >_<
+
+tax routes >_<
+
+~//~ ── Configuration ──────────────────────────────────
+~//~ These values are set in stone, like HR policy.
+og $_$ HOST ~> {{0.0.0.0}} >_<
+
+og d-_-b PORT ~> 6969 >_<
+
+og $_$ PORTAL_VERSION ~> {{1.0.0}} >_<
+
+~//~ ── Print the startup banner ───────────────────────
+~//~ Every good server needs an unnecessarily dramatic
+~//~ startup sequence. It's in the employee handbook.
+cook print_banner || {uwu}
+    ngl {{}} >_<
+    ngl {{═══════════════════════════════════════════════}} >_<
+    ngl {{ 🏢 Employee Management Portal v}} o_o PORTAL_VERSION >_<
+    ngl {{ 💼 Powered by HR-Lang — Hot & Ready}} >_<
+    ngl {{═══════════════════════════════════════════════}} >_<
+    ngl {{}} >_<
+{owo}
+
+~//~ ── Handle a single HTTP connection ────────────────
+~//~ Read the request, route it, respond, ghost the
+~//~ connection. The corporate lifecycle in 10 lines.
+cook handle_connection |d-_-b stream, $_$ addr| {uwu}
+    jk raw_result ~> net's binge stream // >_<
+    vibe_check raw_result {uwu}
+        |> nice(raw_data) => {uwu}
+            ~//~ Parse the HTTP request
+            jk request ~> http's parse_request raw_data // >_<
+            jk method ~> request@[{{method}}] >_<
+            jk path ~> request@[{{path}}] >_<
+            ~//~ Log the request
+            log's info (fmt's format {{📨 {} {} from {}}} / method / path / addr //) // >_<
+            ~//~ Route to the appropriate handler
+            jk response ~> routes' route method / path // >_<
+            ~//~ Send the response back
+            jk send_result ~> net's rant stream / response // >_<
+            vibe_check send_result {uwu}
+                |> nice(_) => {uwu}
+                {owo} xD
+                |> dang(err) => log's error (fmt's format {{💔 Failed to respond to {}: {}}} / addr / err //) // >_< xD
+            {owo}
+        {owo} xD
+        |> dang(err) => log's error (fmt's format {{💔 Failed to read from {}: {}}} / addr / err //) // >_< xD
+    {owo}
+    ~//~ Response sent successfully
+    ~//~ Ghost the connection — HR standard procedure
+    net's ghost stream // >_<
+{owo}
+
+~//~ ── Main: Boot the portal ──────────────────────────
+~//~ Initialize the database, start the server, and
+~//~ begin the endless cycle of accepting connections.
+~//~ Just like a real HR department: always open,
+~//~ never actually helpful.
+cook main || {uwu}
+    ~//~ Show the banner
+    print_banner // >_<
+    ~//~ Initialize the employee database
+    ngl {{📁 Initializing employee database...}} >_<
+    jk db ~> database's init_db // >_<
+    ngl {{✅ Database ready!}} >_<
+    ngl {{}} >_<
+    ~//~ Bind the server
+    jk bind_addr ~> HOST o_o {{:}} o_o PORT ~~~> $_$ >_<
+    log's info (fmt's format {{🔥 Opening up on {}...}} / bind_addr //) // >_<
+    jk listener_result ~> net's open_up bind_addr // >_<
+    vibe_check listener_result {uwu}
+        |> nice(listener) => {uwu}
+            log's info (fmt's format {{👂 Listening on http://{}}} / bind_addr //) // >_<
+            ngl fmt's format {{🌐 Visit http://localhost:{}}} / PORT ~~~> $_$ // >_<
+            ngl {{}} >_<
+            ngl {{Available endpoints:}} >_<
+            ngl {{  GET /                              — Home page}} >_<
+            ngl {{  GET /employees                     — List all employees}} >_<
+            ngl {{  GET /employees/get/<name>           — Get employee details}} >_<
+            ngl {{  GET /employees/create/<name>/<role> — Create new employee}} >_<
+            ngl {{  GET /employees/delete/<name>        — Terminate employee}} >_<
+            ngl {{}} >_<
+            ~//~ Accept connections forever
+            yolo {uwu}
+                jk accept_result ~> net's let_in listener // >_<
+                vibe_check accept_result {uwu}
+                    |> nice(connection) => {uwu}
+                        jk stream ~> connection@0 >_<
+                        jk addr ~> connection@1 >_<
+                        log's debug (fmt's format {{💕 New connection from {}}} / addr //) // >_<
+                        handle_connection stream / addr // >_<
+                    {owo} xD
+                    |> dang(err) => {uwu}
+                        log's error (fmt's format {{💔 Accept failed: {}}} / err //) // >_<
+                        thread's sleep 100 // >_<
+                    {owo} xD
+                {owo}
+            {owo}
+        {owo} xD
+        |> dang(err) => {uwu}
+            cope fmt's format {{💀 FATAL: Could not open portal on {}: {}}} / bind_addr / err // >_<
+            process' exit 1 // >_<
+        {owo} xD
+    {owo}
+{owo}
+
+~//~ 🚀 Launch the portal!
+main // >_<

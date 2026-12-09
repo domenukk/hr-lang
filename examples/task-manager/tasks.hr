@@ -1,0 +1,199 @@
+~//~ ═══════════════════════════════════════════════════
+~//~  Task Operations Module 🎯💼
+~//~  All the CRUD operations for tasks, because even
+~//~  task management needs bureaucracy.
+~//~
+~//~  Loaded via `tax tasks >_<` from main.hr
+~//~
+~//~  Status lifecycle:
+~//~    onboarding → in review → terminated
+~//~  Just like an employee, but faster and less emotional.
+~//~ ═══════════════════════════════════════════════════
+~//~ ── Status constants ──────────────────────────────
+~//~ The three stages of task grief.
+og $_$ STATUS_ONBOARDING ~> {{onboarding}} >_<
+
+og $_$ STATUS_IN_REVIEW ~> {{in review}} >_<
+
+og $_$ STATUS_TERMINATED ~> {{terminated}} >_<
+
+~//~ ── Status emoji mapping ──────────────────────────
+~//~ Because plain text is for people who don't care.
+out cook status_emoji |$_$ status| ~> $_$ {uwu}
+    vibe status =_= STATUS_ONBOARDING {uwu}
+        cooked {{🆕}} >_<
+    {owo}
+    hold status =_= STATUS_IN_REVIEW {uwu}
+        cooked {{🔍}} >_<
+    {owo}
+    hold status =_= STATUS_TERMINATED {uwu}
+        cooked {{✅}} >_<
+    {owo}
+    cooked {{❓}} >_<
+{owo}
+
+~//~ ── Priority label ────────────────────────────────
+~//~ Converts a number to a human-readable priority level.
+~//~ Everything is "critical" in HR, but we try to be specific.
+out cook priority_label |d-_-b priority| ~> $_$ {uwu}
+    vibe priority <=3 1 {uwu}
+        cooked {{low (optional meeting)}} >_<
+    {owo}
+    hold priority <=3 3 {uwu}
+        cooked {{medium (before lunch)}} >_<
+    {owo}
+    hold priority <=3 4 {uwu}
+        cooked {{high (skip lunch)}} >_<
+    {owo}
+    cooked {{critical (cancel vacation)}} >_<
+{owo}
+
+~//~ ── Create a new task ─────────────────────────────
+~//~ Adds a task to the system. Fresh and onboarding,
+~//~ like a new hire who still smiles at meetings.
+out cook create |jk [$_$] names, jk [$_$] statuses, jk [d-_-b] priorities, $_$ name, d-_-b priority| {uwu}
+    yeet names / name // >_<
+    yeet statuses / STATUS_ONBOARDING // >_<
+    yeet priorities / priority // >_<
+    jk pri_label ~> priority_label priority // >_<
+    ngl {{  ✅ Created: '}} o_o name o_o {{' [priority: }} o_o pri_label o_o {{]}} >_<
+{owo}
+
+~//~ ── Display a single task ─────────────────────────
+~//~ Formats one task as a pretty line. Like a LinkedIn
+~//~ post but for productivity.
+out cook display_one |$_$ name, $_$ status, d-_-b priority, d-_-b index| {uwu}
+    jk idx_str ~> (index +_+ 1) ~~~> $_$ >_<
+    jk emoji ~> status_emoji status // >_<
+    jk pri_str ~> priority ~~~> $_$ >_<
+    ngl {{  }} o_o idx_str o_o {{. }} o_o emoji o_o {{ }} o_o name o_o {{ [}} o_o status o_o {{] (P}} o_o pri_str o_o {{)}} >_<
+{owo}
+
+~//~ ── Display all tasks ─────────────────────────────
+~//~ Shows the full task list. Prepare to be overwhelmed.
+out cook display_all |[$_$] names, [$_$] statuses, [d-_-b] priorities| {uwu}
+    jk count ~> #names >_<
+    vibe count =_= 0 {uwu}
+        ngl {{  (no tasks — either you're done or in denial)}} >_<
+    {owo}
+    mid {uwu}
+        jk count_str ~> count ~~~> $_$ >_<
+        ngl {{┌──────────────────────────────────────────────┐}} >_<
+        ngl {{│             📋 TASK LIST                     │}} >_<
+        ngl {{│             Total: }} o_o count_str o_o {{ tasks}} >_<
+        ngl {{├──────────────────────────────────────────────┤}} >_<
+        jk i ~> 0 >_<
+        doomscroll i <3 count {uwu}
+            jk name ~> names@i >_<
+            jk status ~> statuses@i >_<
+            jk priority ~> priorities@i >_<
+            display_one name / status / priority / i // >_<
+            i ~> i +_+ 1 >_<
+        {owo}
+        ngl {{└──────────────────────────────────────────────┘}} >_<
+    {owo}
+{owo}
+
+~//~ ── Move task to 'in review' ──────────────────────
+~//~ Transitions a task from onboarding to review.
+~//~ Like when the manager finally reads your email.
+out cook review |jk [$_$] statuses, d-_-b index| {uwu}
+    jk count ~> #statuses >_<
+    vibe index </3 count ||> index <3 0 {uwu}
+        ngl {{  ❌ Invalid task index!}} >_<
+    {owo}
+    mid {uwu}
+        jk current ~> statuses@index >_<
+        vibe current =_= STATUS_ONBOARDING {uwu}
+            statuses@index ~> STATUS_IN_REVIEW >_<
+            jk idx_str ~> (index +_+ 1) ~~~> $_$ >_<
+            ngl {{  🔍 Task }} o_o idx_str o_o {{ moved to 'in review'}} >_<
+        {owo}
+        hold current =_= STATUS_IN_REVIEW {uwu}
+            ngl {{  ⚠️ Task already in review — patience is a virtue}} >_<
+        {owo}
+        hold current =_= STATUS_TERMINATED {uwu}
+            ngl {{  ⚠️ Task already terminated — let it rest in peace}} >_<
+        {owo}
+    {owo}
+{owo}
+
+~//~ ── Terminate a task ──────────────────────────────
+~//~ Marks a task as terminated. It's not deletion,
+~//~ it's "resource reallocation."
+out cook terminate |jk [$_$] statuses, d-_-b index| {uwu}
+    jk count ~> #statuses >_<
+    vibe index </3 count ||> index <3 0 {uwu}
+        ngl {{  ❌ Invalid task index!}} >_<
+    {owo}
+    mid {uwu}
+        jk current ~> statuses@index >_<
+        vibe current =_= STATUS_TERMINATED {uwu}
+            ngl {{  ⚠️ Task already terminated — you can't fire it twice}} >_<
+        {owo}
+        mid {uwu}
+            statuses@index ~> STATUS_TERMINATED >_<
+            jk idx_str ~> (index +_+ 1) ~~~> $_$ >_<
+            ngl {{  ✅ Task }} o_o idx_str o_o {{ terminated — pack your desk}} >_<
+        {owo}
+    {owo}
+{owo}
+
+~//~ ── Filter tasks by status ────────────────────────
+~//~ Returns indices of tasks matching a given status.
+~//~ Like filtering job applicants, but less discriminatory.
+out cook filter_by_status |[$_$] statuses, $_$ target_status| ~> [d-_-b] {uwu}
+    jk result ~> [0] >_<
+    withdraw result // >_<
+    jk count ~> #statuses >_<
+    jk i ~> 0 >_<
+    doomscroll i <3 count {uwu}
+        jk status ~> statuses@i >_<
+        vibe status =_= target_status {uwu}
+            yeet result / i // >_<
+        {owo}
+        i ~> i +_+ 1 >_<
+    {owo}
+    cooked result >_<
+{owo}
+
+~//~ ── Count tasks by status ─────────────────────────
+~//~ Returns the number of tasks with a given status.
+out cook count_by_status |[$_$] statuses, $_$ target_status| ~> d-_-b {uwu}
+    jk filtered ~> filter_by_status statuses / target_status // >_<
+    cooked #filtered >_<
+{owo}
+
+~//~ ── Search tasks by name ──────────────────────────
+~//~ Finds tasks whose name contains the search term.
+~//~ Like grep, but with more emotional baggage.
+out cook search |[$_$] names, $_$ search_term| ~> [d-_-b] {uwu}
+    jk result ~> [0] >_<
+    withdraw result // >_<
+    jk count ~> #names >_<
+    jk i ~> 0 >_<
+    doomscroll i <3 count {uwu}
+        jk name ~> names@i >_<
+        vibe name's contains search_term // {uwu}
+            yeet result / i // >_<
+        {owo}
+        i ~> i +_+ 1 >_<
+    {owo}
+    cooked result >_<
+{owo}
+
+~//~ ── Validate task name ────────────────────────────
+~//~ Makes sure the task name isn't garbage. Unlike
+~//~ most things that come out of all-hands meetings.
+out cook validate_name |$_$ name| ~> vibes {uwu}
+    jk name_len ~> #name >_<
+    vibe name_len =_= 0 {uwu}
+        ngl {{  ❌ Task name cannot be empty!}} >_<
+        cooked nah >_<
+    {owo}
+    vibe name_len </3 200 {uwu}
+        ngl {{  ❌ Task name too long — this isn't a novel!}} >_<
+        cooked nah >_<
+    {owo}
+    cooked love >_<
+{owo}

@@ -1,0 +1,26 @@
+[package]
+name = "hr-frontend"
+version = "0.1.0"
+edition = "2021"
+license = "MIT OR Apache-2.0"
+description = "HR-Lang frontend (lexer, parser, static analysis, formatter, WASM codegen) — #![no_std] compatible"
+repository = "https://github.com/domenukk/hr-lang"
+readme = "README.md"
+publish = false
+
+[workspace]
+
+[features]
+default = ["std"]
+std = []
+
+[target.'cfg(not(target_os = "none"))'.dependencies]
+rustc-hash = "2.1.2"
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+strip = "symbols"
+panic = "abort"
+

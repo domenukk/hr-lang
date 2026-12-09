@@ -1,0 +1,29 @@
+[package]
+name = "hr-codegen-cl"
+version = "0.1.0"
+edition = "2021"
+license = "MIT OR Apache-2.0"
+description = "HR-Lang compiler backend using Cranelift (no_std)"
+repository = "https://github.com/domenukk/hr-lang"
+readme = "README.md"
+publish = false
+
+[lib]
+crate-type = ["rlib"]
+
+[dependencies]
+hr-frontend = { path = "../hr-frontend", default-features = false }
+cranelift-codegen = { version = "0.130.2", default-features = false, features = ["x86", "arm64"] }
+cranelift-frontend = { path = "../cranelift-frontend-nostd", default-features = false }
+target-lexicon = "0.13"
+
+[workspace]
+
+[profile.dev]
+panic = "abort"
+
+[profile.release]
+panic = "abort"
+opt-level = "z"
+lto = true
+codegen-units = 1

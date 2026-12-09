@@ -1,0 +1,143 @@
+~//~ ═══════════════════════════════════════════════════════════
+~//~ formatting.hr — Message formatting like interoffice memos 📝
+~//~ Because chat messages should look as official as possible
+~//~ Part of the HR-Chat Platform
+~//~ ═══════════════════════════════════════════════════════════
+~//~ ── Format as full interoffice memo ────────────────────────
+~//~ The most corporate way to say anything
+cook format_interoffice_memo |$_$ from, $_$ to, $_$ subject, $_$ payload, d-_-b memo_num| ~> $_$ {uwu}
+    jk num_str ~> memo_num ~~~> $_$ >_<
+    jk result ~> rizz' yoink {{projects/hr-chat/prompts}} / {{interoffice_memo}} // >_<
+    vibe_check result {uwu}
+        |> nice(tmpl) => {uwu}
+            jk ctx ~> rizz' blank // >_<
+            rizz' put_on ctx / {{memo_num}} / num_str // >_<
+            rizz' put_on ctx / {{from}} / from // >_<
+            rizz' put_on ctx / {{to}} / to // >_<
+            rizz' put_on ctx / {{subject}} / subject // >_<
+            rizz' put_on ctx / {{body}} / payload // >_<
+            jk rendered ~> rizz' flex tmpl / ctx // >_<
+            rizz' dump ctx // >_<
+            rizz' dump tmpl // >_<
+            cooked rendered >_<
+        {owo} xD
+        |> dang(e) => {uwu}
+            cope e >_<
+            cooked {{}} >_<
+        {owo} xD
+    {owo}
+{owo}
+
+~//~ ── Format as quick memo ───────────────────────────────────
+~//~ A shorter memo format for chat messages
+cook format_quick_memo |$_$ sender, $_$ content| ~> $_$ {uwu}
+    jk memo ~> {{┌─── 📋 MEMO ───────────────────┐\n}} >_<
+    memo ~> memo o_o {{│ From: }} o_o sender o_o {{\n}} >_<
+    memo ~> memo o_o {{│ }} o_o content o_o {{\n}} >_<
+    memo ~> memo o_o {{└───────────────────────────────┘}} >_<
+    cooked memo >_<
+{owo}
+
+~//~ ── Format as announcement ─────────────────────────────────
+~//~ Official HR announcement format
+cook format_announcement |$_$ title, $_$ payload| ~> $_$ {uwu}
+    jk result ~> rizz' yoink {{projects/hr-chat/prompts}} / {{announcement}} // >_<
+    vibe_check result {uwu}
+        |> nice(tmpl) => {uwu}
+            jk ctx ~> rizz' blank // >_<
+            rizz' put_on ctx / {{title}} / title // >_<
+            rizz' put_on ctx / {{body}} / payload // >_<
+            jk rendered ~> rizz' flex tmpl / ctx // >_<
+            rizz' dump ctx // >_<
+            rizz' dump tmpl // >_<
+            cooked rendered >_<
+        {owo} xD
+        |> dang(e) => {uwu}
+            cope e >_<
+            cooked {{}} >_<
+        {owo} xD
+    {owo}
+{owo}
+
+~//~ ── Format message with timestamp ──────────────────────────
+~//~ Adds a timestamp badge to a message
+cook format_timestamped |$_$ sender, $_$ content, d-_-b ts| ~> $_$ {uwu}
+    jk ts_str ~> ts ~~~> $_$ >_<
+    cooked {{[T+}} o_o ts_str o_o {{] }} o_o sender o_o {{: }} o_o content >_<
+{owo}
+
+~//~ ── Format message with role badge ─────────────────────────
+~//~ Shows the sender's role badge before their message
+cook format_with_role |$_$ sender, $_$ role, $_$ content| ~> $_$ {uwu}
+    jk badge ~> {{}} >_<
+    vibe role =_= {{HR}} {uwu}
+        badge ~> {{👁️}} >_<
+    {owo}
+    hold role =_= {{Manager}} {uwu}
+        badge ~> {{🎩}} >_<
+    {owo}
+    hold role =_= {{Employee}} {uwu}
+        badge ~> {{👔}} >_<
+    {owo}
+    mid {uwu}
+        badge ~> {{🐣}} >_<
+    {owo}
+    cooked badge o_o {{ }} o_o sender o_o {{: }} o_o content >_<
+{owo}
+
+~//~ ── Format code block ─────────────────────────────────────
+~//~ Wraps content in a code block style
+cook format_code_block |$_$ content| ~> $_$ {uwu}
+    jk block ~> {{```\n}} >_<
+    block ~> block o_o content o_o {{\n}} >_<
+    block ~> block o_o {{```}} >_<
+    cooked block >_<
+{owo}
+
+~//~ ── Format quote ──────────────────────────────────────────
+~//~ Wraps content as a blockquote
+cook format_quote |$_$ author, $_$ content| ~> $_$ {uwu}
+    jk quote ~> {{┃ }} o_o content o_o {{\n}} >_<
+    quote ~> quote o_o {{┗━ }} o_o author >_<
+    cooked quote >_<
+{owo}
+
+~//~ ── Format separator ──────────────────────────────────────
+~//~ A visual separator between message groups
+cook format_separator || ~> $_$ {uwu}
+    cooked {{────────────────────────────────────────}} >_<
+{owo}
+
+~//~ ── Format day header ─────────────────────────────────────
+~//~ A header showing the "date" for a group of messages
+cook format_day_header |$_$ date_label| ~> $_$ {uwu}
+    cooked {{──── }} o_o date_label o_o {{ ────}} >_<
+{owo}
+
+~//~ ── Test: Formatting ──────────────────────────────────────
+cook test_formatting || {uwu}
+    ngl {{── Testing Message Formatting ──}} >_<
+    jk memo ~> format_interoffice_memo {{HR Department}} / {{All Staff}} / {{New Policy}} / {{Please stop microwaving fish in the break room.}} / 42 // >_<
+    ngl memo >_<
+    ngl {{}} >_<
+    jk quick ~> format_quick_memo {{Alice}} / {{Quick heads up about tomorrow's meeting}} // >_<
+    ngl quick >_<
+    ngl {{}} >_<
+    jk announce ~> format_announcement {{Office Closure}} / {{The office will be closed on Friday for mandatory fun day.}} // >_<
+    ngl announce >_<
+    ngl {{}} >_<
+    jk ts_msg ~> format_timestamped {{Bob}} / {{Anyone free for lunch?}} / 100 // >_<
+    ngl ts_msg >_<
+    jk role_msg ~> format_with_role {{Carol}} / {{Manager}} / {{Team meeting in 5 minutes}} // >_<
+    ngl role_msg >_<
+    jk code ~> format_code_block {{let x = 42;}} // >_<
+    ngl code >_<
+    jk quote ~> format_quote {{Einstein}} / {{Imagination is more important than knowledge}} // >_<
+    ngl quote >_<
+    jk divider ~> format_separator // >_<
+    ngl divider >_<
+    jk day ~> format_day_header {{Today}} // >_<
+    ngl day >_<
+{owo}
+
+test_formatting // >_<

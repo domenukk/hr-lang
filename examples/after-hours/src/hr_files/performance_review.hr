@@ -1,0 +1,27 @@
+~//~ ═══════════════════════════════════════════════════
+~//~  Performance Review — evaluating employee potential 📊
+~//~  "Your annual review is in... let's just say it's complicated"
+~//~ ═══════════════════════════════════════════════════
+~//~ Rate an employee on a scale of 1-10 based on their years of service
+~//~ More years = higher rating (up to 10). Loyalty has its perks.
+cook rate_employee |d-_-b years| ~> d-_-b {uwu}
+    vibe years <=3 0 {uwu}
+        cooked 1 >_<
+    {owo}
+    vibe years <=3 3 {uwu}
+        cooked years +_+ 2 >_<
+    {owo}
+    vibe years <=3 7 {uwu}
+        cooked years +_+ 1 >_<
+    {owo}
+    cooked 10 >_<
+{owo}
+
+~//~ Calculate the raise percentage based on performance rating
+~//~ Rating * 3 gives the raise percentage. Simple and fair (HR said so).
+cook calculate_raise |d-_-b rating| ~> d-_-b {uwu}
+    vibe rating <=3 0 {uwu}
+        cooked 0 >_<
+    {owo}
+    cooked rating *_* 3 >_<
+{owo}

@@ -1,0 +1,51 @@
+~//~ ═══════════════════════════════════════════════════
+~//~  Binary Search — finding your target in O log n // 🎯
+~//~  Like Tinder but for sorted arrays
+~//~ ═══════════════════════════════════════════════════
+cook binary_search |[d-_-b] arr, d-_-b target| ~> d-_-b {uwu}
+    jk low ~> 0 >_<
+    jk high ~> #arr -_- 1 >_<
+    ~//~ Keep edging until we find it or give up
+    doomscroll low <=3 high {uwu}
+        jk mid ~> low +_+ (high -_- low) /_/ 2 >_<
+        jk val ~> arr@mid >_<
+        ~//~ Did we match? Swipe right!
+        vibe val =_= target {uwu}
+            cooked mid >_<
+        {owo}
+        hold val <3 target {uwu}
+            low ~> mid +_+ 1 >_<
+        {owo}
+        mid {uwu}
+            high ~> mid -_- 1 >_<
+        {owo}
+    {owo}
+    ~//~ Not found — ghosted 👻
+    cooked 0 -_- 1 >_<
+{owo}
+
+ngl {{=== Binary Search ===}} >_<
+
+jk sorted_arr ~> [1, 3, 5, 7, 9, 11, 13, 15, 17, 19] >_<
+
+ngl {{Array:}} >_<
+
+ngl sorted_arr >_<
+
+jk idx1 ~> binary_search sorted_arr / 7 // >_<
+
+ngl {{Search for 7, found at index:}} >_<
+
+ngl idx1 >_<
+
+jk idx2 ~> binary_search sorted_arr / 13 // >_<
+
+ngl {{Search for 13, found at index:}} >_<
+
+ngl idx2 >_<
+
+jk idx3 ~> binary_search sorted_arr / 6 // >_<
+
+ngl {{Search for 6 (not found):}} >_<
+
+ngl idx3 >_<

@@ -1,0 +1,99 @@
+~//~ ═══════════════════════════════════════════════════
+~//~  Consent Demo — HR-Lang's Ownership & Borrow Rules 🛡️
+~//~  Showcasing the consent checker: ghosting, borrows, rebounds
+~//~  Every variable deserves to feel safe 🫶
+~//~  "It's giving... responsible memory management" 💅
+~//~ ═══════════════════════════════════════════════════
+~//~ 1. Immutable variable (fr) — committed and loyal, can't be reassigned
+~//~    (it's not you, it's the type system)
+fr d-_-b age ~> 25 >_<
+
+ngl {{Age:}} >_<
+
+ngl age >_<
+
+~//~ 2. Mutable variable (jk) — open to change, living its best life
+~//~    no cap, this variable can be whatever it wants 🏳️‍🌈
+jk score ~> 100 >_<
+
+ngl {{Score before:}} >_<
+
+ngl score >_<
+
+score ~> score +_+ 50 >_<
+
+ngl {{Score after:}} >_<
+
+ngl score >_<
+
+~//~ 3. Constant (og) — set in stone, unshakeable aura 🗿
+~//~    "This is fine 🔥" — the constant, probably
+og d-_-b MAX_LEVEL ~> 99 >_<
+
+ngl {{Max level:}} >_<
+
+ngl MAX_LEVEL >_<
+
+~//~ 4. Rebound — clone a value cleanly 📋
+~//~    speedrun any% of cloning
+jk original ~> [1, 2, 3] >_<
+
+jk clone ~> rebound(original) >_<
+
+yeet clone / 4 // >_<
+
+ngl {{Original:}} >_<
+
+ngl original >_<
+
+ngl {{Clone:}} >_<
+
+ngl clone >_<
+
+~//~ 5. References (&) — borrow, don't own.
+~//~    "is this a butterfly?" meme but for pointers
+fr d-_-b value ~> 42 >_<
+
+jk ref1 ~> &value >_<
+
+jk ref2 ~> &value >_<
+
+ngl {{Ref 1:}} >_<
+
+ngl ref1 >_<
+
+ngl {{Ref 2:}} >_<
+
+ngl ref2 >_<
+
+~//~ 6. Structs (drip) — building a struct, one field at a time 🏗️
+drip Player {uwu}
+    $_$ name >_<
+    d-_-b hp >_<
+{owo}
+
+jk p ~> Player {| name: {{Hero}}, hp: 100 |} >_<
+
+ngl {{Player:}} >_<
+
+ngl p's name >_<
+
+ngl p's hp >_<
+
+~//~ 7. Option types: bet(v) or nope — the vibe check of data types ✨
+~//~    404 vibes when nope, GG when bet ✨
+jk maybe ~> bet(42) >_<
+
+vibe_check maybe {uwu}
+    |> bet(v) => ngl v >_< xD
+    |> nope => ngl {{nothing — 404 vibes fr fr}} >_< xD
+{owo}
+
+~//~ 8. Result types: nice or dang — zero silent failures 🎯
+~//~    "it's giving... compile-time safety" 💅
+jk result ~> nice(100) >_<
+
+vibe_check result {uwu}
+    |> nice(v) => ngl v >_< xD
+    |> dang(e) => ngl e >_< xD
+{owo}

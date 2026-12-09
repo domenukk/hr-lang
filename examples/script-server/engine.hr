@@ -1,0 +1,208 @@
+~//~ ═══════════════════════════════════════════════════
+~//~  HR-Script Execution Engine 🔧💋
+~//~  The brains behind the operation. Takes HR-lang code,
+~//~  runs it through the pipeline, and collects the output.
+~//~
+~//~  Think of it as the unpaid intern who actually does
+~//~  all the work while the server takes the credit.
+~//~
+~//~  Loaded via `tax engine >_<` from server.hr
+~//~ ═══════════════════════════════════════════════════
+~//~ ── Safety Configuration ──────────────────────────
+~//~ These limits exist because of "the incident."
+~//~ We don't talk about the incident.
+og d-_-b SAFETY_MAX_LOOPS ~> 10000 >_<
+
+og d-_-b SAFETY_MAX_RECURSION ~> 100 >_<
+
+og d-_-b SAFETY_MAX_OUTPUT_LINES ~> 500 >_<
+
+~//~ ── Script Statistics ─────────────────────────────
+~//~ Track execution metrics because management loves
+~//~ dashboards more than they love their employees.
+out cook count_lines |$_$ code| ~> d-_-b {uwu}
+    jk count ~> 1 >_<
+    jk i ~> 0 >_<
+    jk code_len ~> #code >_<
+    doomscroll i <3 code_len {uwu}
+        jk ch ~> code@i >_<
+        vibe ch =_= '\n' {uwu}
+            count ~> count +_+ 1 >_<
+        {owo}
+        i ~> i +_+ 1 >_<
+    {owo}
+    cooked count >_<
+{owo}
+
+~//~ ── Count the number of statements ────────────────
+~//~ Counts >_< terminators to estimate complexity.
+~//~ More statements = more chances for disaster.
+out cook count_statements |$_$ code| ~> d-_-b {uwu}
+    jk count ~> 0 >_<
+    jk i ~> 0 >_<
+    jk code_len ~> #code >_<
+    vibe code_len <3 3 {uwu}
+        cooked 0 >_<
+    {owo}
+    doomscroll i <3 code_len -_- 2 {uwu}
+        jk ch ~> code@i >_<
+        jk mid_ch ~> code@(i +_+ 1) >_<
+        jk next_ch ~> code@(i +_+ 2) >_<
+        vibe ch =_= '>' &&> mid_ch =_= '_' &&> next_ch =_= '<' {uwu}
+            count ~> count +_+ 1 >_<
+        {owo}
+        i ~> i +_+ 1 >_<
+    {owo}
+    cooked count >_<
+{owo}
+
+~//~ ── Check for forbidden patterns ──────────────────
+~//~ Some things are just too dangerous for a web server.
+~//~ Like system calls. Or discussing salaries.
+out cook check_forbidden |$_$ code| ~> $_$ {uwu}
+    vibe (code's contains {{process'}} //) ||> (code's contains {{process::}} //) {uwu}
+        cooked {{forbidden: process module — nice try, you can't kill me}} >_<
+    {owo}
+    vibe (code's contains {{fax'}} //) ||> (code's contains {{fax::}} //) ||> (code's contains {{io'}} //) ||> (code's contains {{io::}} //) {uwu}
+        cooked {{forbidden: filesystem access — this is a code runner, not a crime scene}} >_<
+    {owo}
+    vibe (code's contains {{net'}} //) ||> (code's contains {{net::}} //) ||> (code's contains {{jailbreak}} //) {uwu}
+        cooked {{forbidden: networking/FFI — no making friends from inside the sandbox}} >_<
+    {owo}
+    cooked {{ok}} >_<
+{owo}
+
+cook check_forbidden_ast |$_$ ast_repr| ~> $_$ {uwu}
+    vibe (ast_repr's contains {{\"process\"}} //) ||> (ast_repr's contains {{\"fax\"}} //) ||> (ast_repr's contains {{\"io\"}} //) ||> (ast_repr's contains {{\"net\"}} //) ||> (ast_repr's contains {{ExternBlock}} //) {uwu}
+        cooked {{forbidden: privileged module or extern block detected in AST}} >_<
+    {owo}
+    cooked {{ok}} >_<
+{owo}
+
+~//~ ── Execute a script ──────────────────────────────
+~//~ The main execution pipeline. Lex, parse, interpret.
+~//~ Like a 3-stage interview process but for code.
+~//~ Returns nice(output_lines) or dang(error).
+out cook execute |$_$ code| ~> Result[$_$, $_$] {uwu}
+    ~//~ Collect execution stats
+    jk lines ~> count_lines rebound(code) // >_<
+    jk stmts ~> count_statements rebound(code) // >_<
+    jk lines_str ~> lines ~~~> $_$ >_<
+    jk stmts_str ~> stmts ~~~> $_$ >_<
+    ngl {{[engine] Executing script: }} o_o lines_str o_o {{ lines, }} o_o stmts_str o_o {{ statements}} >_<
+    ~//~ Safety check first
+    jk safety ~> check_forbidden rebound(code) // >_<
+    vibe safety !_= {{ok}} {uwu}
+        ngl {{[engine] BLOCKED: }} o_o safety >_<
+        cooked dang(safety) >_<
+    {owo}
+    ~//~ Run through the HR-lang pipeline
+    ~//~ Step 1: Lexical analysis (the foreplay)
+    ngl {{[engine] Step 1: Lexing...}} >_<
+    jk tokens_result ~> hr's lex code // >_<
+    vibe_check tokens_result {uwu}
+        |> nice(tokens) => {uwu}
+            ~//~ Step 2: Parsing (getting serious)
+            ngl {{[engine] Step 2: Parsing...}} >_<
+            jk ast_result ~> hr's parse tokens // >_<
+            vibe_check ast_result {uwu}
+                |> nice(ast) => {uwu}
+                    jk ast_safety ~> check_forbidden_ast rebound(ast) // >_<
+                    vibe ast_safety !_= {{ok}} {uwu}
+                        ngl {{[engine] AST BLOCKED: }} o_o ast_safety >_<
+                        cooked dang(ast_safety) >_<
+                    {owo}
+                    ~//~ Step 3: Interpretation (the main event)
+                    ngl {{[engine] Step 3: Interpreting...}} >_<
+                    jk exec_result ~> hr's interpret ast // >_<
+                    vibe_check exec_result {uwu}
+                        |> nice(output) => {uwu}
+                            ngl {{[engine] Execution complete!}} >_<
+                            cooked nice(output) >_<
+                        {owo} xD
+                        |> dang(err) => {uwu}
+                            ngl {{[engine] Runtime error: }} o_o err >_<
+                            cooked dang({{runtime error: }} o_o err) >_<
+                        {owo} xD
+                    {owo}
+                {owo} xD
+                |> dang(err) => {uwu}
+                    ngl {{[engine] Parse error: }} o_o err >_<
+                    cooked dang({{parse error: }} o_o err) >_<
+                {owo} xD
+            {owo}
+        {owo} xD
+        |> dang(err) => {uwu}
+            ngl {{[engine] Lex error: }} o_o err >_<
+            cooked dang({{lex error: }} o_o err) >_<
+        {owo} xD
+    {owo}
+{owo}
+
+~//~ ── Batch execute multiple scripts ────────────────
+~//~ For when one script just isn't enough punishment.
+~//~ Takes an array of code strings and runs them all.
+out cook execute_batch |[$_$] scripts| {uwu}
+    jk num_scripts ~> #scripts >_<
+    jk num_str ~> num_scripts ~~~> $_$ >_<
+    ngl {{[engine] Batch execution: }} o_o num_str o_o {{ scripts}} >_<
+    jk i ~> 0 >_<
+    jk successes ~> 0 >_<
+    jk failures ~> 0 >_<
+    doomscroll i <3 num_scripts {uwu}
+        jk idx_str ~> (i +_+ 1) ~~~> $_$ >_<
+        ngl {{}} >_<
+        ngl {{[engine] --- Script }} o_o idx_str o_o {{ of }} o_o num_str o_o {{ ---}} >_<
+        jk script ~> scripts@i >_<
+        jk result ~> execute script // >_<
+        vibe_check result {uwu}
+            |> nice(output) => {uwu}
+                successes ~> successes +_+ 1 >_<
+                ngl {{[engine] Script }} o_o idx_str o_o {{: SUCCESS}} >_<
+            {owo} xD
+            |> dang(err) => {uwu}
+                failures ~> failures +_+ 1 >_<
+                ngl {{[engine] Script }} o_o idx_str o_o {{: FAILED — }} o_o err >_<
+            {owo} xD
+        {owo}
+        i ~> i +_+ 1 >_<
+    {owo}
+    ngl {{}} >_<
+    jk s_str ~> successes ~~~> $_$ >_<
+    jk f_str ~> failures ~~~> $_$ >_<
+    ngl {{[engine] Batch complete: }} o_o s_str o_o {{ passed, }} o_o f_str o_o {{ failed}} >_<
+{owo}
+
+~//~ ── Format script info ────────────────────────────
+~//~ Returns a summary of a script's vital statistics.
+~//~ Like an employee performance review, but for code.
+out cook script_info |$_$ code| {uwu}
+    jk d-_-b lines ~> count_lines rebound(code) // >_<
+    jk d-_-b stmts ~> count_statements rebound(code) // >_<
+    jk d-_-b chars ~> #code >_<
+    jk lines_str ~> lines ~~~> $_$ >_<
+    jk stmts_str ~> stmts ~~~> $_$ >_<
+    jk chars_str ~> chars ~~~> $_$ >_<
+    ngl {{┌─────────────────────────────┐}} >_<
+    ngl {{│    📊 Script Analysis       │}} >_<
+    ngl {{├─────────────────────────────┤}} >_<
+    ngl {{│  Lines:      }} o_o lines_str >_<
+    ngl {{│  Statements: }} o_o stmts_str >_<
+    ngl {{│  Characters: }} o_o chars_str >_<
+    ~//~ Complexity rating — because we love arbitrary metrics
+    jk complexity ~> {{unknown}} >_<
+    vibe stmts <3 5 {uwu}
+        complexity ~> {{trivial (HR intern level)}} >_<
+    {owo}
+    hold stmts <3 20 {uwu}
+        complexity ~> {{moderate (junior dev)}} >_<
+    {owo}
+    hold stmts <3 50 {uwu}
+        complexity ~> {{complex (senior dev)}} >_<
+    {owo}
+    mid {uwu}
+        complexity ~> {{terrifying (architect level)}} >_<
+    {owo}
+    ngl {{│  Complexity: }} o_o complexity >_<
+    ngl {{└─────────────────────────────┘}} >_<
+{owo}

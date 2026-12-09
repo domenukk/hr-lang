@@ -1,0 +1,165 @@
+/* HR-Lang Webserver — Stylesheet */
+/* Hot & Ready design system */
+
+:root {
+    --pink-hot: #ff1493;
+    --pink-light: #ffb6c1;
+    --pink-pale: #fff0f5;
+    --purple-deep: #8b008b;
+    --text-dark: #2d2d2d;
+    --text-muted: #666;
+    --bg-code: #1e1e2e;
+    --code-text: #cdd6f4;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: linear-gradient(135deg, var(--pink-pale) 0%, #fff 50%, var(--pink-pale) 100%);
+    color: var(--text-dark);
+    min-height: 100vh;
+    line-height: 1.6;
+}
+
+.container {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 2rem;
+}
+
+/* ── Header ───────────────────────────── */
+header {
+    text-align: center;
+    padding: 3rem 0 2rem;
+}
+
+header h1 {
+    font-size: 3.5rem;
+    background: linear-gradient(135deg, var(--pink-hot), var(--purple-deep));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.tagline {
+    font-size: 1.3rem;
+    color: var(--text-muted);
+    margin-top: 0.5rem;
+}
+
+/* ── Code Sample ──────────────────────── */
+.hero {
+    margin: 2rem 0;
+}
+
+.code-sample {
+    background: var(--bg-code);
+    color: var(--code-text);
+    padding: 1.5rem;
+    border-radius: 12px;
+    font-family: 'Fira Code', 'Cascadia Code', monospace;
+    font-size: 0.95rem;
+    overflow-x: auto;
+    border: 2px solid var(--pink-hot);
+    box-shadow: 0 4px 20px rgba(255, 20, 147, 0.15);
+}
+
+.code-sample .comment { color: #6c7086; font-style: italic; }
+.code-sample .keyword { color: #f38ba8; font-weight: bold; }
+.code-sample .builtin { color: #fab387; }
+.code-sample .string  { color: #a6e3a1; }
+
+/* ── Features Grid ────────────────────── */
+.features {
+    margin: 3rem 0;
+}
+
+.features h2 {
+    text-align: center;
+    font-size: 1.8rem;
+    margin-bottom: 1.5rem;
+}
+
+.feature-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.5rem;
+}
+
+.feature {
+    background: white;
+    border-radius: 12px;
+    padding: 1.5rem;
+    border: 1px solid var(--pink-light);
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.feature:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 15px rgba(255, 20, 147, 0.1);
+}
+
+.feature h3 {
+    color: var(--pink-hot);
+    margin-bottom: 0.5rem;
+    font-size: 1.1rem;
+}
+
+.feature p {
+    color: var(--text-muted);
+    font-size: 0.95rem;
+}
+
+/* ── Links ────────────────────────────── */
+.links {
+    margin: 2rem 0;
+    text-align: center;
+}
+
+.links h2 {
+    font-size: 1.5rem;
+    margin-bottom: 1rem;
+}
+
+.links ul {
+    list-style: none;
+    display: flex;
+    justify-content: center;
+    gap: 2rem;
+}
+
+.links a {
+    color: var(--pink-hot);
+    text-decoration: none;
+    font-weight: 600;
+    padding: 0.5rem 1rem;
+    border: 2px solid var(--pink-hot);
+    border-radius: 8px;
+    transition: all 0.2s;
+}
+
+.links a:hover {
+    background: var(--pink-hot);
+    color: white;
+}
+
+/* ── Footer ───────────────────────────── */
+footer {
+    text-align: center;
+    padding: 2rem 0;
+    color: var(--text-muted);
+    border-top: 1px solid var(--pink-light);
+    margin-top: 3rem;
+}
+
+/* ── Responsive ───────────────────────── */
+@media (max-width: 600px) {
+    header h1 { font-size: 2.5rem; }
+    .feature-grid { grid-template-columns: 1fr; }
+    .links ul { flex-direction: column; align-items: center; }
+}

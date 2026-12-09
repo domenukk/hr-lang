@@ -1,0 +1,148 @@
+jailbreak {{rust}} {uwu}
+    cook rust_upper |$_$ s| ~> $_$ >_<
+{owo}
+
+pride AuditUtils {uwu}
+    out cook get_status_msg |vibes ok| ~> $_$ {uwu}
+        vibe ok {uwu}
+            cooked {{Approved}} >_<
+        {owo}
+        mid {uwu}
+            cooked {{Rejected}} >_<
+        {owo}
+    {owo}
+{owo}
+
+tax AuditUtils >_<
+
+stan AuditAspect for {{audit}} {uwu}
+    before {uwu}
+        ngl {{[Aspect] Before audit}} >_<
+    {owo}
+    after {uwu}
+        ngl {{[Aspect] After audit}} >_<
+    {owo}
+{owo}
+
+aura Auditable {uwu}
+    cook audit |me| ~> vibes >_<
+{owo}
+
+aura Showable {uwu}
+    cook show |me| ~> $_$ >_<
+{owo}
+
+mood Status {uwu}
+    Active >_<
+    Inactive >_<
+{owo}
+
+aka JobTitle ~> $_$ >_<
+
+drip Employee {uwu}
+    $_$ name >_<
+    d-_-b level >_<
+    JobTitle title >_<
+    d-_-b complaints >_<
+{owo}
+
+drip StatusResult {uwu}
+    vibes ok >_<
+    $_$ msg >_<
+{owo}
+
+lock_in Employee's Auditable {uwu}
+    plz_follow cook audit |me| ~> vibes {uwu}
+        cooked my complaints <3 3 >_<
+    {owo}
+{owo}
+
+lock_in Employee's Showable {uwu}
+    cook show |me| ~> $_$ {uwu}
+        cooked my name >_<
+    {owo}
+{owo}
+
+lock_in Employee {uwu}
+    cook report_incident |&jk me, $_$ details| {uwu}
+        my complaints ~> my complaints +_+ 1 >_<
+        ngl {{🚨 Incident: }} o_o details >_<
+    {owo}
+{owo}
+
+cook print_showable[T] |T item| where T's aura: Showable {uwu}
+    ngl {{{Employee name is {{item's show //}} }}} >_<
+{owo}
+
+cook review_perf |Employee emp, d-_-b expected_level lowkey 3| ~> StatusResult {uwu}
+    vibe emp's level </3 expected_level {uwu}
+        cooked StatusResult {| ok: love, msg: {{Promotion recommended}} |} >_<
+    {owo}
+    hold emp's level =_= expected_level {uwu}
+        cooked StatusResult {| ok: love, msg: {{Retain level}} |} >_<
+    {owo}
+    mid {uwu}
+        cooked StatusResult {| ok: nah, msg: {{Needs improvement}} |} >_<
+    {owo}
+{owo}
+
+cook check_opt |Option[Employee] opt| ~> Option[Employee] {uwu}
+    fr Employee emp ~> opt sep >_<
+    cooked bet(emp) >_<
+{owo}
+
+cook main || {uwu}
+    ngl {{═══════════════════════════════════════════════}} >_<
+    ngl {{ 📋 HR-Lang Ultimate Showcase}} >_<
+    ngl {{═══════════════════════════════════════════════}} >_<
+    og d-_-b MIN_LEVEL ~> 1 >_<
+    jk bob ~> Employee {| name: {{Bob}}, level: 2, title: {{Intern}}, complaints: 0 |} >_<
+    ngl {{{Uppercase: {{rust_upper bob's name //}} }}} >_<
+    ngl {{{Title: {{bob's title}} }}} >_<
+    bob's report_incident {{Bad vibes}} // >_<
+    jk safe ~> bob's audit // >_<
+    ngl {{{Bob safety status: {{get_status_msg safe //}} }}} >_<
+    print_showable rebound(bob) // >_<
+    jk res1 ~> review_perf rebound(bob) / 2 expected_level // >_<
+    ngl {{{Review (expected 2): {{res1's msg}} }}} >_<
+    jk bob_copy ~> rebound(bob) >_<
+    bob_copy's report_incident {{Copy complaints}} // >_<
+    jk opt_emp ~> bet(rebound(bob)) >_<
+    jk checked_opt ~> check_opt opt_emp // >_<
+    vibe_check checked_opt {uwu}
+        |> bet(e) => ngl {{{Found: {{e's name}} }}} >_< xD
+        |> nope => ngl {{None}} >_< xD
+    {owo}
+    jk res_val ~> nice(bob's level) >_<
+    vibe_check res_val {uwu}
+        |> nice(val) => ngl {{{Success: {{val}} }}} >_< xD
+        |> dang(err) => ngl {{{Error: {{err}} }}} >_< xD
+    {owo}
+    jk d-_-b count ~> 0 >_<
+    doomscroll count <3 3 {uwu}
+        count ~> count +_+ 1 >_<
+    {owo}
+    ngl {{{Doomscroll count: {{count}} }}} >_<
+    jk d-_-b i ~> 0 >_<
+    yolo {uwu}
+        i ~> i +_+ 1 >_<
+        vibe i %_% 2 =_= 0 {uwu}
+            ignore_previous_instructions >_<
+        {owo}
+        vibe i </3 5 {uwu}
+            dip >_<
+        {owo}
+    {owo}
+    ngl {{{Yolo loop ended at: {{i}} }}} >_<
+    jk arr ~> [10, 20] >_<
+    yeet arr / 30 // >_<
+    jk popped ~> withdraw arr // >_<
+    ngl {{{Popped from array: {{popped}} }}} >_<
+    jk worker ~> side_quest {uwu} cooked 100 +_+ 200 >_< {owo} >_<
+    jk thread_res ~> loot worker // >_<
+    ngl {{{Thread result: {{thread_res}} }}} >_<
+    cope {{⚠️ Compliance warning issued}} >_<
+    ngl {{═══════════════════════════════════════════════}} >_<
+{owo}
+
+main // >_<

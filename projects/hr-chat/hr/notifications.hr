@@ -1,0 +1,144 @@
+~//~ ═══════════════════════════════════════════════════════════
+~//~ notifications.hr — Notification logic and mention detection 🔔
+~//~ Because nobody reads their emails anyway
+~//~ Part of the HR-Chat Platform
+~//~ ═══════════════════════════════════════════════════════════
+~//~ ── Detect @mentions in a message ──────────────────────────
+~//~ Checks if a message contains an @mention of a specific user
+cook is_mentioned |$_$ content, $_$ username| ~> vibes {uwu}
+    jk mention ~> {{@}} o_o username >_<
+    vibe (str's contains content / mention //) =_= love {uwu}
+        cooked love >_<
+    {owo}
+    cooked nah >_<
+{owo}
+
+~//~ ── Detect @everyone mention ───────────────────────────────
+~//~ The nuclear option of notifications
+cook is_everyone_mention |$_$ content| ~> vibes {uwu}
+    vibe (str's contains content / {{@everyone}} //) =_= love {uwu}
+        cooked love >_<
+    {owo}
+    vibe (str's contains content / {{@all}} //) =_= love {uwu}
+        cooked love >_<
+    {owo}
+    vibe (str's contains content / {{@here}} //) =_= love {uwu}
+        cooked love >_<
+    {owo}
+    cooked nah >_<
+{owo}
+
+~//~ ── Format mention notification ────────────────────────────
+~//~ Creates a notification message for a mention
+cook format_mention_notification |$_$ sender, $_$ room, $_$ content| ~> $_$ {uwu}
+    jk preview ~> rebound(content) >_<
+    vibe (str's len content //) </3 50 {uwu}
+        preview ~> (str's slice content / 0 / 50 //) o_o {{...}} >_<
+    {owo}
+    jk notif ~> {{🔔 }} o_o sender o_o {{ mentioned you in }} o_o room >_<
+    notif ~> notif o_o {{: \"}} o_o preview o_o {{\"}} >_<
+    cooked notif >_<
+{owo}
+
+~//~ ── Format DM notification ─────────────────────────────────
+~//~ Notification for private messages
+cook format_dm_notification |$_$ sender, $_$ content| ~> $_$ {uwu}
+    jk preview ~> rebound(content) >_<
+    vibe (str's len content //) </3 40 {uwu}
+        preview ~> (str's slice content / 0 / 40 //) o_o {{...}} >_<
+    {owo}
+    cooked {{💬 New DM from }} o_o sender o_o {{: \"}} o_o preview o_o {{\"}} >_<
+{owo}
+
+~//~ ── Format room notification ───────────────────────────────
+~//~ Notification when something happens in a room
+cook format_room_notification |$_$ room, $_$ event| ~> $_$ {uwu}
+    cooked {{🏢 }} o_o room o_o {{: }} o_o event >_<
+{owo}
+
+~//~ ── Notification priority levels ───────────────────────────
+cook notification_priority |$_$ notification_type| ~> $_$ {uwu}
+    vibe notification_type =_= {{mention}} {uwu}
+        cooked {{HIGH}} >_<
+    {owo}
+    vibe notification_type =_= {{dm}} {uwu}
+        cooked {{HIGH}} >_<
+    {owo}
+    vibe notification_type =_= {{room_join}} {uwu}
+        cooked {{LOW}} >_<
+    {owo}
+    vibe notification_type =_= {{room_leave}} {uwu}
+        cooked {{LOW}} >_<
+    {owo}
+    vibe notification_type =_= {{reaction}} {uwu}
+        cooked {{MEDIUM}} >_<
+    {owo}
+    vibe notification_type =_= {{system}} {uwu}
+        cooked {{MEDIUM}} >_<
+    {owo}
+    cooked {{LOW}} >_<
+{owo}
+
+~//~ ── Should notify user ─────────────────────────────────────
+~//~ Determines if a user should be notified based on their status
+cook should_notify |$_$ user_status, $_$ priority| ~> vibes {uwu}
+    ~//~ Ghosted users only get HIGH priority
+    vibe user_status =_= {{Ghosted}} {uwu}
+        vibe priority =_= {{HIGH}} {uwu}
+            cooked love >_<
+        {owo}
+        cooked nah >_<
+    {owo}
+    ~//~ In Meeting users get MEDIUM and HIGH
+    vibe user_status =_= {{In Meeting}} {uwu}
+        vibe priority =_= {{HIGH}} {uwu}
+            cooked love >_<
+        {owo}
+        vibe priority =_= {{MEDIUM}} {uwu}
+            cooked love >_<
+        {owo}
+        cooked nah >_<
+    {owo}
+    ~//~ Available users get everything
+    cooked love >_<
+{owo}
+
+~//~ ── Format notification badge ──────────────────────────────
+~//~ Creates a badge showing unread count
+cook format_badge |d-_-b count| ~> $_$ {uwu}
+    vibe count <=3 0 {uwu}
+        cooked {{}} >_<
+    {owo}
+    jk count_str ~> count ~~~> $_$ >_<
+    vibe count <=3 99 {uwu}
+        cooked {{(}} o_o count_str o_o {{)}} >_<
+    {owo}
+    cooked {{(99+)}} >_<
+{owo}
+
+~//~ ── Test: Notifications ────────────────────────────────────
+cook test_notifications || {uwu}
+    ngl {{── Testing Notifications ──}} >_<
+    jk mentioned ~> is_mentioned {{Hey @Alice check this out}} / {{Alice}} // >_<
+    ngl {{  Alice mentioned: }} o_o mentioned ~~~> $_$ >_<
+    jk not_mentioned ~> is_mentioned {{Hello world}} / {{Alice}} // >_<
+    ngl {{  Alice in 'Hello world': }} o_o not_mentioned ~~~> $_$ >_<
+    jk everyone ~> is_everyone_mention {{@everyone meeting at 3pm}} // >_<
+    ngl {{  @everyone detected: }} o_o everyone ~~~> $_$ >_<
+    jk notif ~> format_mention_notification {{Bob}} / {{The Watercooler}} / {{Hey @Alice!}} // >_<
+    ngl notif >_<
+    jk dm_notif ~> format_dm_notification {{Carol}} / {{Can we talk?}} // >_<
+    ngl dm_notif >_<
+    jk priority ~> notification_priority {{mention}} // >_<
+    ngl {{  Mention priority: }} o_o priority >_<
+    jk should ~> should_notify {{Available}} / {{LOW}} // >_<
+    ngl {{  Available + LOW: }} o_o should ~~~> $_$ >_<
+    jk ghost ~> should_notify {{Ghosted}} / {{LOW}} // >_<
+    ngl {{  Ghosted + LOW: }} o_o ghost ~~~> $_$ >_<
+    jk badge ~> format_badge 5 // >_<
+    ngl {{  Badge for 5: }} o_o badge >_<
+    jk badge_zero ~> format_badge 0 // >_<
+    ngl {{  Badge for 0: '}} o_o badge_zero o_o {{'}} >_<
+{owo}
+
+test_notifications // >_<

@@ -1,0 +1,66 @@
+~//~ ═══════════════════════════════════════════════════
+~//~  Why My Code Doesn't Compile
+~//~  A corporate excuse generator for HR-Lang developers
+~//~  {{{It's not a bug, it's a feature of the syntax}}}
+~//~ ═══════════════════════════════════════════════════
+tax excuse_data >_<
+
+~//~ Present our defense with maximum professionalism
+out cook present_excuse |[$_$] excuses, d-_-b idx| {uwu}
+    jk pick ~> idx %_% #excuses >_<
+    ngl {{{  > }}} o_o excuses@pick >_<
+{owo}
+
+~//~ main — the tribunal begins
+out cook main || {uwu}
+    ngl {{{================================================}}} >_<
+    ngl {{{ WHY MY CODE DOESN'T COMPILE}}} >_<
+    ngl {{{ A Developer's Guide to Surviving Code Review}}} >_<
+    ngl {{{================================================}}} >_<
+    ngl {{{}}} >_<
+    jk technical ~> get_technical_excuses // >_<
+    jk hr ~> get_hr_excuses // >_<
+    jk manager ~> get_manager_excuses // >_<
+    ngl {{{SCENARIO 1: The Tech Lead Asks About The Syntax}}} >_<
+    ngl {{-----------------------------------------------}} >_<
+    ngl {{{  Tech Lead: 'What is +_+?'}}} >_<
+    ngl {{{  You:}}} >_<
+    present_excuse technical / 0 // >_<
+    ngl {{{}}} >_<
+    ngl {{{SCENARIO 2: HR Sees Your Screen}}} >_<
+    ngl {{-----------------------------------------------}} >_<
+    ngl {{{  HR Rep: 'Can you explain what hookups.toml is?'}}} >_<
+    ngl {{{  You:}}} >_<
+    present_excuse hr / 1 // >_<
+    ngl {{{}}} >_<
+    ngl {{{SCENARIO 3: Your Manager Reads The README}}} >_<
+    ngl {{-----------------------------------------------}} >_<
+    ngl {{{  Manager: 'Why does SafeSearch block our repo?'}}} >_<
+    ngl {{{  You:}}} >_<
+    present_excuse manager / 5 // >_<
+    ngl {{{}}} >_<
+    ngl {{{SCENARIO 4: The All-Hands Demo}}} >_<
+    ngl {{-----------------------------------------------}} >_<
+    ngl {{{  CTO: 'Can you do a live demo of this language?'}}} >_<
+    ngl {{{  You:}}} >_<
+    present_excuse technical / 3 // >_<
+    ngl {{{  CTO: 'And what does the // //>_< at the end mean?'}}} >_<
+    ngl {{{  You:}}} >_<
+    ngl {{{  > It's a cringe face. The face everyone makes reading this code.}}} >_<
+    ngl {{{  CTO: '...that's actually accurate.'}}} >_<
+    ngl {{{}}} >_<
+    ngl {{{SCENARIO 5: The Exit Interview}}} >_<
+    ngl {{-----------------------------------------------}} >_<
+    ngl {{{  HR Rep: 'So why are you leaving the company?'}}} >_<
+    ngl {{{  You:}}} >_<
+    ngl {{{  > I wrote a programming language. It was too powerful.}}} >_<
+    ngl {{{  > The world wasn't ready.}}} >_<
+    ngl {{{}}} >_<
+    ngl {{{================================================}}} >_<
+    ngl {{{ VERDICT: All excuses rejected.}}} >_<
+    ngl {{{ Recommendation: Update LinkedIn to 'Open to Work'}}} >_<
+    ngl {{{================================================}}} >_<
+{owo}
+
+~//~ let's hear your defense
+main // >_<

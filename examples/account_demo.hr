@@ -1,0 +1,76 @@
+~//~ ═══════════════════════════════════════════════════
+~//~  account_demo.hr — Object-Oriented HR-Lang 🏦
+~//~  Showcasing drip (structs), satisfy (impls),
+~//~  me (self), and my (self access) features.
+~//~ ═══════════════════════════════════════════════════
+~//~ ── Struct Definition ──────────────────────────────
+drip BankAccount {uwu}
+    $_$ owner >_<
+    d-_-b balance >_<
+    vibes active >_<
+{owo}
+
+~//~ ── Implementation Block ────────────────────────────
+lock_in BankAccount {uwu}
+    cook is_solvent |me| ~> vibes {uwu}
+        ~//~ Method: check if account is active and has positive balance
+        cooked my active &&> my balance </3 0 >_<
+    {owo}
+
+    cook deposit |me, d-_-b amount| {uwu}
+        ~//~ Method: deposit cash
+        vibe my active {uwu}
+            my balance ~> my balance +_+ amount >_<
+            ngl {{Deposited }} o_o amount ~~~> $_$ o_o {{. New balance: }} o_o my balance ~~~> $_$ >_<
+        {owo}
+        mid {uwu}
+            ngl {{Cannot deposit to inactive account!}} >_<
+        {owo}
+    {owo}
+
+    cook cash_out |me, d-_-b amount| ~> vibes {uwu}
+        ~//~ Method: withdraw cash (fails if insolvent or not enough funds)
+        vibe !> my is_solvent // {uwu}
+            ngl {{Withdrawal rejected: Account is insolvent or frozen!}} >_<
+            cooked nah >_<
+        {owo}
+        vibe my balance <3 amount {uwu}
+            ngl {{Withdrawal rejected: Insufficient funds!}} >_<
+            cooked nah >_<
+        {owo}
+        my balance ~> my balance -_- amount >_<
+        ngl {{Withdrew }} o_o amount ~~~> $_$ o_o {{. New balance: }} o_o my balance ~~~> $_$ >_<
+        cooked love >_<
+    {owo}
+{owo}
+
+~//~ ── Main Entry Point ──────────────────────────────
+cook main || {uwu}
+    ngl {{═══════════════════════════════════════}} >_<
+    ngl {{ 🏦 HR-Lang Bank Account Demo}} >_<
+    ngl {{═══════════════════════════════════════}} >_<
+    ngl {{}} >_<
+    ~//~ Construct our bank account struct
+    jk acc ~> BankAccount {| owner: {{Bob}}, balance: 100, active: love |} >_<
+    ~//~ Print owner details
+    ngl {{Account owner: }} o_o acc's owner >_<
+    ngl {{Initial balance: }} o_o acc's balance ~~~> $_$ >_<
+    ~//~ Try some transactions
+    acc's deposit 50 // >_<
+    jk success ~> acc's cash_out 120 // >_<
+    vibe success {uwu}
+        ngl {{Transaction successful!}} >_<
+    {owo}
+    mid {uwu}
+        ngl {{Transaction failed!}} >_<
+    {owo}
+    ~//~ Freeze account by updating field directly
+    acc's active ~> nah >_<
+    ngl {{Account frozen.}} >_<
+    ~//~ Try to withdraw from frozen account (should fail)
+    acc's cash_out 10 // >_<
+    ngl {{}} >_<
+    ngl {{ ✅ Account demo complete.}} >_<
+{owo}
+
+main // >_<

@@ -1,0 +1,24 @@
+~//~ ═══════════════════════════════════════════════════
+~//~  hello_serial.hr — Mega Drive test ROM for HR-Lang
+~//~  Prints messages and does arithmetic via serial I/O.
+~//~ ═══════════════════════════════════════════════════
+~//~ FFI: serial I/O provided by the runtime
+jailbreak {{c}} {uwu}
+    cook spill_char |d-_-b ch| >_<
+    cook spill |$_$ msg| >_<
+    cook spill_num |d-_-b val| >_<
+    cook spill_line |$_$ msg| >_<
+{owo}
+
+cook main || {uwu}
+    spill_line {{Hello from HR-Lang on Sega Mega Drive!}} // >_<
+    spill_line {{ngl this ROM just dropped and it already slaps fr fr}} // >_<
+    ~//~ Basic arithmetic test
+    jk d-_-b x ~> 42 >_<
+    jk d-_-b y ~> 27 >_<
+    jk d-_-b result ~> x +_+ y >_<
+    spill {{42 +_+ 27 = }} // >_<
+    spill_num result // >_<
+    spill_char 10 // >_<
+    spill_line {{PASSED: hello_serial}} // >_<
+{owo}

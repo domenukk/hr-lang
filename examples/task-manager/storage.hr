@@ -1,0 +1,176 @@
+~//~ ═══════════════════════════════════════════════════
+~//~  Task Storage Module 💾📁
+~//~  Handles persisting tasks to and from a file.
+~//~  Because in-memory data is like a contractor:
+~//~  here today, gone tomorrow.
+~//~
+~//~  Loaded via `tax storage >_<` from main.hr
+~//~
+~//~  File format: CSV-ish, one task per line
+~//~  name|status|priority
+~//~  Just like a spreadsheet but sadder.
+~//~ ═══════════════════════════════════════════════════
+~//~ ── File Format Constants ─────────────────────────
+~//~ The sacred delimiters of data serialization.
+og $_$ FIELD_SEPARATOR ~> {{|}} >_<
+
+og $_$ LINE_SEPARATOR ~> {{\n}} >_<
+
+og $_$ FILE_HEADER ~> {{# HR Task Manager Data File — DO NOT EDIT MANUALLY}} >_<
+
+og $_$ FILE_VERSION ~> {{v1}} >_<
+
+~//~ ── Serialize task data to a string ───────────────
+~//~ Converts arrays of task data into a saveable string.
+~//~ Like writing a resignation letter, but for data.
+out cook serialize_tasks |[$_$] names, [$_$] statuses, [d-_-b] priorities| ~> $_$ {uwu}
+    jk output ~> FILE_HEADER o_o LINE_SEPARATOR >_<
+    output ~> output o_o {{# version: }} o_o FILE_VERSION o_o LINE_SEPARATOR >_<
+    output ~> output o_o {{# format: name|status|priority}} o_o LINE_SEPARATOR >_<
+    jk count ~> #names >_<
+    jk count_str ~> count ~~~> $_$ >_<
+    output ~> output o_o {{# total: }} o_o count_str o_o LINE_SEPARATOR >_<
+    jk i ~> 0 >_<
+    doomscroll i <3 count {uwu}
+        jk name ~> names@i >_<
+        jk status ~> statuses@i >_<
+        jk priority ~> priorities@i >_<
+        jk pri_str ~> priority ~~~> $_$ >_<
+        jk line ~> name o_o FIELD_SEPARATOR o_o status o_o FIELD_SEPARATOR o_o pri_str >_<
+        output ~> output o_o line o_o LINE_SEPARATOR >_<
+        i ~> i +_+ 1 >_<
+    {owo}
+    cooked output >_<
+{owo}
+
+~//~ ── Save tasks to file ────────────────────────────
+~//~ Writes all tasks to a file. Like saving your work
+~//~ before the inevitable crash — of the system AND your career.
+out cook save_tasks |$_$ path, [$_$] names, [$_$] statuses, [d-_-b] priorities| {uwu}
+    jk data ~> serialize_tasks names / statuses / priorities // >_<
+    jk count ~> #names >_<
+    jk count_str ~> count ~~~> $_$ >_<
+    fax' write_file path / data // >_<
+    ngl {{  💾 Saved }} o_o count_str o_o {{ tasks to }} o_o path >_<
+{owo}
+
+~//~ ── Parse a single line of task data ──────────────
+~//~ Extracts name, status, and priority from a pipe-delimited line.
+~//~ Returns an array of the three fields as strings.
+~//~ Parsing is like reading a performance review:
+~//~ lots of text, little substance.
+out cook parse_line |$_$ line| ~> [$_$] {uwu}
+    ~//~ Skip comments and empty lines
+    jk line_len ~> #line >_<
+    vibe line_len =_= 0 {uwu}
+        cooked [{{}}, {{}}, {{0}}] >_<
+    {owo}
+    jk first_char ~> line@0 >_<
+    vibe first_char =_= '#' {uwu}
+        cooked [{{}}, {{}}, {{0}}] >_<
+    {owo}
+    ~//~ Split by pipe delimiter
+    jk parts ~> line's split FIELD_SEPARATOR // >_<
+    jk num_parts ~> #parts >_<
+    vibe num_parts <3 3 {uwu}
+        ngl {{  ⚠️ Malformed line (expected 3 fields): }} o_o line >_<
+        cooked [{{}}, {{}}, {{0}}] >_<
+    {owo}
+    cooked parts >_<
+{owo}
+
+~//~ ── Load tasks from file ──────────────────────────
+~//~ Reads tasks from a file and populates the arrays.
+~//~ Like onboarding new employees from a spreadsheet —
+~//~ tedious but necessary.
+out cook load_tasks |$_$ path, jk [$_$] names, jk [$_$] statuses, jk [d-_-b] priorities| {uwu}
+    jk exists ~> fax' file_exists path // >_<
+    vibe exists =_= nah {uwu}
+        ngl {{  ❌ File not found: }} o_o path >_<
+        ngl {{  📝 Starting with empty task list}} >_<
+    {owo}
+    mid {uwu}
+        jk content ~> fax' read_file path // >_<
+        jk lines ~> content's split LINE_SEPARATOR // >_<
+        jk num_lines ~> #lines >_<
+        jk loaded_count ~> 0 >_<
+        jk i ~> 0 >_<
+        doomscroll i <3 num_lines {uwu}
+            jk line ~> lines@i >_<
+            jk fields ~> parse_line line // >_<
+            jk name ~> fields@0 >_<
+            ~//~ Skip empty entries (from comments/blank lines)
+            jk name_len ~> #name >_<
+            vibe name_len </3 0 {uwu}
+                jk status ~> fields@1 >_<
+                jk pri_str ~> fields@2 >_<
+                jk priority ~> pri_str ~~~> d-_-b >_<
+                yeet names / name // >_<
+                yeet statuses / status // >_<
+                yeet priorities / priority // >_<
+                loaded_count ~> loaded_count +_+ 1 >_<
+            {owo}
+            i ~> i +_+ 1 >_<
+        {owo}
+        jk loaded_str ~> loaded_count ~~~> $_$ >_<
+        ngl {{  📂 Loaded }} o_o loaded_str o_o {{ tasks from }} o_o path >_<
+    {owo}
+{owo}
+
+~//~ ── Export tasks to a report ──────────────────────
+~//~ Generates a fancy text report of all tasks.
+~//~ Perfect for printing out and leaving on your
+~//~ manager's desk passive-aggressively.
+out cook export_report |[$_$] names, [$_$] statuses, [d-_-b] priorities| ~> $_$ {uwu}
+    jk report ~> {{╔══════════════════════════════════════════╗}} o_o LINE_SEPARATOR >_<
+    report ~> report o_o {{║         📊 TASK MANAGEMENT REPORT        ║}} o_o LINE_SEPARATOR >_<
+    report ~> report o_o {{╠══════════════════════════════════════════╣}} o_o LINE_SEPARATOR >_<
+    jk count ~> #names >_<
+    jk count_str ~> count ~~~> $_$ >_<
+    report ~> report o_o {{║  Total tasks: }} o_o count_str o_o LINE_SEPARATOR >_<
+    report ~> report o_o {{╠══════════════════════════════════════════╣}} o_o LINE_SEPARATOR >_<
+    ~//~ List each task
+    jk i ~> 0 >_<
+    doomscroll i <3 count {uwu}
+        jk name ~> names@i >_<
+        jk status ~> statuses@i >_<
+        jk priority ~> priorities@i >_<
+        jk idx_str ~> (i +_+ 1) ~~~> $_$ >_<
+        jk pri_str ~> priority ~~~> $_$ >_<
+        jk line ~> {{║  }} o_o idx_str o_o {{. }} o_o name o_o {{ [}} o_o status o_o {{] P}} o_o pri_str >_<
+        report ~> report o_o line o_o LINE_SEPARATOR >_<
+        i ~> i +_+ 1 >_<
+    {owo}
+    report ~> report o_o {{╚══════════════════════════════════════════╝}} o_o LINE_SEPARATOR >_<
+    cooked report >_<
+{owo}
+
+~//~ ── Backup tasks ──────────────────────────────────
+~//~ Creates a backup copy of the task file.
+~//~ Because HR always keeps receipts.
+out cook backup_tasks |$_$ original_path| {uwu}
+    jk exists ~> fax' file_exists original_path // >_<
+    vibe exists =_= nah {uwu}
+        ngl {{  ⚠️ Nothing to backup — file doesn't exist}} >_<
+    {owo}
+    mid {uwu}
+        jk backup_path ~> original_path o_o {{.backup}} >_<
+        jk content ~> fax' read_file original_path // >_<
+        fax' write_file backup_path / content // >_<
+        ngl {{  💾 Backup created at }} o_o backup_path >_<
+    {owo}
+{owo}
+
+~//~ ── Clear all saved tasks ─────────────────────────
+~//~ Nuclear option. Deletes the save file.
+~//~ Like a mass layoff, but for data.
+out cook clear_saved |$_$ path| {uwu}
+    jk exists ~> fax' file_exists path // >_<
+    vibe exists {uwu}
+        fax' remove_file path // >_<
+        ngl {{  🗑️  Cleared saved data at }} o_o path >_<
+    {owo}
+    mid {uwu}
+        ngl {{  ℹ️  No saved data to clear}} >_<
+    {owo}
+{owo}

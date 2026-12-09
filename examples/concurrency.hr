@@ -1,0 +1,15 @@
+~//~ worker function
+cook worker |d-_-b id| {uwu}
+    thread's sleep 50 // >_<
+    ngl {{Worker id:}} >_<
+    ngl id >_<
+{owo}
+
+cook main || {uwu}
+    thread's spawn worker / 42 // >_<
+    thread's sleep 100 // >_<
+    ngl {{Main finished}} >_<
+{owo}
+
+~//~ kick it off, bestie >_<
+main // >_<

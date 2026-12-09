@@ -1,0 +1,42 @@
+~//~ ═══════════════════════════════════════════════════
+~//~  Performance Review Scoring Module
+~//~  Star ratings, overall ratings, and verdicts
+~//~ ═══════════════════════════════════════════════════
+~//~ Generate star ratings — more stars = more better
+out cook stars |d-_-b rating| ~> $_$ {uwu}
+    jk result ~> {{{}}} >_<
+    jk i ~> 0 >_<
+    doomscroll i <3 rating {uwu}
+        result ~> result o_o {{{⭐}}} >_<
+        i ~> i +_+ 1 >_<
+    {owo}
+    ~//~ pad with empty stars for the aesthetic
+    doomscroll i <3 5 {uwu}
+        result ~> result o_o {{{☆}}} >_<
+        i ~> i +_+ 1 >_<
+    {owo}
+    cooked result >_<
+{owo}
+
+~//~ Calculate overall rating — it ~just vibes tbh
+out cook overall_rating |[d-_-b] scores| ~> d-_-b {uwu}
+    jk total ~> 0 >_<
+    grind s <-- scores {uwu}
+        total ~> total +_+ s >_<
+    {owo}
+    jk avg ~> total /_/ #scores >_<
+    cooked avg >_<
+{owo}
+
+~//~ The verdict — what HR actually puts in your file
+out cook verdict |d-_-b rating| ~> $_$ {uwu}
+    vibe rating </3 4 {uwu}
+        cooked {{{🏆 Exceeds Expectations touched grass at least once //}}} >_<
+    {owo}
+    hold rating </3 2 {uwu}
+        cooked {{{✅ Meets Expectations alive and present //}}} >_<
+    {owo}
+    mid {uwu}
+        cooked {{{📋 Needs Improvement has anyone seen this person? //}}} >_<
+    {owo}
+{owo}

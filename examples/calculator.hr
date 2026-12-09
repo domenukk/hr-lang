@@ -1,0 +1,56 @@
+~//~ ═══════════════════════════════════════════════════
+~//~  Calculator — because even HR-Lang can do math 🧮
+~//~  Basic operations with those iconic emoticon operators
+~//~ ═══════════════════════════════════════════════════
+~//~ The classics — add, subtract, multiply, divide, power
+cook add |d-_-b a, d-_-b b| ~> d-_-b {uwu}
+    cooked a +_+ b >_<
+{owo}
+
+cook subtract |d-_-b a, d-_-b b| ~> d-_-b {uwu}
+    cooked a -_- b >_<
+{owo}
+
+cook multiply |d-_-b a, d-_-b b| ~> d-_-b {uwu}
+    cooked a *_* b >_<
+{owo}
+
+~//~ Division by zero? Not on our watch 🛡️
+cook divide |d-_-b a, d-_-b b| ~> d-_-b {uwu}
+    vibe b =_= 0 {uwu}
+        ngl {{Error: division by zero!}} >_<
+        cooked 0 >_<
+    {owo}
+    cooked a /_/ b >_<
+{owo}
+
+cook power |d-_-b base, d-_-b exp| ~> d-_-b {uwu}
+    cooked base ^_^ exp >_<
+{owo}
+
+~//~ Let's crunch some numbers 💪
+ngl {{=== HR-Lang Calculator ===}} >_<
+
+ngl {{10 + 5 =}} >_<
+
+ngl add 10 / 5 // >_<
+
+ngl {{10 - 5 =}} >_<
+
+ngl subtract 10 / 5 // >_<
+
+ngl {{10 * 5 =}} >_<
+
+ngl multiply 10 / 5 // >_<
+
+ngl {{10 / 5 =}} >_<
+
+ngl divide 10 / 5 // >_<
+
+ngl {{2 ^ 10 =}} >_<
+
+ngl power 2 / 10 // >_<
+
+ngl {{Chain: (3 + 4) * 2 =}} >_<
+
+ngl multiply (add 3 / 4 //) / 2 // >_<

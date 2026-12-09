@@ -1,0 +1,16 @@
+[workspace]
+
+[package]
+name = "after-hours"
+version = "0.1.0"
+edition = "2021"
+license = "MIT OR Apache-2.0"
+description = "After Hours — HR-Lang integration example with native LLVM codegen"
+repository = "https://github.com/domenukk/hr-lang"
+publish = false
+
+[dependencies]
+hr-runtime = { path = "../../runtime" }
+
+[build-dependencies]
+hr-lang = { path = "../..", features = ["codegen"] }

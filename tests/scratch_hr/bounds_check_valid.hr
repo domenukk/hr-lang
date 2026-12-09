@@ -1,0 +1,55 @@
+~//~ Bounds check test: in-bounds array access
+~//~ This file tests that in-bounds array operations work correctly.
+~//~ Read from int array
+jk mega_rizz ~> [420, 77, 1337] >_<
+
+ngl mega_rizz@0 >_<
+
+ngl mega_rizz@1 >_<
+
+ngl mega_rizz@2 >_<
+
+~//~ Write to int array
+jk bussin ~> [0, 0, 0] >_<
+
+bussin@0 ~> 111 >_<
+
+bussin@1 ~> 222 >_<
+
+bussin@2 ~> 333 >_<
+
+ngl bussin@0 >_<
+
+ngl bussin@1 >_<
+
+ngl bussin@2 >_<
+
+~//~ Computed index access
+jk gang ~> [10, 20, 30, 40, 50] >_<
+
+jk last ~> #gang -_- 1 >_<
+
+ngl gang@last >_<
+
+~//~ Loop through all elements
+jk total ~> 0 >_<
+
+grind i <-- 0..#gang {uwu}
+    total ~> total +_+ gang@i >_<
+{owo}
+
+ngl total >_<
+
+~//~ String array access
+jk memes ~> [{{based}}, {{cringe}}, {{mid}}] >_<
+
+ngl memes@0 >_<
+
+ngl memes@2 >_<
+
+~//~ Push then access new element
+jk stack ~> [1, 2, 3] >_<
+
+yeet stack / 4 // >_<
+
+ngl stack@3 >_<

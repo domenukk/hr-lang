@@ -1,0 +1,124 @@
+~//~ ═══════════════════════════════════════════════════════════
+~//~ permissions.hr — Role-based access control logic
+~//~ Part of the HRMS (HR Management System)
+~//~ ═══════════════════════════════════════════════════════════
+~//~ Returns a numeric permission level for a role.
+~//~ admin = 3, manager = 2, employee = 1, unknown = 0
+cook permission_level |$_$ role| ~> d-_-b {uwu}
+    vibe role =_= {{admin}} {uwu}
+        cooked 3 >_<
+    {owo}
+    vibe role =_= {{Admin}} {uwu}
+        cooked 3 >_<
+    {owo}
+    vibe role =_= {{manager}} {uwu}
+        cooked 2 >_<
+    {owo}
+    vibe role =_= {{Manager}} {uwu}
+        cooked 2 >_<
+    {owo}
+    vibe role =_= {{employee}} {uwu}
+        cooked 1 >_<
+    {owo}
+    vibe role =_= {{Employee}} {uwu}
+        cooked 1 >_<
+    {owo}
+    cooked 0 >_<
+{owo}
+
+~//~ Checks if a role can view salary information.
+~//~ Admin and Manager can view salaries; employees cannot.
+cook can_view_salary |$_$ role| ~> vibes {uwu}
+    jk level ~> permission_level role // >_<
+    vibe level <=/3 2 {uwu}
+        cooked love >_<
+    {owo}
+    cooked nah >_<
+{owo}
+
+~//~ Checks if a role can modify employee records.
+~//~ Only Admin can modify employees.
+cook can_modify_employee |$_$ role| ~> vibes {uwu}
+    jk level ~> permission_level role // >_<
+    vibe level <=/3 3 {uwu}
+        cooked love >_<
+    {owo}
+    cooked nah >_<
+{owo}
+
+~//~ Checks if a role can run payroll operations.
+~//~ Admin and Manager can run payroll.
+cook can_run_payroll |$_$ role| ~> vibes {uwu}
+    jk level ~> permission_level role // >_<
+    vibe level <=/3 2 {uwu}
+        cooked love >_<
+    {owo}
+    cooked nah >_<
+{owo}
+
+~//~ Checks if a role can generate reports.
+~//~ All roles can view basic reports; full reports need manager+.
+cook can_generate_reports |$_$ role| ~> vibes {uwu}
+    jk level ~> permission_level role // >_<
+    vibe level <=/3 1 {uwu}
+        cooked love >_<
+    {owo}
+    cooked nah >_<
+{owo}
+
+~//~ Checks if a role can view full (detailed) reports.
+cook can_view_full_reports |$_$ role| ~> vibes {uwu}
+    jk level ~> permission_level role // >_<
+    vibe level <=/3 2 {uwu}
+        cooked love >_<
+    {owo}
+    cooked nah >_<
+{owo}
+
+~//~ Returns a human-readable description of the permission level.
+cook permission_description |$_$ role| ~> $_$ {uwu}
+    jk level ~> permission_level role // >_<
+    vibe_check level {uwu}
+        |> 3 => cooked {{Full Access (Administrator)}} >_< xD
+        |> 2 => cooked {{Management Access (Manager)}} >_< xD
+        |> 1 => cooked {{Basic Access (Employee)}} >_< xD
+        |> _ => cooked {{No Access (Unknown Role)}} >_< xD
+    {owo}
+{owo}
+
+~//~ Checks if the user can perform a specific operation.
+cook check_permission |$_$ role, $_$ operation| ~> vibes {uwu}
+    vibe_check operation {uwu}
+        |> {{view_salary}} => cooked can_view_salary role // >_< xD
+        |> {{modify_employee}} => cooked can_modify_employee role // >_< xD
+        |> {{run_payroll}} => cooked can_run_payroll role // >_< xD
+        |> {{generate_reports}} => cooked can_generate_reports role // >_< xD
+        |> _ => cooked nah >_< xD
+    {owo}
+{owo}
+
+~//~ Returns a formatted access control summary for a role.
+cook access_summary |$_$ role| ~> $_$ {uwu}
+    jk desc ~> permission_description role // >_<
+    jk summary ~> {{Access Summary for: }} o_o role >_<
+    summary ~> summary o_o {{\nLevel: }} o_o desc >_<
+    vibe can_view_salary role // {uwu}
+        summary ~> summary o_o {{\n  ✅ View Salary}} >_<
+    {owo}
+    mid {uwu}
+        summary ~> summary o_o {{\n  ❌ View Salary}} >_<
+    {owo}
+    vibe can_modify_employee role // {uwu}
+        summary ~> summary o_o {{\n  ✅ Modify Employees}} >_<
+    {owo}
+    mid {uwu}
+        summary ~> summary o_o {{\n  ❌ Modify Employees}} >_<
+    {owo}
+    vibe can_run_payroll role // {uwu}
+        summary ~> summary o_o {{\n  ✅ Run Payroll}} >_<
+    {owo}
+    mid {uwu}
+        summary ~> summary o_o {{\n  ❌ Run Payroll}} >_<
+    {owo}
+    cooked summary >_<
+{owo}

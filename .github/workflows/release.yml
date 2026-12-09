@@ -1,0 +1,401 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Version label for dry-run artifact packaging (not published as a GitHub Release)"
+        required: false
+        default: "v0.1.0"
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  CARGO_TERM_COLOR: always
+  PYTHONDONTWRITEBYTECODE: "1"
+  RUST_TEST_THREADS: "2"
+
+jobs:
+  resolve-tag:
+    name: Validate Release Tag & Manifest Versions
+    runs-on: ubuntu-24.04
+    outputs:
+      tag: ${{ steps.meta.outputs.tag }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - name: Resolve tag and verify crate and extension manifest version consistency
+        id: meta
+        env:
+          INPUT_TAG: ${{ inputs.tag }}
+          REF_NAME: ${{ github.ref_name }}
+          REF_FULL: ${{ github.ref }}
+        run: |
+          if [[ "$REF_FULL" == refs/tags/v* ]]; then
+            TAG="$REF_NAME"
+          else
+            TAG="${INPUT_TAG:-v0.1.0}"
+          fi
+          if [[ ! "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
+            echo "Invalid release tag format: $TAG" >&2
+            exit 1
+          fi
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          if [[ "$REF_FULL" == refs/tags/v* ]]; then
+            EXPECTED_VER="${TAG#v}"
+            python3 -B - "$EXPECTED_VER" <<'PY'
+          import json
+          import pathlib
+          import sys
+          import tomllib
+
+          expected = sys.argv[1]
+          cargo_manifests = [
+              "Cargo.toml",
+              "runtime/Cargo.toml",
+              "crates/libhr_common/Cargo.toml",
+              "crates/hr-embed/Cargo.toml",
+              "crates/hr-macros/Cargo.toml",
+              "hr-frontend/Cargo.toml",
+          ]
+          internal_deps = {"hr-lang", "hr-runtime", "libhr_common", "hr-embed", "hr-macros"}
+          for path in cargo_manifests:
+              data = tomllib.loads(pathlib.Path(path).read_text(encoding="utf-8"))
+              actual = data["package"]["version"]
+              if actual != expected:
+                  sys.stderr.write(f"Version mismatch in {path}: {actual} != {expected}\n")
+                  sys.exit(1)
+              for section in ("dependencies", "dev-dependencies", "build-dependencies"):
+                  for dep_name, dep_spec in data.get(section, {}).items():
+                      if dep_name in internal_deps and isinstance(dep_spec, dict) and "version" in dep_spec:
+                          if dep_spec["version"] != expected:
+                              sys.stderr.write(
+                                  f"Dependency version mismatch in {path} [{section}] {dep_name}: "
+                                  f"{dep_spec['version']} != {expected}\n"
+                              )
+                              sys.exit(1)
+          pkg = json.loads(pathlib.Path("editors/vscode/package.json").read_text(encoding="utf-8"))
+          if pkg["version"] != expected:
+              sys.stderr.write(
+                  f"Version mismatch in editors/vscode/package.json: {pkg['version']} != {expected}\n"
+              )
+              sys.exit(1)
+          print(f"Verified version {expected} across all 6 crates and the VS Code extension.")
+          PY
+          fi
+
+  build-linux-x86_64:
+    name: Build Linux x86_64 (Full LLVM 18 + Standalone)
+    needs: resolve-tag
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: hr-lang
+    env:
+      TAG: ${{ needs.resolve-tag.outputs.tag }}
+      LLVM_SYS_180_PREFIX: /usr/lib/llvm-18
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          path: hr-lang
+      - uses: ./hr-lang/.github/actions/checkout-cit
+      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: |
+            hr-lang -> target
+      - name: Install LLVM 18 and libgccjit
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            llvm-18 llvm-18-dev libpolly-18-dev lld-18 libzstd-dev zlib1g-dev \
+            libgccjit-13-dev
+      - name: Build and smoke-test full Linux x86_64 archive (LLVM 18 + GCC + LSP)
+        run: |
+          cargo build --release --locked --target x86_64-unknown-linux-gnu --features codegen,lsp --bin hr-lang
+          cargo build --release --locked --target x86_64-unknown-linux-gnu -p hr-runtime
+
+          PKG="hr-lang-${TAG}-x86_64-unknown-linux-gnu"
+          STAGE="$(mktemp -d)"
+          mkdir -p "${STAGE}/${PKG}/docs" dist
+          cp target/x86_64-unknown-linux-gnu/release/hr-lang "${STAGE}/${PKG}/"
+          cp target/x86_64-unknown-linux-gnu/release/libhr_runtime.a "${STAGE}/${PKG}/"
+          cp README.md LICENSE-MIT LICENSE-APACHE THIRD_PARTY_NOTICES.md CHANGELOG.md "${STAGE}/${PKG}/"
+          cp docs/GETTING_STARTED.md docs/SPEC.md "${STAGE}/${PKG}/docs/"
+          chmod 0755 "${STAGE}/${PKG}/hr-lang"
+
+          EXAMPLE_PATH="$PWD/examples/hello.hr"
+          (
+            cd "${STAGE}/${PKG}"
+            ./hr-lang --version
+            ./hr-lang lsp --help >/dev/null
+            ./hr-lang check "$EXAMPLE_PATH"
+            ./hr-lang fmt --check "$EXAMPLE_PATH"
+            ./hr-lang run "$EXAMPLE_PATH" > "${STAGE}/run.out"
+            ./hr-lang jit "$EXAMPLE_PATH" > "${STAGE}/jit.out"
+            ./hr-lang build --backend llvm "$EXAMPLE_PATH" -o "${STAGE}/hello_llvm"
+            "${STAGE}/hello_llvm" > "${STAGE}/llvm.out"
+            ./hr-lang build --backend gcc "$EXAMPLE_PATH" -o "${STAGE}/hello_gcc"
+            "${STAGE}/hello_gcc" > "${STAGE}/gcc.out"
+            ./hr-lang build --emit-wasm "$EXAMPLE_PATH" -o "${STAGE}/hello.wasm"
+            cmp -s "${STAGE}/run.out" "${STAGE}/jit.out"
+            cmp -s "${STAGE}/run.out" "${STAGE}/llvm.out"
+            cmp -s "${STAGE}/run.out" "${STAGE}/gcc.out"
+            test -s "${STAGE}/hello.wasm"
+          )
+
+          tar -C "$STAGE" -czf "dist/${PKG}.tar.gz" "$PKG"
+          rm -rf "$STAGE"
+      - name: Build and smoke-test standalone Linux x86_64 archive (zero LLVM + libhr_runtime.a + LSP)
+        run: |
+          cargo build --release --locked --target x86_64-unknown-linux-gnu \
+            --no-default-features --features std,templates-std,lsp --bin hr-lang
+          test -s target/x86_64-unknown-linux-gnu/release/libhr_runtime.a
+
+          PKG="hr-lang-${TAG}-x86_64-unknown-linux-gnu-standalone"
+          STAGE="$(mktemp -d)"
+          mkdir -p "${STAGE}/${PKG}/docs" dist
+          cp target/x86_64-unknown-linux-gnu/release/hr-lang "${STAGE}/${PKG}/"
+          cp target/x86_64-unknown-linux-gnu/release/libhr_runtime.a "${STAGE}/${PKG}/"
+          cp README.md LICENSE-MIT LICENSE-APACHE THIRD_PARTY_NOTICES.md CHANGELOG.md "${STAGE}/${PKG}/"
+          cp docs/GETTING_STARTED.md docs/SPEC.md "${STAGE}/${PKG}/docs/"
+          chmod 0755 "${STAGE}/${PKG}/hr-lang"
+
+          linked_libs="$(ldd "${STAGE}/${PKG}/hr-lang")"
+          ! printf '%s\n' "$linked_libs" | grep -iq llvm
+          EXAMPLE_PATH="$PWD/examples/hello.hr"
+          (
+            cd "${STAGE}/${PKG}"
+            ./hr-lang --version
+            ./hr-lang lsp --help >/dev/null
+            ./hr-lang check "$EXAMPLE_PATH"
+            ./hr-lang run "$EXAMPLE_PATH" > "${STAGE}/run_sa.out"
+            ./hr-lang fmt --check "$EXAMPLE_PATH"
+            ./hr-lang build --backend gcc "$EXAMPLE_PATH" -o "${STAGE}/hello_sa_gcc"
+            "${STAGE}/hello_sa_gcc" > "${STAGE}/gcc_sa.out"
+            cmp -s "${STAGE}/run_sa.out" "${STAGE}/gcc_sa.out"
+            ./hr-lang build --emit-wasm "$EXAMPLE_PATH" -o "${STAGE}/hello_sa.wasm"
+            test -s "${STAGE}/hello_sa.wasm"
+          )
+
+          tar -C "$STAGE" -czf "dist/${PKG}.tar.gz" "$PKG"
+          rm -rf "$STAGE"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: release-linux-x86_64
+          path: hr-lang/dist/*.tar.gz
+          if-no-files-found: error
+
+  build-macos-aarch64:
+    name: Build macOS Apple Silicon Standalone (aarch64-apple-darwin)
+    needs: resolve-tag
+    runs-on: macos-14
+    defaults:
+      run:
+        working-directory: hr-lang
+    env:
+      TAG: ${{ needs.resolve-tag.outputs.tag }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          path: hr-lang
+      - uses: ./hr-lang/.github/actions/checkout-cit
+      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
+        with:
+          targets: aarch64-apple-darwin
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: |
+            hr-lang -> target
+      - name: Build and smoke-test standalone macOS aarch64 archive (zero Homebrew runtime dependency + LSP)
+        run: |
+          cargo build --release --locked --target aarch64-apple-darwin \
+            --no-default-features --features std,templates-std,lsp --bin hr-lang
+          cargo build --release --locked --target aarch64-apple-darwin -p hr-runtime
+
+          PKG="hr-lang-${TAG}-aarch64-apple-darwin"
+          STAGE="$(mktemp -d)"
+          mkdir -p "${STAGE}/${PKG}/docs" dist
+          cp target/aarch64-apple-darwin/release/hr-lang "${STAGE}/${PKG}/"
+          cp target/aarch64-apple-darwin/release/libhr_runtime.a "${STAGE}/${PKG}/"
+          cp README.md LICENSE-MIT LICENSE-APACHE THIRD_PARTY_NOTICES.md CHANGELOG.md "${STAGE}/${PKG}/"
+          cp docs/GETTING_STARTED.md docs/SPEC.md "${STAGE}/${PKG}/docs/"
+          chmod 0755 "${STAGE}/${PKG}/hr-lang"
+
+          linked_libs="$(otool -L "${STAGE}/${PKG}/hr-lang")"
+          ! printf '%s\n' "$linked_libs" | grep -iq llvm
+          EXAMPLE_PATH="$PWD/examples/hello.hr"
+          (
+            cd "${STAGE}/${PKG}"
+            ./hr-lang --version
+            ./hr-lang lsp --help >/dev/null
+            ./hr-lang check "$EXAMPLE_PATH"
+            ./hr-lang run "$EXAMPLE_PATH"
+            ./hr-lang fmt --check "$EXAMPLE_PATH"
+            ./hr-lang build --emit-wasm "$EXAMPLE_PATH" -o "${STAGE}/hello_mac.wasm"
+            test -s "${STAGE}/hello_mac.wasm"
+          )
+
+          tar -C "$STAGE" -czf "dist/${PKG}.tar.gz" "$PKG"
+          rm -rf "$STAGE"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: release-macos-aarch64
+          path: hr-lang/dist/*.tar.gz
+          if-no-files-found: error
+
+  build-wasm-and-vsix:
+    name: Build hr-frontend Wasm & VS Code Extension (.vsix)
+    needs: resolve-tag
+    runs-on: ubuntu-24.04
+    env:
+      TAG: ${{ needs.resolve-tag.outputs.tag }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
+        with:
+          targets: wasm32-unknown-unknown
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: "22"
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - name: Build and smoke-test standalone no_std hr-frontend.wasm
+        run: |
+          mkdir -p dist
+          CARGO_TARGET_DIR=hr-frontend/target cargo rustc --locked --lib --crate-type cdylib \
+            --manifest-path hr-frontend/Cargo.toml --target wasm32-unknown-unknown --release
+          WASM_OUT="dist/hr-frontend-${TAG}-wasm32.wasm"
+          cp hr-frontend/target/wasm32-unknown-unknown/release/hr_frontend.wasm "$WASM_OUT"
+          node -e '
+            const fs = require("fs");
+            const wasm = fs.readFileSync(process.argv[1]);
+            const src = fs.readFileSync("examples/hello.hr");
+            const inst = new WebAssembly.Instance(new WebAssembly.Module(wasm), {});
+            const ex = inst.exports;
+            const ptr = ex.hr_wasm_alloc(src.length);
+            new Uint8Array(ex.memory.buffer, ptr, src.length).set(src);
+            const ok = ex.hr_wasm_compile_source(ptr, src.length);
+            const outLen = ex.hr_wasm_get_output_len();
+            if (typeof ex.hr_wasm_free === "function") ex.hr_wasm_free();
+            if (ok !== 1 || outLen <= 8) {
+              throw new Error(`hr_frontend.wasm smoke test failed: ok=${ok}, outLen=${outLen}`);
+            }
+            console.log(`Verified ${process.argv[1]} (${wasm.length} B -> compiled hello.hr to ${outLen} B wasm)`);
+          ' "$WASM_OUT"
+      - name: Package and verify VS Code extension (.vsix)
+        run: |
+          mkdir -p dist
+          VSIX_OUT="$PWD/dist/hr-lang-vscode-${TAG}.vsix"
+          (
+            cd editors/vscode
+            npm ci --ignore-scripts --no-audit --no-fund
+            npm run compile
+            ./node_modules/.bin/vsce package --no-dependencies --skip-license -o "$VSIX_OUT"
+          )
+          python3 -B - "$VSIX_OUT" <<'PY'
+          import sys
+          import zipfile
+
+          vsix_path = sys.argv[1]
+          required = {
+              "extension/package.json",
+              "extension/out/extension.js",
+              "extension/language-configuration.json",
+              "extension/syntaxes/hr.tmLanguage.json",
+              "extension/snippets/hr.code-snippets",
+              "extension/LICENSE-MIT",
+              "extension/LICENSE-APACHE",
+          }
+          with zipfile.ZipFile(vsix_path, "r") as zf:
+              names = set(zf.namelist())
+          missing = sorted(required - names)
+          if "extension/readme.md" not in names and "extension/README.md" not in names:
+              missing.append("extension/readme.md")
+          if missing:
+              sys.stderr.write(f"Missing required entries in {vsix_path}: {missing}\n")
+              sys.exit(1)
+          print(f"Verified {vsix_path} ({len(names)} archive entries, all required assets and licenses present).")
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: release-wasm-and-vsix
+          path: |
+            dist/*.wasm
+            dist/*.vsix
+          if-no-files-found: error
+
+  checksums:
+    name: Assemble Release Bundle & SHA256SUMS
+    needs:
+      - resolve-tag
+      - build-linux-x86_64
+      - build-macos-aarch64
+      - build-wasm-and-vsix
+    runs-on: ubuntu-24.04
+    env:
+      TAG: ${{ needs.resolve-tag.outputs.tag }}
+    steps:
+      - name: Download all release artifacts
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          path: release-assets
+          merge-multiple: true
+      - name: Generate and verify SHA256SUMS.txt
+        run: |
+          cd release-assets
+          EXPECTED=(
+            "hr-lang-${TAG}-x86_64-unknown-linux-gnu.tar.gz"
+            "hr-lang-${TAG}-x86_64-unknown-linux-gnu-standalone.tar.gz"
+            "hr-lang-${TAG}-aarch64-apple-darwin.tar.gz"
+            "hr-frontend-${TAG}-wasm32.wasm"
+            "hr-lang-vscode-${TAG}.vsix"
+          )
+          for f in "${EXPECTED[@]}"; do
+            test -s "$f" || { echo "Missing release asset: $f" >&2; exit 1; }
+          done
+          sha256sum "${EXPECTED[@]}" > SHA256SUMS.txt
+          sha256sum -c SHA256SUMS.txt
+          cat SHA256SUMS.txt
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: release-bundle-${{ needs.resolve-tag.outputs.tag }}
+          path: release-assets/*
+          if-no-files-found: error
+
+  publish-release:
+    name: Publish GitHub Release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs:
+      - resolve-tag
+      - checksums
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - name: Download verified release bundle
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: release-bundle-${{ needs.resolve-tag.outputs.tag }}
+          path: release-assets
+      - name: Create GitHub Release with all assets and SHA256SUMS.txt
+        uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2.6.2
+        with:
+          tag_name: ${{ needs.resolve-tag.outputs.tag }}
+          name: "HR-Lang ${{ needs.resolve-tag.outputs.tag }}"
+          generate_release_notes: true
+          fail_on_unmatched_files: true
+          files: |
+            release-assets/hr-lang-${{ needs.resolve-tag.outputs.tag }}-x86_64-unknown-linux-gnu.tar.gz
+            release-assets/hr-lang-${{ needs.resolve-tag.outputs.tag }}-x86_64-unknown-linux-gnu-standalone.tar.gz
+            release-assets/hr-lang-${{ needs.resolve-tag.outputs.tag }}-aarch64-apple-darwin.tar.gz
+            release-assets/hr-frontend-${{ needs.resolve-tag.outputs.tag }}-wasm32.wasm
+            release-assets/hr-lang-vscode-${{ needs.resolve-tag.outputs.tag }}.vsix
+            release-assets/SHA256SUMS.txt

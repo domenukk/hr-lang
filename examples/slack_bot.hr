@@ -1,0 +1,90 @@
+~//~ ═══════════════════════════════════════════════════
+~//~  The Bot That Gets Fired
+~//~  A Slack bot simulator powered by HR-Lang
+~//~  "3 strikes and you're out of the #general channel"
+~//~ ═══════════════════════════════════════════════════
+~//~ Simulate incoming messages
+cook get_messages || ~> [$_$] {uwu}
+    jk msgs ~> [{{Hey bot, what language are you written in?}}, {{Bot, what does +_+ mean?}}, {{Can you explain the hookups.toml file?}}, {{Why does your code trigger SafeSearch?}}, {{Bot, are you appropriate for work?}}, {{HR wants to talk to you.}}] >_<
+    cooked msgs >_<
+{owo}
+
+~//~ The bot responds... badly
+cook bot_response |$_$ message| ~> $_$ {uwu}
+    ~//~ every response inadvertently uses HR-Lang terminology
+    vibe message =_= {{Hey bot, what language are you written in?}} {uwu}
+        cooked {{I was written in HR-Lang! It's a statically-typed, consent-aware systems language where you 'cook' functions and variables can be 'jk' or 'dry'. Why are you looking at me like that?}} >_<
+    {owo}
+    vibe message =_= {{Bot, what does +_+ mean?}} {uwu}
+        cooked {{Oh that's easy! +_+ is addition. Our operators are emoticon-style — like +_+, -_-, *_*, /_/. It's very... ergonomic. I can show you the full operator table if you'd like. It gets better. Or worse. Depends who's asking.}} >_<
+    {owo}
+    vibe message =_= {{Can you explain the hookups.toml file?}} {uwu}
+        cooked {{hookups.toml is where we define our dependency mappings! For example, 'parse' becomes 'chew', 'lock' becomes 'tie_up', and 'sleep' becomes 'pass_out'. It's all perfectly professional, I promise.}} >_<
+    {owo}
+    vibe message =_= {{Why does your code trigger SafeSearch?}} {uwu}
+        cooked {{That's a known issue. Our operators contain character sequences that... well... look. The code works. It passes all tests. Can we focus on that?}} >_<
+    {owo}
+    vibe message =_= {{Bot, are you appropriate for work?}} {uwu}
+        cooked {{Define 'appropriate'. I use consent-based memory management. My variables respect boundaries. My loops know when to dip. I am EXTREMELY professional.}} >_<
+    {owo}
+    mid {uwu}
+        cooked {{I've been advised by legal not to respond to that. Please contact my handler via hookups.toml.}} >_<
+    {owo}
+{owo}
+
+~//~ HR complaint escalation
+cook escalation_status |d-_-b strike_count| ~> $_$ {uwu}
+    vibe strike_count <3 2 {uwu}
+        cooked {{Verbal warning}} >_<
+    {owo}
+    vibe strike_count <3 4 {uwu}
+        cooked {{Written warning}} >_<
+    {owo}
+    vibe strike_count <3 6 {uwu}
+        cooked {{Performance improvement plan}} >_<
+    {owo}
+    cooked {{TERMINATED}} >_<
+{owo}
+
+~//~ main -- the bot's short career
+cook main || {uwu}
+    ngl {{============================================}} >_<
+    ngl {{  SLACK BOT v0.1 (HR-Lang Edition)}} >_<
+    ngl {{  Status: Active (for now)}} >_<
+    ngl {{============================================}} >_<
+    ngl {{}} >_<
+    jk messages ~> get_messages // >_<
+    jk strikes ~> 0 >_<
+    jk still_employed ~> love >_<
+    jk i ~> 0 >_<
+    doomscroll i <3 #messages {uwu}
+        vibe still_employed =_= nah {uwu}
+            dip >_<
+        {owo}
+        jk msg ~> messages@i >_<
+        ngl {{#general | user_42: }} o_o msg >_<
+        jk response ~> bot_response msg // >_<
+        ngl {{#general | hr_bot: }} o_o response >_<
+        ~//~ every response gets a complaint
+        strikes ~> strikes +_+ 1 >_<
+        jk status ~> escalation_status strikes // >_<
+        ngl {{  [HR SYSTEM] Strike }} o_o strikes ~~~> $_$ o_o {{/6 -- Status: }} o_o status >_<
+        vibe status =_= {{TERMINATED}} {uwu}
+            ngl {{}} >_<
+            ngl {{============================================}} >_<
+            ngl {{  BOT HAS BEEN TERMINATED}} >_<
+            ngl {{  Reason: Repeated code of conduct violations}} >_<
+            ngl {{  Note: Bot's hookups.toml has been confiscated}} >_<
+            ngl {{============================================}} >_<
+            still_employed ~> nah >_<
+        {owo}
+        ngl {{}} >_<
+        i ~> i +_+ 1 >_<
+    {owo}
+    vibe still_employed {uwu}
+        ngl {{Bot survived! (This has never happened before.)}} >_<
+    {owo}
+{owo}
+
+~//~ deploy the bot (what could go wrong?)
+main // >_<

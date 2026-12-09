@@ -1,0 +1,46 @@
+~//~ ═══════════════════════════════════════════════════
+~//~  Todo List — things that definitely need doing 📝
+~//~  A CLI todo app that knows what's really on your mind
+~//~ ═══════════════════════════════════════════════════
+~//~ The real tasks no one puts on Jira
+jk todos ~> [{{File HR complaint}}, {{Learn what +_+ means}}, {{Explain code to manager}}, {{Update LinkedIn}}] >_<
+
+~//~ Show 'em what we got
+cook show_todos |[$_$] items| {uwu}
+    ngl {{=== TODO List ===}} >_<
+    jk i ~> 0 >_<
+    jk len ~> #items >_<
+    doomscroll i <3 len {uwu}
+        jk num ~> i +_+ 1 >_<
+        jk ns ~> num ~~~> $_$ >_<
+        jk item ~> items@i >_<
+        jk line ~> ns o_o {{. }} o_o item >_<
+        ngl line >_<
+        i ~> i +_+ 1 >_<
+    {owo}
+    ngl {{================}} >_<
+{owo}
+
+~//~ yeet that task right in there 💪
+cook add_todo |jk [$_$] items, $_$ task| {uwu}
+    yeet items / task // >_<
+    ngl {{Added:}} >_<
+    ngl task >_<
+{owo}
+
+ngl {{Initial list:}} >_<
+
+show_todos todos // >_<
+
+~//~ The grind never stops
+add_todo todos / {{Survive code review}} // >_<
+
+add_todo todos / {{Question life choices}} // >_<
+
+ngl {{Updated list:}} >_<
+
+show_todos todos // >_<
+
+ngl {{Total items:}} >_<
+
+ngl #todos >_<

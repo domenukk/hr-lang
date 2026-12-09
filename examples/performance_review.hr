@@ -1,0 +1,91 @@
+~//~ ═══════════════════════════════════════════════════
+~//~  The Self-Writing Performance Review 📊⭐
+~//~  "Employee performs well and is very jk"
+~//~  (Read that out loud in your next all-hands. We dare you.)
+~//~ ═══════════════════════════════════════════════════
+~//~ Generate star ratings — more stars = more better
+cook stars |d-_-b rating| ~> $_$ {uwu}
+    jk result ~> {{}} >_<
+    jk i ~> 0 >_<
+    doomscroll i <3 rating {uwu}
+        result ~> result o_o {{⭐}} >_<
+        i ~> i +_+ 1 >_<
+    {owo}
+    ~//~ pad with empty stars for the aesthetic
+    doomscroll i <3 5 {uwu}
+        result ~> result o_o {{☆}} >_<
+        i ~> i +_+ 1 >_<
+    {owo}
+    cooked result >_<
+{owo}
+
+~//~ Build a review entry — sounds professional until you read the keywords
+cook review_entry |$_$ category, d-_-b score, $_$ comment| {uwu}
+    jk star_str ~> stars score // >_<
+    ngl {{  }} o_o category o_o {{: }} o_o star_str >_<
+    ngl {{    → }} o_o comment >_<
+    ngl {{}} >_<
+{owo}
+
+~//~ Calculate overall rating — it's just vibes tbh
+cook overall_rating |[d-_-b] scores| ~> d-_-b {uwu}
+    jk total ~> 0 >_<
+    grind s <-- scores {uwu}
+        total ~> total +_+ s >_<
+    {owo}
+    jk avg ~> total /_/ #scores >_<
+    cooked avg >_<
+{owo}
+
+~//~ The verdict — what HR actually puts in your file
+cook verdict |d-_-b rating| ~> $_$ {uwu}
+    vibe rating </3 4 {uwu}
+        cooked {{🏆 Exceeds Expectations (touched grass at least once)}} >_<
+    {owo}
+    hold rating </3 2 {uwu}
+        cooked {{✅ Meets Expectations (alive and present)}} >_<
+    {owo}
+    mid {uwu}
+        cooked {{📋 Needs Improvement (has anyone seen this person?)}} >_<
+    {owo}
+{owo}
+
+cook main || {uwu}
+    ngl {{════════════════════════════════════════════}} >_<
+    ngl {{ 📊 ANNUAL PERFORMANCE REVIEW}} >_<
+    ngl {{ 👤 Employee: The HR-Lang Developer}} >_<
+    ngl {{ 📅 Review Period: 'The whole vibe'}} >_<
+    ngl {{════════════════════════════════════════════}} >_<
+    ngl {{}} >_<
+    ~//~ Categories that sound WILD when read with HR-Lang context
+    ngl {{📋 PERFORMANCE CATEGORIES:}} >_<
+    ngl {{──────────────────────────────────────}} >_<
+    ~//~ "Employee performs consistently and with great yeet"
+    review_entry {{Performs Daily}} / 5 / {{Employee performs multiple times a day without complaint}} // >_<
+    ~//~ "Shows great brainrot in high-pressure situations"
+    review_entry {{Edge Under Pressure}} / 4 / {{Demonstrates doomscroll in tight loops and rarely reaches dip prematurely}} // >_<
+    ~//~ "Excellent at grinding"
+    review_entry {{Grind Mentality}} / 5 / {{Grinds through tasks efficiently, even nested ones}} // >_<
+    ~//~ "Good at getting jk"
+    review_entry {{Wet Flexibility}} / 3 / {{Comfortable getting jk with variables but sometimes too mutable}} // >_<
+    ~//~ "Delivers nice results"
+    review_entry {{Result Delivery}} / 4 / {{Consistently delivers nice results, rarely dang}} // >_<
+    ngl {{──────────────────────────────────────}} >_<
+    ~//~ Tabulating results for the quarterly report
+    jk scores ~> [5, 4, 5, 3, 4] >_<
+    jk avg ~> overall_rating scores // >_<
+    jk avg_stars ~> stars avg // >_<
+    jk final_verdict ~> verdict avg // >_<
+    ngl {{📊 OVERALL RATING: }} o_o avg_stars >_<
+    ngl {{📋 VERDICT: }} o_o final_verdict >_<
+    ngl {{}} >_<
+    ngl {{════════════════════════════════════════════}} >_<
+    ngl {{ 💬 Manager Notes:}} >_<
+    ngl {{   'Employee is og, performs well, and grinds'}} >_<
+    ngl {{   'through doomscroll cases with great yeet.'}} >_<
+    ngl {{   'A truly jk and flexible team member.'}} >_<
+    ngl {{════════════════════════════════════════════}} >_<
+{owo}
+
+~//~ Submit the review before the deadline (it was yesterday)
+main // >_<

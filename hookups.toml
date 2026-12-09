@@ -1,0 +1,112 @@
+# 🗿 hookups.toml — HR-Lang External Crate Bindings
+# "External Rust crates mapped to Gen-Z / anti-LLM HR-Lang aliases"
+#
+# This file declares:
+#   [flings]   — external Rust crates to import into HR-Lang
+#   [exports]  — HR-Lang modules to export as a Rust crate
+#   [rename]   — global rename dictionary (boring Rust → spicy HR-Lang)
+
+[project]
+name = "hr-lang-demo"
+edition = "2024"
+
+# ── Flings: external crates we're importing ──────────────────────
+# Each fling maps a Rust crate to an HR-Lang module alias.
+# Functions are registered under both their HR-renamed name AND
+# the original Rust name, so either works.
+
+[flings.regex]
+version = "1"
+as = "rx"                      # HR-Lang module name
+
+# ── Exports: HR-Lang modules exposed as a Rust crate ─────────────
+# Run `hr-lang export` to generate a Rust crate from your HR-Lang code.
+
+[exports]
+name = "my-hr-crate"
+version = "0.1.0"
+description = "Functions written in HR-Lang, exported for Rust consumption"
+
+# Which HR-Lang source files to export, and what to call them in Rust
+[exports.modules]
+# "hr_source_file" = { functions = ["func1", "func2"], as = "rust_module_name" }
+# Example:
+# "examples/factorial.hr" = { functions = ["factorial"], as = "math" }
+
+# ── Global rename dictionary ─────────────────────────────────────
+# Maps boring Rust function names to HR-Lang equivalents.
+# These apply to all flings unless overridden per-crate.
+# When exporting, the reverse mapping is applied automatically.
+
+[rename]
+# Construction & destruction
+"new" = "ayo"
+"default" = "stock"
+"from_str" = "yoink"
+"to_string" = "thread"
+"clone" = "rebound"
+"drop" = "dump"
+
+# Data access
+"get" = "peek_at"
+"set" = "put_on"
+"insert" = "crash"
+"remove" = "ghost"
+"contains" = "vibes_with"
+"is_empty" = "big_sad"
+"len" = "size"
+
+# Search & transform
+"find" = "sus"
+"find_iter" = "mega_sus"
+"replace" = "makeover"
+"replace_all" = "full_makeover"
+"split" = "break_up"
+"join" = "link_up"
+"trim" = "clean_up"
+"parse" = "digest"
+
+# Collections
+"push" = "yeet"
+"pop" = "withdraw"
+"sort" = "lineup"
+"filter" = "screen"
+"map" = "transform"
+"iter" = "scroll_through"
+"collect" = "loot"
+"count" = "tally"
+"sum" = "tldr"
+"min" = "lowest"
+"max" = "peak"
+"fold" = "wrap_up"
+
+# I/O & networking
+"read" = "binge"
+"write" = "rant"
+"close" = "ghost"
+"open" = "open_up"
+"send" = "spill"
+"recv" = "vibe_check"
+"connect" = "tap_in"
+"listen" = "eavesdrop"
+"accept" = "let_in"
+"bind" = "commit"
+
+# Concurrency
+"lock" = "lock_down"
+"unlock" = "release"
+"sleep" = "nap"
+
+# Formatting & display
+"format" = "dress_up"
+"display" = "flex"
+"debug" = "expose"
+
+# Error handling
+"unwrap" = "full_send"
+"expect" = "demand"
+"error" = "oops"
+
+# Regex-specific (applied to the rx module)
+"is_match" = "vibes_with"
+"captures" = "busted"

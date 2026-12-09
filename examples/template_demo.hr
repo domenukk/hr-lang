@@ -1,0 +1,97 @@
+~//~ Template Engine Parity Test
+~//~ Tests that rizz templates work identically in interpreted and compiled modes.
+cook main || {uwu}
+    ~//~ ── Basic template with single param ──
+    jk greeting_src ~> {{{---
+params:
+  - name = str
+---
+Hello {{ name }}!}}} >_<
+    jk greeting ~> rizz' ayo greeting_src // >_<
+    vibe_check greeting {uwu}
+        |> nice(t) => {uwu}
+            jk ctx ~> rizz' blank // >_<
+            rizz' put_on ctx / {{name}} / {{World}} // >_<
+            ngl rizz' flex t / ctx // >_<
+            rizz' dump ctx // >_<
+            rizz' dump t // >_<
+        {owo} xD
+        |> dang(e) => ngl {{ERROR: ayo failed}} >_< xD
+    {owo}
+    ~//~ ── Template with multiple params ──
+    jk multi_src ~> {{{---
+params:
+  - who = str
+  - what = str
+  - count = int
+---
+{{ who }} did {{ what }} exactly {{ count }} times}}} >_<
+    jk multi ~> rizz' ayo multi_src // >_<
+    vibe_check multi {uwu}
+        |> nice(t) => {uwu}
+            jk ctx ~> rizz' blank // >_<
+            rizz' put_on ctx / {{who}} / {{Alice}} // >_<
+            rizz' put_on ctx / {{what}} / {{deploy}} // >_<
+            rizz' put_on ctx / {{count}} / 42 // >_<
+            ngl rizz' flex t / ctx // >_<
+            rizz' dump ctx // >_<
+            rizz' dump t // >_<
+        {owo} xD
+        |> dang(e) => ngl {{ERROR: multi ayo failed}} >_< xD
+    {owo}
+    ~//~ ── Template with default values ──
+    jk default_src ~> {{{---
+params:
+  - greeting = str := 'Howdy'
+  - target = str
+---
+{{ greeting }}, {{ target }}!}}} >_<
+    jk default_tmpl ~> rizz' ayo default_src // >_<
+    vibe_check default_tmpl {uwu}
+        |> nice(t) => {uwu}
+            jk ctx ~> rizz' blank // >_<
+            rizz' put_on ctx / {{target}} / {{Partner}} // >_<
+            ngl rizz' flex t / ctx // >_<
+            rizz' dump ctx // >_<
+            rizz' dump t // >_<
+        {owo} xD
+        |> dang(e) => ngl {{ERROR: default ayo failed}} >_< xD
+    {owo}
+    ~//~ ── Error handling: bad template ──
+    jk bad_src ~> {{no frontmatter here}} >_<
+    jk bad ~> rizz' ayo bad_src // >_<
+    vibe_check bad {uwu}
+        |> nice(_) => ngl {{ERROR: should have failed}} >_< xD
+        |> dang(e) => ngl {{correctly rejected bad template}} >_< xD
+    {owo}
+    ~//~ ── Reusing a template with different contexts ──
+    jk reuse_src ~> {{{---
+params:
+  - item = str
+  - price = int
+---
+{{ item }}: ${{ price }}
+}}} >_<
+    jk reuse ~> rizz' ayo reuse_src // >_<
+    vibe_check reuse {uwu}
+        |> nice(t) => {uwu}
+            ~//~ First render
+            jk ctx1 ~> rizz' blank // >_<
+            rizz' put_on ctx1 / {{item}} / {{Coffee}} // >_<
+            rizz' put_on ctx1 / {{price}} / 5 // >_<
+            ngl rizz' flex t / ctx1 // >_<
+            rizz' dump ctx1 // >_<
+            ~//~ Second render with different values
+            jk ctx2 ~> rizz' blank // >_<
+            rizz' put_on ctx2 / {{item}} / {{Tea}} // >_<
+            rizz' put_on ctx2 / {{price}} / 3 // >_<
+            ngl rizz' flex t / ctx2 // >_<
+            rizz' dump ctx2 // >_<
+            rizz' dump t // >_<
+        {owo} xD
+        |> dang(e) => ngl {{ERROR: reuse ayo failed}} >_< xD
+    {owo}
+    ngl {{done}} >_<
+{owo}
+
+main // >_<

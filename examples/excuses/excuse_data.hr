@@ -1,0 +1,19 @@
+~//~ ═══════════════════════════════════════════════════
+~//~  Excuse Data Module
+~//~  The sacred excuses, passed down through standup meetings
+~//~ ═══════════════════════════════════════════════════
+~//~ The sacred excuses, passed down through standup meetings
+out cook get_technical_excuses || ~> [$_$] {uwu}
+    jk items ~> [{{{It's a systems language, sir. The keywords are... technical.}}}, {{{The d-_-b operator is an integer type. I can show you the RFC.}}}, {{{I didn't choose the syntax. The syntax chose me.}}}, {{{It compiles. It passes tests. That's all that matters.}}}, {{{The consent checker is actually a novel memory safety feature.}}}, {{{Rust has a borrow checker. We have a consent checker. Same energy.}}}] >_<
+    cooked items >_<
+{owo}
+
+out cook get_hr_excuses || ~> [$_$] {uwu}
+    jk items ~> [{{{I understand the keywords sound suggestive, but they're all PG-13.}}}, {{{The hookups.toml is a dependency file, not what you think.}}}, {{{When I said 'jk variable', I meant mutable. It's a technical term.}}}, {{{The 'cook' keyword is about function declaration, not... that.}}}, {{{Yes, 'dip' means break. As in breaking out of a loop.}}}, {{{'yeet' is push. Like pushing to an array. That's literally it.}}}] >_<
+    cooked items >_<
+{owo}
+
+out cook get_manager_excuses || ~> [$_$] {uwu}
+    jk items ~> [{{{It's open source. Over 1000 stars on GitHub. It's legitimate.}}}, {{{The LLVM backend proves this is a real language, not a joke.}}}, {{{Static typing means fewer bugs. The keywords are just... creative.}}}, {{{I'd like to redirect this conversation to our test coverage numbers.}}}, {{{Can we focus on the fact that it serves HTTP traffic?}}}, {{{The SafeSearch issue is a known limitation, not a reflection on me.}}}] >_<
+    cooked items >_<
+{owo}

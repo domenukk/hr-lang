@@ -1,0 +1,263 @@
+~//~ ═══════════════════════════════════════════════════
+~//~  HR-Script Server 🖥️💋
+~//~  A web server that executes HR-lang scripts on demand.
+~//~  POST your code, get your output. It's like a REPL
+~//~  but with more commitment issues.
+~//~
+~//~  "We put the 'execute' in 'executive decision'."
+~//~  Safety limits included — we learned from the intern incident.
+~//~ ═══════════════════════════════════════════════════
+~//~ ── Configuration ─────────────────────────────────
+~//~ These settings are carved in stone like HR policy.
+~//~ Changing them requires 3 forms and a blood oath.
+og $_$ HOST ~> {{0.0.0.0}} >_<
+
+og d-_-b PORT ~> 18088 >_<
+
+og $_$ SERVER_NAME ~> {{HR-Script/1.0 (Dangerously Permissive)}} >_<
+
+og d-_-b MAX_OUTPUT_SIZE ~> 4096 >_<
+
+og d-_-b MAX_EXECUTION_TIME ~> 5000 >_<
+
+og d-_-b MAX_SCRIPT_SIZE ~> 8192 >_<
+
+tax engine >_<
+
+~//~ ── Helper: format an HTTP response ───────────────
+~//~ Because manually crafting HTTP responses is basically
+~//~ what we do instead of therapy.
+cook format_response |d-_-b status, $_$ content_type, $_$ payload| ~> $_$ {uwu}
+    jk status_str ~> status ~~~> $_$ >_<
+    jk status_text ~> {{}} >_<
+    vibe status =_= 200 {uwu}
+        status_text ~> {{OK}} >_<
+    {owo}
+    hold status =_= 400 {uwu}
+        status_text ~> {{Bad Request}} >_<
+    {owo}
+    hold status =_= 413 {uwu}
+        status_text ~> {{Payload Too Large}} >_<
+    {owo}
+    hold status =_= 405 {uwu}
+        status_text ~> {{Method Not Allowed}} >_<
+    {owo}
+    hold status =_= 500 {uwu}
+        status_text ~> {{Internal Server Error}} >_<
+    {owo}
+    mid {uwu}
+        status_text ~> {{Unknown}} >_<
+    {owo}
+    jk headers ~> {{HTTP/1.1 }} o_o status_str o_o {{ }} o_o status_text o_o {{\r\n}} o_o {{Content-Type: }} o_o content_type o_o {{\r\n}} o_o {{Server: }} o_o SERVER_NAME o_o {{\r\n}} o_o {{X-HR-Mood: caffeinated\r\n}} o_o {{Connection: close\r\n}} o_o {{\r\n}} o_o payload >_<
+    cooked headers >_<
+{owo}
+
+~//~ ── Helper: format JSON response ──────────────────
+~//~ Wraps output in JSON because every API needs to
+~//~ pretend it's a microservice these days.
+cook json_response |d-_-b status, $_$ result_status, $_$ output| ~> $_$ {uwu}
+    jk resp_body ~> {{{status}}: {{}} o_o result_status o_o {{}}, {{output}}: {{}} o_o output o_o {{}}} >_<
+    cooked format_response status / {{application/json}} / resp_body // >_<
+{owo}
+
+~//~ ── Validate script before execution ──────────────
+~//~ Like a bouncer at a nightclub, but for code.
+~//~ No script too large, no script too weird.
+cook validate_script |$_$ code| ~> $_$ {uwu}
+    ~//~ Check if the code is empty
+    jk code_len ~> #code >_<
+    vibe code_len =_= 0 {uwu}
+        cooked {{error: empty script — even HR does SOMETHING}} >_<
+    {owo}
+    ~//~ Check if the code exceeds maximum size
+    jk max_str ~> MAX_SCRIPT_SIZE ~~~> $_$ >_<
+    vibe code_len </3 MAX_SCRIPT_SIZE {uwu}
+        cooked {{error: script too large — max }} o_o max_str o_o {{ chars, you animal}} >_<
+    {owo}
+    cooked {{ok}} >_<
+{owo}
+
+~//~ ── Format execution result ───────────────────────
+~//~ Takes the raw output and wraps it in a nice bow.
+~//~ Because presentation matters, even in code execution.
+cook format_execution_result |$_$ result| ~> $_$ {uwu}
+    jk res ~> result >_<
+    ~//~ Truncate output if needed — nobody has time for a novel
+    jk result_len ~> #res >_<
+    vibe result_len </3 MAX_OUTPUT_SIZE {uwu}
+        jk max_out_str ~> MAX_OUTPUT_SIZE ~~~> $_$ >_<
+        res ~> res o_o {{\n[OUTPUT TRUNCATED — max }} o_o max_out_str o_o {{ chars]}} >_<
+    {owo}
+    cooked res >_<
+{owo}
+
+~//~ ── Route: POST /execute — run HR-lang code ───────
+~//~ The main attraction. Submit code, get results.
+~//~ What could possibly go wrong?
+cook handle_execute |$_$ code_input| ~> $_$ {uwu}
+    ~//~ Validate the script first
+    jk validation ~> validate_script code_input // >_<
+    vibe validation !_= {{ok}} {uwu}
+        cooked json_response 400 / {{error}} / validation // >_<
+    {owo}
+    ~//~ Execute the script through our engine
+    jk exec_result ~> engine's execute code_input // >_<
+    vibe_check exec_result {uwu}
+        |> nice(output) => {uwu}
+            jk formatted ~> format_execution_result output // >_<
+            cooked json_response 200 / {{success}} / formatted // >_<
+        {owo} xD
+        |> dang(err) => cooked json_response 500 / {{error}} / err // >_< xD
+    {owo}
+{owo}
+
+~//~ ── Route: GET /health — server health check ──────
+~//~ Are we still alive? Debatable, but the server is.
+cook handle_health || ~> $_$ {uwu}
+    jk resp_body ~> {{{"status": "alive", "mood": "overworked", "coffee_level": "critical"}}} >_<
+    cooked format_response 200 / {{application/json}} / resp_body // >_<
+{owo}
+
+~//~ ── Route: GET / — welcome page ───────────────────
+~//~ The landing page. Like a first date: awkward but promising.
+cook handle_home || ~> $_$ {uwu}
+    jk page ~> {{{<!DOCTYPE html>_<html>_<head><title>HR-Script Server</title><style>.main{font-family:monospace;max-width:800px;margin:50px auto;padding:20px;background:#1a1a2e;color:#eee;}h1{color:#e94560;}pre{background:#16213e;padding:15px;border-radius:8px;}textarea{width:100%;height:200px;background:#16213e;color:#eee;border:1px solid #e94560;font-family:monospace;padding:10px;border-radius:8px;}button{background:#e94560;color:#fff;border:none;padding:12px 24px;cursor:pointer;font-size:16px;border-radius:8px;margin-top:10px;}</style>_</head>_<div class='main'><h1>HR-Script Server</h1><p>POST HR-lang code to /execute and get results back.</p><h2>Try it:</h2><textarea id='code'>hello world</textarea><br>_<button onclick='run //'>Execute</button><h2>Output:</h2>_<pre id='out'>...</pre><script>async function run //{const r=await fetch '/execute' / {method:'POST'} //;document.getElementById 'out' //.textContent=await r.text //;}</script></div>_</html>}}} >_<
+    cooked format_response 200 / {{text/html}} / page // >_<
+{owo}
+
+~//~ ── Route: GET /examples — list example scripts ───
+~//~ A gallery of scripts that definitely won't get you fired.
+cook handle_examples || ~> $_$ {uwu}
+    jk e1 ~> {{{"name": "hello", "code": "ngl Hello >_<"}}} >_<
+    jk e2 ~> {{{"name": "math", "code": "ngl 6 *_* 7 >_<"}}} >_<
+    jk e3 ~> {{{"name": "fizzbuzz", "code": "grind i 1..=15 ngl i >_<"}}} >_<
+    jk examples ~> {{{"examples": [}}} o_o e1 o_o {{,}} o_o e2 o_o {{,}} o_o e3 o_o {{{]}}} >_<
+    cooked format_response 200 / {{application/json}} / examples // >_<
+{owo}
+
+~//~ ── Route: 404 Not Found ──────────────────────────
+~//~ You've been ghosted. Classic HR move.
+cook handle_not_found |$_$ path| ~> $_$ {uwu}
+    jk resp_body ~> {{{"error": "404 — ghosted", "path": "}}} o_o path o_o {{{"}}} >_<
+    cooked format_response 404 / {{application/json}} / resp_body // >_<
+{owo}
+
+~//~ ── Route: 405 Method Not Allowed ─────────────────
+~//~ We're not that kind of server.
+cook handle_bad_method |$_$ method| ~> $_$ {uwu}
+    jk resp_body ~> {{{error}}: {{405 — method '}} o_o method o_o {{' not allowed}}} >_<
+    cooked format_response 405 / {{application/json}} / resp_body // >_<
+{owo}
+
+~//~ ── Request Router ────────────────────────────────
+~//~ Dispatches requests to handlers. Like HR routing
+~//~ your complaint to the person who caused it.
+cook route_request |$_$ method, $_$ path, $_$ req_payload| ~> $_$ {uwu}
+    vibe method =_= {{GET}} {uwu}
+        vibe_check path {uwu}
+            |> {{/}} => cooked handle_home // >_< xD
+            |> {{/health}} => cooked handle_health // >_< xD
+            |> {{/examples}} => cooked handle_examples // >_< xD
+            |> _ => cooked handle_not_found path // >_< xD
+        {owo}
+    {owo}
+    hold method =_= {{POST}} {uwu}
+        vibe path =_= {{/execute}} {uwu}
+            cooked handle_execute req_payload // >_<
+        {owo}
+        cooked handle_not_found path // >_<
+    {owo}
+    cooked handle_bad_method method // >_<
+{owo}
+
+~//~ ── Log a request ─────────────────────────────────
+~//~ Because if it's not logged, it didn't happen.
+~//~ Just like that time Dave microwaved fish in the break room.
+cook log_request |$_$ method, $_$ path, d-_-b status| {uwu}
+    jk status_str ~> status ~~~> $_$ >_<
+    jk msg ~> method o_o {{ }} o_o path o_o {{ → }} o_o status_str >_<
+    vibe status <3 400 {uwu}
+        ngl {{  ✅ }} o_o msg >_<
+    {owo}
+    mid {uwu}
+        ngl {{  ❌ }} o_o msg >_<
+    {owo}
+{owo}
+
+~//~ ── Main: Start the HR-Script Server ──────────────
+~//~ The main event. Open the doors, let the scripts flow,
+~//~ and pray nothing catches fire. Standard Tuesday.
+cook main || {uwu}
+    ngl {{═══════════════════════════════════════════}} >_<
+    ngl {{ 🖥️  HR-Script Server — Hot & Ready}} >_<
+    ngl {{ 💋  POST your HR-lang code to /execute}} >_<
+    ngl {{═══════════════════════════════════════════}} >_<
+    ngl {{}} >_<
+    jk port_str ~> PORT ~~~> $_$ >_<
+    jk max_time_str ~> MAX_EXECUTION_TIME ~~~> $_$ >_<
+    jk max_size_str ~> MAX_SCRIPT_SIZE ~~~> $_$ >_<
+    ngl {{📋 Configuration:}} >_<
+    ngl {{  Host:           }} o_o HOST >_<
+    ngl {{  Port:           }} o_o port_str >_<
+    ngl {{  Max exec time:  }} o_o max_time_str o_o {{ms}} >_<
+    ngl {{  Max script size:}} o_o max_size_str o_o {{ chars}} >_<
+    ngl {{}} >_<
+    ngl {{📡 Endpoints:}} >_<
+    ngl {{  GET  /          — Welcome page}} >_<
+    ngl {{  GET  /health    — Health check}} >_<
+    ngl {{  GET  /examples  — Example scripts}} >_<
+    ngl {{  POST /execute   — Execute HR-lang code}} >_<
+    ngl {{}} >_<
+    ~//~ Build the bind address
+    jk bind_addr ~> HOST o_o {{:}} o_o port_str >_<
+    jk listener_result ~> net's open_up bind_addr // >_<
+    vibe_check listener_result {uwu}
+        |> nice(listener) => {uwu}
+            ngl {{🔥 Server is hot and ready on }} o_o bind_addr >_<
+            ngl {{👂 Waiting for scripts to execute...}} >_<
+            ngl {{}} >_<
+            ~//~ Accept connections forever
+            yolo {uwu}
+                jk accept_result ~> net's let_in listener // >_<
+                vibe_check accept_result {uwu}
+                    |> nice(connection) => {uwu}
+                        jk stream ~> connection@0 >_<
+                        jk addr ~> connection@1 >_<
+                        ~//~ Read the request
+                        jk raw_result ~> net's binge stream // >_<
+                        vibe_check raw_result {uwu}
+                            |> nice(raw_data) => {uwu}
+                                jk request ~> http's parse_request raw_data // >_<
+                                jk method ~> request@[{{method}}] >_<
+                                jk path ~> request@[{{path}}] >_<
+                                jk req_payload ~> request@[{{body}}] >_<
+                                jk response ~> route_request method / path / req_payload // >_<
+                                log_request method / path / 200 // >_<
+                                jk send_result ~> net's rant stream / response // >_<
+                                vibe_check send_result {uwu}
+                                    |> nice(_) => {uwu}
+                                    {owo} xD
+                                    |> dang(err) => ngl {{💔 Failed to send response: }} o_o err >_< xD
+                                {owo}
+                            {owo} xD
+                            |> dang(err) => ngl {{💔 Failed to read request: }} o_o err >_< xD
+                        {owo}
+                        ~//~ Response sent successfully
+                        net's ghost stream // >_<
+                    {owo} xD
+                    |> dang(err) => {uwu}
+                        ngl {{💔 Accept failed: }} o_o err >_<
+                        thread's sleep 100 // >_<
+                    {owo} xD
+                {owo}
+            {owo}
+        {owo} xD
+        |> dang(err) => {uwu}
+            cope {{💀 FATAL: Could not start server on }} o_o bind_addr o_o {{: }} o_o err >_<
+            process' exit 1 // >_<
+        {owo} xD
+    {owo}
+{owo}
+
+~//~ 🚀 Fire up the script server!
+main // >_<

@@ -1,0 +1,65 @@
+name: Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+  PYTHONDONTWRITEBYTECODE: "1"
+
+jobs:
+  build-site:
+    name: Build HR-Lang Landing Page & Live Wasm Playground
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
+        with:
+          targets: wasm32-unknown-unknown
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: "22"
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - name: Build hr_frontend.wasm and static site
+        run: |
+          (cd editors/vscode && npm ci --ignore-scripts --no-audit --no-fund)
+          CARGO_TARGET_DIR=hr-frontend/target cargo +stable rustc --locked --lib --crate-type cdylib \
+            --manifest-path hr-frontend/Cargo.toml --target wasm32-unknown-unknown --release
+          python3 -B site/build_site.py --out-dir dist/site
+          test -s dist/site/index.html
+          test -s dist/site/styles.css
+          test -s dist/site/playground.js
+          test -s dist/site/catalog.js
+          test -s dist/site/hr_frontend.wasm
+          test -s dist/site/assets/hr_mascot.svg
+          test -s dist/site/assets/hr_mascot_notes.svg
+          test -s dist/site/assets/hr_mascot_writeup.svg
+          test -s dist/site/assets/hr_playground.png
+          test -s dist/site/assets/hr_landing_og.png
+      - uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5.0.0
+      - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3.0.1
+        with:
+          path: dist/site
+
+  deploy-site:
+    name: Deploy to GitHub Pages
+    needs: build-site
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4.0.5

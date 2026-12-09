@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About HR-Lang</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🗿 About HR-Lang</h1>
+            <p class="tagline">Serious static guarantees wrapped in chaotic syntax</p>
+        </header>
+
+        <section class="about-content">
+            <h2>🤔 What is HR-Lang?</h2>
+            <p>
+                HR-Lang is a statically-typed, consent-checked systems programming
+                language with expressive ASCII-art operators, Gen-Z slang keywords,
+                and native LLVM, GCC, Cranelift, and WebAssembly backends.
+            </p>
+
+            <h2>📖 The Syntax</h2>
+            <p>HR-Lang replaces ordinary keywords with unforgettable ones:</p>
+
+            <table class="syntax-table">
+                <thead>
+                    <tr><th>HR-Lang</th><th>Meaning</th><th>Example</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td><code>cook</code></td><td>Function declaration</td><td><code>cook add |d-_-b a, d-_-b b| {uwu}</code></td></tr>
+                    <tr><td><code>jk</code> / <code>fr</code></td><td>Mutable / immutable binding</td><td><code>jk x ~&gt; 42 &gt;_&lt;</code></td></tr>
+                    <tr><td><code>vibe</code> / <code>hold</code> / <code>mid</code></td><td>If / else if / else</td><td><code>vibe x &lt;/3 0 {uwu}</code></td></tr>
+                    <tr><td><code>vibe_check</code></td><td>Pattern match</td><td><code>vibe_check result {uwu}</code></td></tr>
+                    <tr><td><code>cooked</code></td><td>Return</td><td><code>cooked value &gt;_&lt;</code></td></tr>
+                    <tr><td><code>doomscroll</code> / <code>grind</code></td><td>While / for loop</td><td><code>grind i &lt;-- 0..10 {uwu}</code></td></tr>
+                    <tr><td><code>nice</code> / <code>dang</code></td><td>Ok / Err outcome</td><td><code>nice(42)</code> / <code>dang({{oops}})</code></td></tr>
+                    <tr><td><code>bet</code> / <code>nope</code></td><td>Some / None optional</td><td><code>bet(42)</code> / <code>nope</code></td></tr>
+                </tbody>
+            </table>
+
+            <h2>🏗️ Architecture</h2>
+            <p>
+                Under the hood, HR-Lang features a hand-written lexer and Pratt
+                parser, static type inference, an NLL ownership and borrow checker
+                ("consent"), deterministic <code>slob(N)</code> step budgets,
+                and native backends targeting x86_64, AArch64, M68000, and Wasm.
+            </p>
+
+            <h2>🌐 This Webserver</h2>
+            <p>
+                You're looking at a page served by a webserver written in HR-Lang,
+                using socket bindings to accept TCP connections, parse HTTP, and
+                serve static assets.
+            </p>
+        </section>
+
+        <section class="links">
+            <ul>
+                <li><a href="/">← Back Home</a></li>
+                <li><a href="/health">Health Check</a></li>
+            </ul>
+        </section>
+
+        <footer>
+            <p>Served by <strong>HR-OS / HR-Lang 0.1.0</strong></p>
+        </footer>
+    </div>
+
+    <style>
+        .about-content {
+            margin: 2rem 0;
+        }
+        .about-content h2 {
+            font-size: 1.5rem;
+            margin: 2rem 0 0.8rem;
+            color: var(--pink-hot);
+        }
+        .about-content p {
+            margin-bottom: 1rem;
+            line-height: 1.8;
+        }
+        .syntax-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1rem 0 2rem;
+        }
+        .syntax-table th {
+            background: var(--pink-hot);
+            color: white;
+            padding: 0.8rem;
+            text-align: left;
+        }
+        .syntax-table td {
+            padding: 0.6rem 0.8rem;
+            border-bottom: 1px solid var(--pink-light);
+        }
+        .syntax-table tr:hover {
+            background: var(--pink-pale);
+        }
+        .syntax-table code {
+            background: var(--bg-code);
+            color: var(--code-text);
+            padding: 0.15rem 0.4rem;
+            border-radius: 4px;
+            font-size: 0.85rem;
+        }
+    </style>
+</body>
+</html>

@@ -1,0 +1,93 @@
+~//~ ═══════════════════════════════════════════════════════════
+~//~ onboarding.hr — New hire onboarding workflows
+~//~ Part of the HRMS (HR Management System)
+~//~ ═══════════════════════════════════════════════════════════
+~//~ Generates a welcome message for a new hire.
+cook generate_welcome_message |$_$ name, $_$ department| ~> $_$ {uwu}
+    jk msg ~> {{🎉 Welcome to the team, }} o_o name o_o {{!}} >_<
+    msg ~> msg o_o {{\n\nWe're thrilled to have you join the }} o_o department o_o {{ department.}} >_<
+    msg ~> msg o_o {{\n\nHere's what you can expect in your first week:}} >_<
+    msg ~> msg o_o {{\n  📋 Day 1: Orientation and team introductions}} >_<
+    msg ~> msg o_o {{\n  💻 Day 2: Workstation setup and tool access}} >_<
+    msg ~> msg o_o {{\n  📖 Day 3: Department overview and project briefings}} >_<
+    msg ~> msg o_o {{\n  🤝 Day 4: Mentor assignment and 1-on-1 meetings}} >_<
+    msg ~> msg o_o {{\n  🎯 Day 5: Goal setting and first week wrap-up}} >_<
+    msg ~> msg o_o {{\n\nYour HR representative will guide you through each step.}} >_<
+    msg ~> msg o_o {{\nWelcome aboard! 🚀}} >_<
+    cooked msg >_<
+{owo}
+
+~//~ Generates a role-specific onboarding checklist.
+cook generate_onboarding_checklist |$_$ role| ~> $_$ {uwu}
+    jk checklist ~> {{📋 Onboarding Checklist}} >_<
+    checklist ~> checklist o_o {{\n═══════════════════════════════}} >_<
+    ~//~ Universal items
+    checklist ~> checklist o_o {{\n☐ Complete I-9 employment verification}} >_<
+    checklist ~> checklist o_o {{\n☐ Set up direct deposit for payroll}} >_<
+    checklist ~> checklist o_o {{\n☐ Review and sign employee handbook}} >_<
+    checklist ~> checklist o_o {{\n☐ Complete IT security training}} >_<
+    checklist ~> checklist o_o {{\n☐ Set up email and communication tools}} >_<
+    checklist ~> checklist o_o {{\n☐ Badge and building access setup}} >_<
+    ~//~ Role-specific items
+    vibe role =_= {{Engineer}} {uwu}
+        checklist ~> checklist o_o {{\n☐ Set up development environment}} >_<
+        checklist ~> checklist o_o {{\n☐ Request repository access}} >_<
+        checklist ~> checklist o_o {{\n☐ Review coding standards documentation}} >_<
+        checklist ~> checklist o_o {{\n☐ Complete code review training}} >_<
+    {owo}
+    vibe role =_= {{Manager}} {uwu}
+        checklist ~> checklist o_o {{\n☐ Review team roster and org chart}} >_<
+        checklist ~> checklist o_o {{\n☐ Set up expense approval access}} >_<
+        checklist ~> checklist o_o {{\n☐ Complete management training modules}} >_<
+        checklist ~> checklist o_o {{\n☐ Schedule 1-on-1s with direct reports}} >_<
+    {owo}
+    vibe role =_= {{Analyst}} {uwu}
+        checklist ~> checklist o_o {{\n☐ Request data platform access}} >_<
+        checklist ~> checklist o_o {{\n☐ Review reporting templates}} >_<
+        checklist ~> checklist o_o {{\n☐ Complete data privacy training}} >_<
+    {owo}
+    checklist ~> checklist o_o {{\n═══════════════════════════════}} >_<
+    cooked checklist >_<
+{owo}
+
+~//~ Calculates the probation end date.
+~//~ Probation period is 90 days.
+cook calculate_probation_end |$_$ hire_date_str| ~> $_$ {uwu}
+    ~//~ Simple string-based: appends " + 90 days" info
+    cooked hire_date_str o_o {{ + 90 days probation}} >_<
+{owo}
+
+~//~ Generates the new-hire equipment request form.
+cook equipment_request |$_$ name, $_$ role| ~> $_$ {uwu}
+    jk form ~> {{🖥️  Equipment Request Form}} >_<
+    form ~> form o_o {{\n═══════════════════════════════}} >_<
+    form ~> form o_o {{\nEmployee: }} o_o name >_<
+    form ~> form o_o {{\nRole: }} o_o role >_<
+    form ~> form o_o {{\n\nStandard Equipment:}} >_<
+    form ~> form o_o {{\n  ✅ Laptop (company-standard)}} >_<
+    form ~> form o_o {{\n  ✅ Monitor (24-inch)}} >_<
+    form ~> form o_o {{\n  ✅ Keyboard and mouse}} >_<
+    form ~> form o_o {{\n  ✅ Headset for meetings}} >_<
+    vibe role =_= {{Engineer}} {uwu}
+        form ~> form o_o {{\n  ✅ External monitor (secondary)}} >_<
+        form ~> form o_o {{\n  ✅ Standing desk upgrade}} >_<
+    {owo}
+    form ~> form o_o {{\n═══════════════════════════════}} >_<
+    cooked form >_<
+{owo}
+
+~//~ Generates a first-day schedule.
+cook first_day_schedule |$_$ name, $_$ department| ~> $_$ {uwu}
+    jk sched ~> {{📅 First Day Schedule for }} o_o name >_<
+    sched ~> sched o_o {{\n═══════════════════════════════}} >_<
+    sched ~> sched o_o {{\n09:00 — Welcome meeting with HR}} >_<
+    sched ~> sched o_o {{\n09:30 — Office tour}} >_<
+    sched ~> sched o_o {{\n10:00 — IT setup and accounts}} >_<
+    sched ~> sched o_o {{\n11:00 — Meet the }} o_o department o_o {{ team}} >_<
+    sched ~> sched o_o {{\n12:00 — Team lunch}} >_<
+    sched ~> sched o_o {{\n13:30 — Benefits enrollment overview}} >_<
+    sched ~> sched o_o {{\n14:30 — Security and compliance briefing}} >_<
+    sched ~> sched o_o {{\n15:30 — Wrap-up and Q&A with manager}} >_<
+    sched ~> sched o_o {{\n═══════════════════════════════}} >_<
+    cooked sched >_<
+{owo}

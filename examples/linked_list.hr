@@ -1,0 +1,55 @@
+~//~ ═══════════════════════════════════════════════════
+~//~  Linked List — data structures with commitment issues 🔗
+~//~  Using mood (enum) and vibe_check (pattern matching)
+~//~  because even linked lists deserve love
+~//~  "me and the boys building data structures at 3am" 🌙
+~//~ ═══════════════════════════════════════════════════
+mood List {uwu}
+    Cons(d-_-b) >_<
+    Nil >_<
+{owo}
+
+~//~ Not a real push, but we pretend for the vibes ✨
+~//~  (it's giving... encapsulation)
+cook list_push |d-_-b val| ~> $_$ {uwu}
+    cooked {{pushed}} >_<
+{owo}
+
+~//~ Sum up the gang — no one left behind 🤝
+cook list_sum |d-_-b a, d-_-b b, d-_-b c| ~> d-_-b {uwu}
+    cooked a +_+ b +_+ c >_<
+{owo}
+
+~//~ Number goes in, string comes out — it's not a bug, it's a feature ✨
+cook list_to_string |d-_-b val| ~> $_$ {uwu}
+    cooked val ~~~> $_$ >_<
+{owo}
+
+ngl {{Linked list demo:}} >_<
+
+jk sum ~> list_sum 10 / 20 / 30 // >_<
+
+ngl sum >_<
+
+ngl list_push 99 // >_<
+
+ngl list_to_string 42 // >_<
+
+~//~ Using Options as list nodes — bet(v) = has data, nope = end
+~//~  (nope is the null of dating and linked lists)
+jk node1 ~> bet(1) >_<
+
+jk node2 ~> bet(2) >_<
+
+jk node3 ~> nope >_<
+
+~//~ Who's got data and who's empty? Let's find out 🔍
+vibe_check node1 {uwu}
+    |> bet(v) => ngl v >_< xD
+    |> nope => ngl {{empty — absolutely ghosted 👻}} >_< xD
+{owo}
+
+vibe_check node3 {uwu}
+    |> bet(v) => ngl v >_< xD
+    |> nope => ngl {{end of list — GG no re}} >_< xD
+{owo}

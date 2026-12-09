@@ -1,0 +1,107 @@
+~//~ ═══════════════════════════════════════════════════
+~//~  HTML Template Builders 🎨
+~//~  Because every HR portal deserves a look that says
+~//~  "we spent the budget on this instead of raises."
+~//~
+~//~  This file is loaded via `tax html >_<`
+~//~  which registers everything under the `html::`
+~//~  namespace automatically.
+~//~ ═══════════════════════════════════════════════════
+~//~ ── Page Header ─────────────────────────────────
+~//~ Returns the top boilerplate for every page.
+~//~ HR mandates consistent branding across all memos.
+out cook page_header |$_$ title| ~> $_$ {uwu}
+    cooked {{<!DOCTYPE html>_<html>_<head>_<title>}} o_o title o_o {{ — HR Portal</title>}} o_o {{<style>}} o_o {{{body{font-family:'Segoe UI',sans-serif;margin:0;background:#f4f4f9;color:#333;}
+.navbar{background:#2c3e50;color:#ecf0f1;padding:16px 24px;display:flex;align-items:center;}
+.navbar h1{margin:0;font-size:20px;}
+.navbar a{color:#ecf0f1;margin-left:24px;text-decoration:none;}
+.navbar a:hover{text-decoration:underline;}
+.container{max-width:800px;margin:32px auto;padding:0 16px;}
+.card{background:#fff;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,0.1);padding:20px;margin-bottom:16px;}
+.card h2{margin-top:0;color:#2c3e50;}
+.badge{display:inline-block;padding:4px 10px;border-radius:12px;font-size:12px;font-weight:bold;}
+.badge-active{background:#27ae60;color:#fff;}
+.badge-terminated{background:#e74c3c;color:#fff;}
+.btn{display:inline-block;padding:8px 16px;border-radius:4px;text-decoration:none;font-weight:bold;margin-right:8px;}
+.btn-danger{background:#e74c3c;color:#fff;}
+.btn-primary{background:#3498db;color:#fff;}
+.error-box{background:#ffeaa7;border-left:4px solid #fdcb6e;padding:16px;border-radius:4px;}
+.footer{text-align:center;padding:24px;color:#999;font-size:12px;}
+}}} o_o {{</style>_</head>_<body>}} o_o {{<div class='navbar'>}} o_o {{<h1>💼 Employee Management Portal</h1>}} o_o {{<a href='/'>Home</a>}} o_o {{<a href='/employees'>Employees</a>}} o_o {{</div>}} o_o {{<div class='container'>}} >_<
+{owo}
+
+~//~ ── Page Footer ─────────────────────────────────
+~//~ Closes out the page. Includes mandatory corporate
+~//~ disclaimer that nobody reads.
+out cook page_footer || ~> $_$ {uwu}
+    cooked {{{</div><div class='footer'><p>💼 HR-Lang Employee Portal v1.0</p><p>Remember: everything you say CAN and WILL be used in your performance review.</p></div></body>_</html>}}} >_<
+{owo}
+
+~//~ ── Employee Card ───────────────────────────────
+~//~ Renders a single employee as a styled card.
+~//~ Think of it as a digital cubicle nameplate.
+out cook employee_card |$_$ name, $_$ role| ~> $_$ {uwu}
+    ~//~ Determine badge class based on employment status
+    jk badge_class ~> {{badge-active}} >_<
+    jk badge_text ~> {{ACTIVE}} >_<
+    vibe role =_= {{[TERMINATED]}} {uwu}
+        badge_class ~> {{badge-terminated}} >_<
+        badge_text ~> {{TERMINATED}} >_<
+    {owo}
+    cooked {{<div class='card'>}} o_o {{<h2>}} o_o name o_o {{</h2>}} o_o {{<p>_<strong>Role:</strong> }} o_o role o_o {{</p>}} o_o {{<span class='badge }} o_o badge_class o_o {{'>}} o_o badge_text o_o {{</span>}} o_o {{ <a class='btn btn-danger' href='/employees/delete/}} o_o name o_o {{'>Terminate</a>}} o_o {{</div>}} >_<
+{owo}
+
+~//~ ── Employee List Page ──────────────────────────
+~//~ The main roster view. Renders every soul on payroll
+~//~ (and those who were "right-sized" off it).
+out cook employee_list_page |$_$ cards_html, d-_-b count| ~> $_$ {uwu}
+    jk count_str ~> count ~~~> $_$ >_<
+    jk header ~> page_header {{Employee Roster}} // >_<
+    jk payload ~> {{<h1>📋 Employee Roster</h1>}} o_o {{<p>Total headcount: <strong>}} o_o count_str o_o {{</strong> (HR is watching)</p>}} >_<
+    vibe count =_= 0 {uwu}
+        payload ~> payload o_o {{<div class='card'>_<p>No employees found. Did everyone quit? 🏃</p>_</div>}} >_<
+    {owo}
+    mid {uwu}
+        payload ~> payload o_o cards_html >_<
+    {owo}
+    jk footer ~> page_footer // >_<
+    cooked header o_o payload o_o footer >_<
+{owo}
+
+~//~ ── Employee Detail Page ────────────────────────
+~//~ A dedicated page for a single employee. Because
+~//~ everyone deserves their own web page, per policy.
+out cook employee_detail_page |$_$ name, $_$ role| ~> $_$ {uwu}
+    jk header ~> page_header name // >_<
+    jk card ~> employee_card name / role // >_<
+    jk nav ~> {{<p>_<a class='btn btn-primary' href='/employees'>← Back to Roster</a>_</p>}} >_<
+    jk footer ~> page_footer // >_<
+    cooked header o_o {{<h1>👤 Employee Details</h1>}} o_o card o_o nav o_o footer >_<
+{owo}
+
+~//~ ── Error Page ──────────────────────────────────
+~//~ For when things go wrong. Which is always.
+~//~ At least the error looks professional.
+out cook error_page |d-_-b status_code, $_$ message| ~> $_$ {uwu}
+    jk status_str ~> status_code ~~~> $_$ >_<
+    jk emoji ~> {{❌}} >_<
+    vibe status_code =_= 404 {uwu}
+        emoji ~> {{👻}} >_<
+    {owo}
+    hold status_code =_= 500 {uwu}
+        emoji ~> {{💥}} >_<
+    {owo}
+    jk header ~> page_header {{Error}} // >_<
+    jk payload ~> {{<h1>}} o_o emoji o_o {{ }} o_o status_str o_o {{</h1>}} o_o {{<div class='error-box'>}} o_o {{<p>}} o_o message o_o {{</p>}} o_o {{</div>}} o_o {{<p>_<a class='btn btn-primary' href='/'>← Back to Safety</a>_</p>}} >_<
+    jk footer ~> page_footer // >_<
+    cooked header o_o payload o_o footer >_<
+{owo}
+
+~//~ ── Home Page ───────────────────────────────────
+~//~ The landing page. Sets expectations appropriately low.
+out cook home_page || ~> $_$ {uwu}
+    jk header ~> page_header {{Home}} // >_<
+    jk payload ~> {{{<h1>🏢 Welcome to the Employee Management Portal</h1><div class='card'><h2>Quick Links</h2><ul><li>_<a href='/employees'>📋 View Employee Roster</a>_</li><li>_<a href='/employees/create/NewHire/Intern'>➕ Create Employee (Example)</a>_</li></ul></div><div class='card'><h2>📊 HR Wisdom of the Day</h2><p>_<em>{{There is no 'I' in 'team', but there is in 'fired'.}}</em>_</p></div>}}} >_<
+    jk footer ~> page_footer // >_<
+    cooked header o_o payload o_o footer >_<
+{owo}

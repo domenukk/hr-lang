@@ -1,0 +1,41 @@
+~//~ ═══════════════════════════════════════════════════
+~//~  🗿 HR-Lang Rizz Demo — File Template Edition
+~//~  Loading templates from disk with peak aura 📂
+~//~ ═══════════════════════════════════════════════════
+~//~ Yoink a template from the prompts directory.
+~//~ The file should be at examples/templates/prompts/greeting.tmpl.md
+jk result ~> rizz' yoink {{examples/templates/prompts}} / {{greeting}} // >_<
+
+vibe_check result {uwu}
+    |> nice(tmpl) => {uwu}
+        ~//~ Peek at what we just loaded 👀
+        jk info ~> rizz' peek_at tmpl // >_<
+        ngl info >_<
+        ngl {{}} >_<
+        ~//~ Set up a context and render
+        jk ctx ~> rizz' blank // >_<
+        rizz' put_on ctx / {{name}} / {{HR Department}} // >_<
+        rizz' put_on ctx / {{mood}} / {{locked in}} // >_<
+        jk output ~> rizz' flex tmpl / ctx // >_<
+        ngl output >_<
+        ~//~ Now try with flex_raw — extra keys are ignored, no drama
+        jk ctx2 ~> rizz' blank // >_<
+        rizz' put_on ctx2 / {{name}} / {{The Intern}} // >_<
+        rizz' put_on ctx2 / {{mood}} / {{nervous}} // >_<
+        rizz' put_on ctx2 / {{zodiac_sign}} / {{Capricorn}} // >_<
+        jk output2 ~> rizz' flex_raw tmpl / ctx2 // >_<
+        ngl output2 >_<
+        ~//~ Dump everything — we're done here 🚪
+        rizz' dump ctx // >_<
+        rizz' dump ctx2 // >_<
+        rizz' dump tmpl // >_<
+    {owo} xD
+    |> dang(e) => {uwu}
+        ngl {{💥 Couldn't tax template:}} >_<
+        ngl e >_<
+    {owo} xD
+{owo}
+
+ngl {{}} >_<
+
+ngl {{=== File template rizz complete! 📁✨ ===}} >_<

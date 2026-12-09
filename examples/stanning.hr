@@ -1,0 +1,98 @@
+~//~ ═══════════════════════════════════════════════════════════════
+~//~ Stanning (Aspect-Oriented Programming) Demo
+~//~ ═══════════════════════════════════════════════════════════════
+~//~ Aspects wrap opted-in functions with before/after advice.
+~//~ In HR-Lang, consent is explicit: only functions marked with
+~//~ `plz_follow` can be advised by `stan`.
+~//~ ═══════════════════════════════════════════════════════════════
+~//~ Define a logging aspect — it will track all opted-in functions
+stan Logging for {{*}} {uwu}
+    before {uwu}
+        ngl {{📋 [HR] Employee clocking in...}} >_<
+    {owo}
+    after {uwu}
+        ngl {{📋 [HR] Employee clocking out...}} >_<
+    {owo}
+{owo}
+
+~//~ This function OPTS IN to aspects via plz_follow
+plz_follow cook greet |$_$ name| {uwu}
+    ngl {{Hello, }} o_o name o_o {{!}} >_<
+{owo}
+
+~//~ This function does NOT opt in — no aspects applied (consent!)
+cook secret_meeting || {uwu}
+    ngl {{🤫 This meeting is off the record}} >_<
+{owo}
+
+~//~ Another opted-in function
+plz_follow cook farewell |$_$ name| {uwu}
+    ngl {{Goodbye, }} o_o name o_o {{!}} >_<
+{owo}
+
+ngl {{=== Calling greet (opted in) ===}} >_<
+
+greet {{World}} // >_<
+
+ngl {{}} >_<
+
+ngl {{=== Calling secret_meeting (NOT opted in) ===}} >_<
+
+secret_meeting // >_<
+
+ngl {{}} >_<
+
+ngl {{=== Calling farewell (opted in) ===}} >_<
+
+farewell {{Office}} // >_<
+
+~//~ Now ghost the logging aspect
+ngl {{}} >_<
+
+ngl {{=== Ghosting the Logging aspect ===}} >_<
+
+ghosted Logging >_<
+
+ngl {{}} >_<
+
+ngl {{=== Calling greet again (aspect removed) ===}} >_<
+
+greet {{Again}} // >_<
+
+~//~ ── Targeted Aspects ────────────────────────────────────────
+~//~ Define an aspect that only matches functions starting with "calc_"
+stan MathAudit for {{calc_*}} {uwu}
+    before {uwu}
+        ngl {{🧮 [AUDIT] Entering calculation...}} >_<
+    {owo}
+    after {uwu}
+        ngl {{🧮 [AUDIT] Calculation complete!}} >_<
+    {owo}
+{owo}
+
+plz_follow cook calc_add |d-_-b a, d-_-b b| ~> d-_-b {uwu}
+    cooked a +_+ b >_<
+{owo}
+
+plz_follow cook calc_mul |d-_-b a, d-_-b b| ~> d-_-b {uwu}
+    cooked a *_* b >_<
+{owo}
+
+plz_follow cook do_something || {uwu}
+    ngl {{Just doing something, no math audit here}} >_<
+{owo}
+
+ngl {{}} >_<
+
+ngl {{=== Targeted aspect: calc_* functions ===}} >_<
+
+fr result ~> calc_add 3 / 4 // >_<
+
+ngl {{3 + 4 = }} o_o result ~~~> $_$ >_<
+
+fr product ~> calc_mul 5 / 6 // >_<
+
+ngl {{5 * 6 = }} o_o product ~~~> $_$ >_<
+
+~//~ do_something has plz_follow but won't match "calc_*"
+do_something // >_<

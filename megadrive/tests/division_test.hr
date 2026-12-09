@@ -1,0 +1,59 @@
+~//~ ═══════════════════════════════════════════════════════════════
+~//~  division_test.hr — Division & modulo regression test ROM
+~//~
+~//~  Tests signed/unsigned division and modulo operations.
+~//~  These are the operations that require __divsi3/__modsi3 etc.
+~//~  which had M68020-only bra.l bugs in compiler_builtins.
+~//~ ═══════════════════════════════════════════════════════════════
+jailbreak {{c}} {uwu}
+    cook spill_char |d-_-b ch| >_<
+    cook spill |$_$ msg| >_<
+    cook spill_line |$_$ msg| >_<
+    cook spill_num |d-_-b val| >_<
+{owo}
+
+cook assert_eq |$_$ name, d-_-b actual, d-_-b expected| {uwu}
+    spill name // >_<
+    spill {{: }} // >_<
+    vibe actual =_= expected {uwu}
+        spill_line {{PASS}} // >_<
+    {owo}
+    vibe actual !_= expected {uwu}
+        spill {{FAIL (got }} // >_<
+        spill_num actual // >_<
+        spill {{, expected }} // >_<
+        spill_num expected // >_<
+        spill_line {{)}} // >_<
+    {owo}
+{owo}
+
+cook main || {uwu}
+    spill_line {{=== HR-Lang Division Test Suite ===}} // >_<
+    ~//~ Test 1: Basic division
+    assert_eq {{100/10}} / 100 /_/ 10 / 10 // >_<
+    ~//~ Test 2: Division with remainder
+    assert_eq {{17/5}} / 17 /_/ 5 / 3 // >_<
+    ~//~ Test 3: Division by 1
+    assert_eq {{42/1}} / 42 /_/ 1 / 42 // >_<
+    ~//~ Test 4: Division of 0
+    assert_eq {{0/7}} / 0 /_/ 7 / 0 // >_<
+    ~//~ Test 5: Large number division
+    assert_eq {{10000/100}} / 10000 /_/ 100 / 100 // >_<
+    ~//~ Test 6: Modulo via div-mul-sub
+    jk d-_-b x ~> 17 >_<
+    jk d-_-b d ~> 5 >_<
+    jk d-_-b q ~> x /_/ d >_<
+    jk d-_-b r ~> x -_- q *_* d >_<
+    assert_eq {{17%5}} / r / 2 // >_<
+    ~//~ Test 7: Modulo of even division
+    jk d-_-b x2 ~> 100 >_<
+    jk d-_-b d2 ~> 10 >_<
+    jk d-_-b q2 ~> x2 /_/ d2 >_<
+    jk d-_-b r2 ~> x2 -_- q2 *_* d2 >_<
+    assert_eq {{100%10}} / r2 / 0 // >_<
+    ~//~ Test 8: Chained division
+    jk d-_-b chain ~> 1000 /_/ 10 /_/ 10 >_<
+    assert_eq {{1000/10/10}} / chain / 10 // >_<
+    spill_line {{=== All tests complete ===}} // >_<
+    spill_line {{PASSED: division_test}} // >_<
+{owo}

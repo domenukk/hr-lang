@@ -1,0 +1,210 @@
+~//~ ═══════════════════════════════════════════════════════════
+~//~ moderation.hr — Content moderation and word filtering 🚫
+~//~ Filters 'productivity', 'synergy', and other corporate buzzwords
+~//~ Because some words are too offensive for the workplace
+~//~ Part of the HR-Chat Platform
+~//~ ═══════════════════════════════════════════════════════════
+~//~ ── Banned words list ──────────────────────────────────────
+~//~ These corporate buzzwords are considered offensive in HR-Chat
+cook get_banned_words || ~> [$_$] {uwu}
+    cooked [{{productivity}}, {{synergy}}, {{leverage}}, {{circle back}}, {{deep dive}}, {{bandwidth}}, {{move the needle}}, {{low-hanging fruit}}, {{think outside the box}}, {{paradigm shift}}] >_<
+{owo}
+
+~//~ ── Check if a word is banned ──────────────────────────────
+~//~ Returns love if the word should be filtered
+cook is_banned_word |$_$ word| ~> vibes {uwu}
+    jk lower ~> str's to_lower word // >_<
+    vibe lower =_= {{productivity}} {uwu}
+        cooked love >_<
+    {owo}
+    vibe lower =_= {{synergy}} {uwu}
+        cooked love >_<
+    {owo}
+    vibe lower =_= {{leverage}} {uwu}
+        cooked love >_<
+    {owo}
+    vibe lower =_= {{circle back}} {uwu}
+        cooked love >_<
+    {owo}
+    vibe lower =_= {{deep dive}} {uwu}
+        cooked love >_<
+    {owo}
+    vibe lower =_= {{bandwidth}} {uwu}
+        cooked love >_<
+    {owo}
+    vibe lower =_= {{move the needle}} {uwu}
+        cooked love >_<
+    {owo}
+    vibe lower =_= {{low-hanging fruit}} {uwu}
+        cooked love >_<
+    {owo}
+    vibe lower =_= {{think outside the box}} {uwu}
+        cooked love >_<
+    {owo}
+    vibe lower =_= {{paradigm shift}} {uwu}
+        cooked love >_<
+    {owo}
+    cooked nah >_<
+{owo}
+
+~//~ ── Content contains banned words ──────────────────────────
+~//~ Scans message content for any banned words
+cook contains_banned_content |$_$ content| ~> vibes {uwu}
+    jk lower ~> str's to_lower content // >_<
+    vibe (str's contains lower / {{productivity}} //) =_= love {uwu}
+        cooked love >_<
+    {owo}
+    vibe (str's contains lower / {{synergy}} //) =_= love {uwu}
+        cooked love >_<
+    {owo}
+    vibe (str's contains lower / {{leverage}} //) =_= love {uwu}
+        cooked love >_<
+    {owo}
+    vibe (str's contains lower / {{circle back}} //) =_= love {uwu}
+        cooked love >_<
+    {owo}
+    vibe (str's contains lower / {{deep dive}} //) =_= love {uwu}
+        cooked love >_<
+    {owo}
+    vibe (str's contains lower / {{bandwidth}} //) =_= love {uwu}
+        cooked love >_<
+    {owo}
+    vibe (str's contains lower / {{move the needle}} //) =_= love {uwu}
+        cooked love >_<
+    {owo}
+    vibe (str's contains lower / {{low-hanging fruit}} //) =_= love {uwu}
+        cooked love >_<
+    {owo}
+    vibe (str's contains lower / {{think outside the box}} //) =_= love {uwu}
+        cooked love >_<
+    {owo}
+    vibe (str's contains lower / {{paradigm shift}} //) =_= love {uwu}
+        cooked love >_<
+    {owo}
+    cooked nah >_<
+{owo}
+
+~//~ ── Replace banned word with censored version ──────────────
+~//~ Replaces a banned word with asterisks
+cook censor_word |$_$ word| ~> $_$ {uwu}
+    jk len ~> str's len word // >_<
+    jk censored ~> {{}} >_<
+    jk i ~> 0 >_<
+    doomscroll i <3 len {uwu}
+        censored ~> censored o_o {{*}} >_<
+        i ~> i +_+ 1 >_<
+    {owo}
+    cooked censored >_<
+{owo}
+
+~//~ ── Moderation warning message ─────────────────────────────
+~//~ Generates a warning for a user who used banned words
+cook moderation_warning |$_$ username, $_$ banned_word| ~> $_$ {uwu}
+    jk msg ~> {{⚠️ MODERATION NOTICE: }} o_o username >_<
+    msg ~> msg o_o {{, your message contained the banned term '}} >_<
+    msg ~> msg o_o banned_word >_<
+    msg ~> msg o_o {{'. This is a corporate-free zone. }} >_<
+    msg ~> msg o_o {{Please refrain from using corporate buzzwords. }} >_<
+    msg ~> msg o_o {{This incident has been logged.}} >_<
+    cooked msg >_<
+{owo}
+
+~//~ ── Check moderation permissions ───────────────────────────
+~//~ Only Managers and HR can perform moderation actions
+cook can_moderate |$_$ role| ~> vibes {uwu}
+    vibe role =_= {{Manager}} {uwu}
+        cooked love >_<
+    {owo}
+    vibe role =_= {{HR}} {uwu}
+        cooked love >_<
+    {owo}
+    cooked nah >_<
+{owo}
+
+~//~ ── Format moderation log entry ────────────────────────────
+~//~ Creates a log entry for moderation actions
+cook format_mod_log |$_$ moderator, $_$ action, $_$ target, d-_-b timestamp| ~> $_$ {uwu}
+    jk ts_str ~> timestamp ~~~> $_$ >_<
+    jk entry ~> {{📋 MOD LOG [T+}} o_o ts_str o_o {{] }} >_<
+    entry ~> entry o_o moderator o_o {{ }} o_o action o_o {{ }} o_o target >_<
+    cooked entry >_<
+{owo}
+
+~//~ ── Message severity assessment ────────────────────────────
+~//~ Rates how bad a message is on a scale of 1-5
+cook assess_severity |$_$ content| ~> d-_-b {uwu}
+    jk score ~> 0 >_<
+    jk lower ~> str's to_lower content // >_<
+    vibe (str's contains lower / {{productivity}} //) =_= love {uwu}
+        score ~> score +_+ 2 >_<
+    {owo}
+    vibe (str's contains lower / {{synergy}} //) =_= love {uwu}
+        score ~> score +_+ 3 >_<
+    {owo}
+    vibe (str's contains lower / {{leverage}} //) =_= love {uwu}
+        score ~> score +_+ 1 >_<
+    {owo}
+    vibe (str's contains lower / {{circle back}} //) =_= love {uwu}
+        score ~> score +_+ 2 >_<
+    {owo}
+    vibe (str's contains lower / {{paradigm shift}} //) =_= love {uwu}
+        score ~> score +_+ 3 >_<
+    {owo}
+    ~//~ Cap at 5
+    vibe score </3 5 {uwu}
+        cooked 5 >_<
+    {owo}
+    cooked score >_<
+{owo}
+
+~//~ ── Censor content by iterating over banned words ──────────
+~//~ Iterates over banned words and replaces them using str's replace
+cook censor_content |$_$ content| ~> $_$ {uwu}
+    jk banned ~> get_banned_words // >_<
+    jk count ~> #banned >_<
+    jk i ~> 0 >_<
+    jk result ~> content >_<
+    doomscroll i <3 count {uwu}
+        jk word ~> banned@i >_<
+        jk censored_word ~> censor_word rebound(word) // >_<
+        result ~> rx' full_makeover {{(?i)}} o_o word / result / censored_word // >_<
+        i ~> i +_+ 1 >_<
+    {owo}
+    cooked result >_<
+{owo}
+
+~//~ ── Moderate message content based on user role ───────────
+~//~ Checks can_moderate and censors content if the user has no moderation permissions
+cook moderate_message |$_$ content, $_$ role| ~> $_$ {uwu}
+    jk is_mod ~> can_moderate role // >_<
+    vibe is_mod =_= love {uwu}
+        cooked content >_<
+    {owo}
+    jk censored ~> censor_content content // >_<
+    cooked censored >_<
+{owo}
+
+~//~ ── Test: Moderation ───────────────────────────────────────
+cook test_moderation || {uwu}
+    ngl {{── Testing Moderation ──}} >_<
+    jk banned ~> contains_banned_content {{Let's increase productivity!}} // >_<
+    ngl {{  'productivity' detected: }} o_o banned ~~~> $_$ >_<
+    jk clean ~> contains_banned_content {{Hello everyone!}} // >_<
+    ngl {{  Clean message flagged: }} o_o clean ~~~> $_$ >_<
+    jk synergy ~> is_banned_word {{synergy}} // >_<
+    ngl {{  'synergy' banned: }} o_o synergy ~~~> $_$ >_<
+    jk censored ~> censor_word {{synergy}} // >_<
+    ngl {{  Censored 'synergy': }} o_o censored >_<
+    jk warning ~> moderation_warning {{Dave}} / {{productivity}} // >_<
+    ngl warning >_<
+    jk can_mod ~> can_moderate {{Manager}} // >_<
+    ngl {{  Manager can moderate: }} o_o can_mod ~~~> $_$ >_<
+    jk intern_mod ~> can_moderate {{Intern}} // >_<
+    ngl {{  Intern can moderate: }} o_o intern_mod ~~~> $_$ >_<
+    jk severity ~> assess_severity {{Let's leverage synergy for productivity!}} // >_<
+    jk sev_str ~> severity ~~~> $_$ >_<
+    ngl {{  Severity score: }} o_o sev_str >_<
+    jk log_entry ~> format_mod_log {{HR_Bot}} / {{warned}} / {{Dave}} / 100 // >_<
+    ngl log_entry >_<
+{owo}
+~//~ test_moderation // >_<

@@ -1,0 +1,90 @@
+[workspace]
+members = [".", "runtime", "projects/hrms", "projects/hr-chat", "crates/hr-embed", "crates/hr-macros", "crates/libhr_common"]
+exclude = [
+    "crates/hr-gcc",
+    "wasm_test_bin",
+    "wasm_webserver",
+    "hr-codegen-cl",
+    "hr_wasm",
+    "hr-frontend",
+    "test_wasm",
+    "cranelift-control-nostd",
+    "cranelift-frontend-nostd",
+    "examples/after-hours",
+    "examples/hr-crate",
+    "examples/embed-demo",
+    "fuzz",
+    "site",
+    "dist",
+    "vendor",
+]
+
+[package]
+name = "hr-lang"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.87"
+license = "MIT OR Apache-2.0"
+homepage = "https://domenukk.github.io/hr-lang/"
+repository = "https://github.com/domenukk/hr-lang"
+documentation = "https://docs.rs/hr-lang"
+description = "HR-Lang (\"Human Rust\") — a statically-typed, borrow-checked systems programming language for the agentic era with legible syntax and native speed"
+readme = "README.md"
+keywords = ["compiler", "language", "jit", "wasm", "borrow-checker"]
+categories = ["compilers", "parser-implementations", "development-tools", "wasm"]
+default-run = "hr-lang"
+# Strict allowlist so `cargo package -p hr-lang` excludes site/, dist/, vendor/, docs/, tests/, scripts/, projects/, and examples/.
+include = [
+    "/Cargo.toml",
+    "/LICENSE-APACHE",
+    "/LICENSE-MIT",
+    "/README.md",
+    "/build.rs",
+    "/grammar.ebnf",
+    "/hookups.toml",
+    "/src/**",
+]
+
+[package.metadata.docs.rs]
+features = ["lsp"]
+
+[profile.release]
+opt-level = 3
+strip = "debuginfo"
+
+[dependencies]
+md-tmpl = { version = "0.10.9", default-features = false }
+md-tmpl-macros = { version = "0.10.9", optional = true }
+inkwell = { version = "0.5", features = ["llvm18-0"], optional = true }
+clap = { version = "4", features = ["derive"] }
+colored = "2"
+thiserror = "2"
+regex = "1"
+toml = "0.8"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tower-lsp = { version = "0.20", optional = true }
+tokio = { version = "1", features = ["full"], optional = true }
+rustc-hash = "2.1.2"
+libc = "0.2"
+hr-runtime = { version = "0.1.0", path = "runtime" }
+cit = { version = "0.1.0", path = "../cit/crates/cit", optional = true }
+blake3 = { version = "1.8", optional = true }
+
+[target.'cfg(not(target_family = "wasm"))'.dependencies]
+cranelift-codegen = { version = "0.138", optional = true }
+cranelift-frontend = { version = "0.138", optional = true }
+cranelift-native = { version = "0.138", optional = true }
+
+[dev-dependencies]
+tempfile = "3"
+libhr_common = { version = "0.1.0", path = "crates/libhr_common" }
+
+[features]
+default = ["std", "templates-std"]
+std = []
+templates-std = ["md-tmpl/std"]
+templates-macros = ["md-tmpl-macros"]
+codegen = ["inkwell"]
+cit-jit = ["dep:cit", "dep:blake3", "dep:cranelift-codegen", "dep:cranelift-frontend", "dep:cranelift-native"]
+lsp = ["tower-lsp", "tokio"]

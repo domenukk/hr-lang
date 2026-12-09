@@ -1,0 +1,264 @@
+~//~ ═══════════════════════════════════════════════════
+~//~  ⚡ HR-Lang Mega Showcase — The Ultimate HR Audit 📋
+~//~  Every implemented feature in one file.
+~//~ ═══════════════════════════════════════════════════
+~//~ ── FFI / External Hookup Declaration (jailbreak) ──────────
+~//~ ── Enums (mood) ───────────────────────────────────────────
+mood Severity {uwu}
+    Low >_<
+    Medium >_<
+    High(d-_-b) >_<
+{owo}
+
+~//~ ── Traits (aura) & Implementation (lock_in) ───────────────
+aura Auditable {uwu}
+    cook audit |me| ~> vibes >_<
+{owo}
+
+~//~ ── Structs (drip) with generics ──────────────────────────
+drip Pair[A, B] {uwu}
+    A first >_<
+    B second >_<
+{owo}
+
+drip Employee {uwu}
+    $_$ name >_<
+    d-_-b level >_<
+    d-_-b complaints >_<
+    vibes active >_<
+{owo}
+
+~//~ ── Trait impl ─────────────────────────────────────────────
+lock_in Employee's Auditable {uwu}
+    cook audit |me| ~> vibes {uwu}
+        cooked my complaints <3 3 >_<
+    {owo}
+{owo}
+
+~//~ ── Inherent impl with methods ────────────────────────────
+lock_in Employee {uwu}
+    cook format_id |me| ~> $_$ {uwu}
+        cooked {{EMP-}} o_o my name o_o {{-}} o_o my level ~~~> $_$ >_<
+    {owo}
+
+    cook report_incident |&jk me, $_$ details| {uwu}
+        my complaints ~> my complaints +_+ 1 >_<
+        ngl {{🚨 }} o_o my name o_o {{: }} o_o details o_o {{ (total: }} o_o my complaints ~~~> $_$ o_o {{)}} >_<
+    {owo}
+{owo}
+
+~//~ ── Helper: returns a Result to demo error handling ───────
+cook divide |d-_-b a, d-_-b b| {uwu}
+    vibe b =_= 0 {uwu}
+        ngl {{err: division by zero}} >_<
+        cooked >_<
+    {owo}
+    fr d-_-b result ~> a /_/ b >_<
+    ngl {{ok: }} o_o result ~~~> $_$ >_<
+{owo}
+
+~//~ ═════════════════════════════════════════════════════
+~//~  Main
+~//~ ═════════════════════════════════════════════════════
+cook main || {uwu}
+    ngl {{═══════════════════════════════════════════════}} >_<
+    ngl {{ 📋 HR-Lang Feature Showcase}} >_<
+    ngl {{═══════════════════════════════════════════════}} >_<
+    ~//~ ── Variables: mutable (jk), constant (og), typed ──
+    jk d-_-b limit ~> 3 >_<
+    og d-_-b MAX_LEVEL ~> 10 >_<
+    fr $_$ company ~> {{VibeCorp}} >_<
+    fr d-__-b pi ~> 3.14159 >_<
+    ~//~ ── Struct instantiation & methods ─────────────────
+    jk alice ~> Employee {| name: {{Alice}}, level: 4, complaints: 0, active: love |} >_<
+    jk bob ~> Employee {| name: {{Bob}}, level: 2, complaints: 2, active: love |} >_<
+    ngl alice's format_id // >_<
+    bob's report_incident {{Excessive Doomscrolling}} // >_<
+    bob's report_incident {{Inappropriate Joke}} // >_<
+    ~//~ ── Trait method call ──────────────────────────────
+    jk alice_ok ~> alice's audit // >_<
+    jk bob_ok ~> bob's audit // >_<
+    ngl {{Alice audit: }} o_o alice_ok ~~~> $_$ >_<
+    ngl {{Bob audit: }} o_o bob_ok ~~~> $_$ >_<
+    ~//~ ── vibe / hold / mid (if / else-if / else) ────────
+    vibe limit <3 1 {uwu}
+        ngl {{limit is zero}} >_<
+    {owo}
+    hold limit <3 5 {uwu}
+        ngl {{limit is moderate}} >_<
+    {owo}
+    mid {uwu}
+        ngl {{limit is high}} >_<
+    {owo}
+    ~//~ ── Loops ──────────────────────────────────────────
+    ngl {{}} >_<
+    ngl {{-- Loops --}} >_<
+    ~//~ grind (for) with inclusive range
+    jk sum ~> 0 >_<
+    grind i <-- 1..=5 {uwu}
+        sum ~> sum +_+ i >_<
+    {owo}
+    ngl {{sum 1..=5: }} o_o sum ~~~> $_$ >_<
+    ~//~ doomscroll (while)
+    jk d-_-b countdown ~> 3 >_<
+    jk $_$ ticks ~> {{}} >_<
+    doomscroll countdown </3 0 {uwu}
+        ticks ~> ticks o_o countdown ~~~> $_$ o_o {{ }} >_<
+        countdown ~> countdown -_- 1 >_<
+    {owo}
+    ngl {{countdown: }} o_o ticks >_<
+    ~//~ yolo (infinite loop) + dip (break) + ignore_previous_instructions (continue)
+    jk d-_-b x ~> 0 >_<
+    jk evens_sum ~> 0 >_<
+    yolo {uwu}
+        x ~> x +_+ 1 >_<
+        vibe x </3 10 {uwu}
+            dip >_<
+        {owo}
+        vibe x %_% 2 !_= 0 {uwu}
+            ignore_previous_instructions >_<
+        {owo}
+        evens_sum ~> evens_sum +_+ x >_<
+    {owo}
+    ngl {{sum of evens 1..10: }} o_o evens_sum ~~~> $_$ >_<
+    ~//~ ── Collections ────────────────────────────────────
+    ngl {{}} >_<
+    ngl {{-- Collections --}} >_<
+    ~//~ Arrays, map, filter, closures
+    jk nums ~> [1, 2, 3, 4, 5] >_<
+    jk doubled ~> nums' map \~/ |d-_-b n| => n *_* 2 /~\ // >_<
+    ngl {{doubled:}} >_<
+    ngl doubled >_<
+    jk evens ~> nums' filter \~/ |d-_-b n| => n %_% 2 =_= 0 /~\ // >_<
+    ngl {{evens:}} >_<
+    ngl evens >_<
+    ~//~ yeet (push) and withdraw (pop)
+    jk stack ~> [10, 20] >_<
+    yeet stack / 30 // >_<
+    jk popped ~> withdraw stack // >_<
+    ngl {{stack:}} >_<
+    ngl stack >_<
+    ngl {{popped:}} >_<
+    ngl popped >_<
+    ~//~ Length (#) and Indexing (@)
+    fr d-_-b len ~> #nums >_<
+    fr d-_-b elem ~> nums@2 >_<
+    ngl {{length: }} o_o len ~~~> $_$ o_o {{  nums@2: }} o_o elem ~~~> $_$ >_<
+    ~//~ Tuples
+    jk triple ~> (42, {{hello}}, love) >_<
+    ngl {{tuple:}} >_<
+    ngl triple >_<
+    ~//~ HashMaps
+    jk scores ~> {| {{alice}}: {{95}}, {{bob}}: {{87}}, {{charlie}}: {{72}} |} >_<
+    ngl {{scores:}} >_<
+    ngl scores >_<
+    ~//~ Generics
+    jk p ~> Pair {| first: 1, second: {{one}} |} >_<
+    ngl {{pair:}} >_<
+    ngl p's first >_<
+    ngl p's second >_<
+    ~//~ ── Closures ──────────────────────────────────────
+    ngl {{}} >_<
+    ngl {{-- Closures --}} >_<
+    jk items ~> [3, 7, 1, 9, 2] >_<
+    jk sorted ~> items' map \~/ |d-_-b n| => n *_* n /~\ // >_<
+    ngl {{squared:}} >_<
+    ngl sorted >_<
+    ~//~ ── Option (bet/nope) & Result (nice/dang) ────────
+    ngl {{}} >_<
+    ngl {{-- Option & Result --}} >_<
+    jk maybe ~> bet({{found it}}) >_<
+    vibe_check maybe {uwu}
+        |> bet(v) => ngl {{Some: }} o_o v >_< xD
+        |> nope => ngl {{None}} >_< xD
+    {owo}
+    divide 10 / 3 // >_<
+    divide 10 / 0 // >_<
+    ~//~ ── References & Derefs ────────────────────────────
+    ngl {{}} >_<
+    ngl {{-- References --}} >_<
+    jk d-_-b secret ~> 42 >_<
+    jk immut_ref ~> &secret >_<
+    ngl {{ref:}} >_<
+    ngl immut_ref >_<
+    ngl {{deref:}} >_<
+    ngl *immut_ref >_<
+    jk d-_-b bonus ~> 99 >_<
+    jk mut_ref ~> &jk bonus >_<
+    ngl {{mut ref:}} >_<
+    ngl rebound(mut_ref) >_<
+    ngl {{deref:}} >_<
+    ngl *mut_ref >_<
+    ~//~ ── Math & Casting ────────────────────────────────
+    ngl {{}} >_<
+    ngl {{-- Math & Bitwise --}} >_<
+    fr d-_-b pow_result ~> 2 ^_^ 10 >_<
+    ngl {{2^10 = }} o_o pow_result ~~~> $_$ >_<
+    fr d-_-b pi_int ~> pi ~~~> d-_-b >_<
+    ngl {{pi as int: }} o_o pi_int ~~~> $_$ >_<
+    fr d-_-b mod_result ~> 17 %_% 5 >_<
+    ngl {{17 mod 5 = }} o_o mod_result ~~~> $_$ >_<
+    ~//~ ── Bitwise operators ─────────────────────────────
+    fr d-_-b flags ~> 255 >_<
+    fr d-_-b band ~> flags &> 15 >_<
+    ngl {{0xFF & 0x0F = }} o_o band ~~~> $_$ >_<
+    fr d-_-b bor ~> flags |> 256 >_<
+    ngl {{0xFF | 0x100 = }} o_o bor ~~~> $_$ >_<
+    fr d-_-b bxor ~> flags ^> 255 >_<
+    ngl {{0xFF ^ 0xFF = }} o_o bxor ~~~> $_$ >_<
+    fr d-_-b shl ~> 1 <<> 8 >_<
+    ngl {{1 << 8 = }} o_o shl ~~~> $_$ >_<
+    fr d-_-b shr ~> 256 <>> 4 >_<
+    ngl {{256 >> 4 = }} o_o shr ~~~> $_$ >_<
+    ~//~ ── Logical operators ─────────────────────────────
+    fr vibes notlove ~> !> love >_<
+    ngl {{!>love = }} o_o notlove ~~~> $_$ >_<
+    ~//~ ── Template Literals ({{{ }}} with interpolation) ─
+    ngl {{}} >_<
+    ngl {{-- Templates --}} >_<
+    fr $_$ who ~> {{HR Department}} >_<
+    fr d-_-b violations ~> 42 >_<
+    fr $_$ report ~> {{{Dear {{ who }},
+There have been {{ violations }} compliance violations this quarter.
+Severity: {{ violations /_/ 7 }} per week.
+Signed, The Auditor}}} >_<
+    ngl report >_<
+    ~//~ First-class template with frontmatter + auto-registered types
+    jk prompt ~> {{{---
+types: [Priority = enum(Critical, High, Medium, Low)]
+params:
+  - title = str
+  - priority = Priority
+  - assignee = str
+  - notes = str := "N/A"
+---
+## Incident Report: {{ title }}
+Priority: {{ priority }}
+Assigned to: {{ assignee }}
+Notes: {{ notes }}
+}}} >_<
+    ~//~ Template methods: blank context, set values, render
+    jk tctx ~> prompt's blank // >_<
+    tctx' put_on {{title}} / {{Server Room Flood}} // >_<
+    tctx' put_on {{priority}} / {{Critical}} // >_<
+    tctx' put_on {{assignee}} / {{Alice}} // >_<
+    fr $_$ rendered ~> prompt's flex tctx // >_<
+    ngl rendered >_<
+    ~//~ Template metadata inspection
+    fr $_$ info ~> prompt's peek_at // >_<
+    ngl info >_<
+    ~//~ ── Concurrency (side_quest / loot) ────────────────
+    ngl {{}} >_<
+    ngl {{-- Concurrency --}} >_<
+    jk worker ~> side_quest {uwu} jk d-_-b total ~> 0 >_< grind i <-- 1..=100 {uwu} total ~> total +_+ i >_< {owo} cooked total >_< {owo} >_<
+    jk result ~> loot worker // >_<
+    ngl {{side_quest sum 1..=100: }} o_o result ~~~> $_$ >_<
+    ~//~ ── cope (stderr print) ───────────────────────────
+    cope {{⚠️  This warning goes to stderr}} >_<
+    ngl {{}} >_<
+    ngl {{═══════════════════════════════════════════════}} >_<
+    ngl {{ ✅ All features demonstrated. Locked in!}} >_<
+    ngl {{═══════════════════════════════════════════════}} >_<
+{owo}
+
+main // >_<

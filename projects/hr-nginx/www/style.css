@@ -1,0 +1,234 @@
+/* ═══════════════════════════════════════════════════
+   HR-Nginx Stylesheet — Corporate Approved Colors
+   "This design has been approved by the committee."
+   ═══════════════════════════════════════════════════ */
+
+:root {
+    --primary: #667eea;
+    --primary-dark: #5a67d8;
+    --secondary: #764ba2;
+    --accent: #e94560;
+    --success: #48bb78;
+    --warning: #ecc94b;
+    --danger: #f56565;
+    --bg: #0f0f23;
+    --bg-card: #1a1a2e;
+    --bg-code: #16213e;
+    --text: #e2e8f0;
+    --text-muted: #a0aec0;
+    --border: #2d3748;
+    --radius: 12px;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    min-height: 100vh;
+}
+
+.container {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 40px 20px;
+}
+
+/* ── Header ─────────────────────────────── */
+header {
+    text-align: center;
+    margin-bottom: 50px;
+    padding: 40px 20px;
+    background: linear-gradient(135deg, var(--primary), var(--secondary));
+    border-radius: var(--radius);
+    box-shadow: 0 8px 32px rgba(102, 126, 234, 0.3);
+}
+
+header h1 {
+    font-size: 3rem;
+    margin-bottom: 10px;
+    letter-spacing: -1px;
+}
+
+.subtitle {
+    font-size: 1.3rem;
+    opacity: 0.9;
+    font-style: italic;
+}
+
+.version {
+    font-size: 0.85rem;
+    opacity: 0.7;
+    margin-top: 8px;
+    font-family: monospace;
+}
+
+/* ── Status Card ────────────────────────── */
+.status-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 30px;
+    margin-bottom: 30px;
+}
+
+.status-card h2 {
+    margin-bottom: 20px;
+    font-size: 1.4rem;
+}
+
+.status-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 12px;
+}
+
+.status-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 0;
+}
+
+.indicator {
+    font-size: 0.7rem;
+}
+
+.status-item.good .indicator { color: var(--success); }
+.status-item.warning .indicator { color: var(--warning); }
+.status-item.bad .indicator { color: var(--danger); }
+
+/* ── Endpoints ──────────────────────────── */
+.endpoints {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 30px;
+    margin-bottom: 30px;
+}
+
+.endpoints h2 {
+    margin-bottom: 20px;
+    font-size: 1.4rem;
+}
+
+.endpoint-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.endpoint {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 14px;
+    background: var(--bg);
+    border-radius: 8px;
+    flex-wrap: wrap;
+}
+
+.method {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 4px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    font-family: monospace;
+    min-width: 65px;
+    text-align: center;
+}
+
+.method.get { background: #2f855a; color: white; }
+.method.post { background: #d69e2e; color: #1a1a2e; }
+.method.put { background: #3182ce; color: white; }
+.method.delete { background: #c53030; color: white; }
+.method.options { background: #805ad5; color: white; }
+
+.endpoint code {
+    font-family: 'JetBrains Mono', 'Fira Code', monospace;
+    font-size: 0.9rem;
+    color: var(--primary);
+    min-width: 180px;
+}
+
+.endpoint .desc {
+    color: var(--text-muted);
+    font-size: 0.85rem;
+}
+
+/* ── About ──────────────────────────────── */
+.about {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 30px;
+    margin-bottom: 30px;
+}
+
+.about h2 {
+    margin-bottom: 16px;
+    font-size: 1.4rem;
+}
+
+.about p {
+    margin-bottom: 16px;
+    color: var(--text-muted);
+}
+
+.code-sample {
+    background: var(--bg-code);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 20px;
+    margin: 20px 0;
+    overflow-x: auto;
+}
+
+.code-sample code {
+    font-family: 'JetBrains Mono', 'Fira Code', monospace;
+    font-size: 0.85rem;
+    color: #a3d9a5;
+    line-height: 1.5;
+}
+
+.disclaimer {
+    font-size: 0.8rem;
+    font-style: italic;
+    border-left: 3px solid var(--accent);
+    padding-left: 12px;
+}
+
+/* ── Footer ─────────────────────────────── */
+footer {
+    text-align: center;
+    padding: 30px 0;
+    color: var(--text-muted);
+    font-size: 0.9rem;
+}
+
+footer .small {
+    font-size: 0.75rem;
+    opacity: 0.6;
+    margin-top: 8px;
+}
+
+/* ── Responsive ─────────────────────────── */
+@media (max-width: 600px) {
+    header h1 {
+        font-size: 2rem;
+    }
+    .endpoint {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+    .endpoint code {
+        min-width: auto;
+    }
+}

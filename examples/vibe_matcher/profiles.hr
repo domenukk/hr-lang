@@ -1,0 +1,27 @@
+~//~ ═══════════════════════════════════════════════════
+~//~  Vibe Matcher Profiles Module
+~//~  Type profiles, compatibility checking, and display
+~//~ ═══════════════════════════════════════════════════
+~//~ Type profiles — swipe right if compatible, left if not
+~//~ Each profile: [name, type, bio]
+out cook get_profiles || ~> [[$_$]] {uwu}
+    jk profiles ~> [[{{{Stringy Steve}}}, {{{$_$}}}, {{{Looking for someone who gets my length}}}], [{{{Integer Ian}}}, {{{d-_-b}}}, {{{Hard-coded and ready to commit, no overflow pls}}}], [{{{Floaty Fiona}}}, {{{d-__-b}}}, {{{I'm not precise but I'm fun at parties}}}], [{{{Boolean Brenda}}}, {{{love/nah}}}, {{{It's either love or nah. No maybes.}}}], [{{{Array Andy}}}, {{{[]}}}, {{{I contain multitudes, and duplicates}}}]] >_<
+    cooked profiles >_<
+{owo}
+
+~//~ Check if two types are compatible — same type = match!
+out cook check_compatibility |$_$ type_a, $_$ type_b| ~> $_$ {uwu}
+    vibe type_a =_= type_b {uwu}
+        cooked {{{💚 MATCH}}} >_<
+    {owo}
+    cooked {{{💔 NOPE}}} >_<
+{owo}
+
+~//~ Display a profile card — very aesthetic very demure
+out cook show_profile |[$_$] profile| {uwu}
+    ngl {{{┌─────────────────────────────┐}}} >_<
+    ngl {{{│ 📸 }}} o_o profile@0 >_<
+    ngl {{{│ 🏷️  Type: }}} o_o profile@1 >_<
+    ngl {{{│ 💬 }}} o_o profile@2 >_<
+    ngl {{{└─────────────────────────────┘}}} >_<
+{owo}

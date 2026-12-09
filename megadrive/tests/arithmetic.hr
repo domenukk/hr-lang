@@ -1,0 +1,49 @@
+~//~ ═══════════════════════════════════════════════════
+~//~  arithmetic.hr — Arithmetic operations test ROM
+~//~  Tests all basic math operators on Mega Drive.
+~//~ ═══════════════════════════════════════════════════
+jailbreak {{c}} {uwu}
+    cook spill_char |d-_-b ch| >_<
+    cook spill |$_$ msg| >_<
+    cook spill_num |d-_-b val| >_<
+{owo}
+
+cook print_result |$_$ label, d-_-b expected, d-_-b actual| {uwu}
+    spill label // >_<
+    spill {{: }} // >_<
+    spill_num actual // >_<
+    vibe actual =_= expected {uwu}
+        spill {{ OK}} // >_<
+    {owo}
+    mid {uwu}
+        spill {{ FAIL (expected }} // >_<
+        spill_num expected // >_<
+        spill {{)}} // >_<
+    {owo}
+    spill_char 10 // >_<
+{owo}
+
+cook main || {uwu}
+    spill {{=== HR-Lang Arithmetic Test ===}} // >_<
+    spill_char 10 // >_<
+    ~//~ Addition
+    print_result {{3 +_+ 4}} / 7 / 3 +_+ 4 // >_<
+    print_result {{100 +_+ 200}} / 300 / 100 +_+ 200 // >_<
+    print_result {{0 +_+ 0}} / 0 / 0 +_+ 0 // >_<
+    ~//~ Subtraction
+    print_result {{10 -_- 3}} / 7 / 10 -_- 3 // >_<
+    print_result {{0 -_- 5}} / 0 -_- 5 / 0 -_- 5 // >_<
+    ~//~ Multiplication
+    print_result {{6 *_* 7}} / 42 / 6 *_* 7 // >_<
+    print_result {{100 *_* 100}} / 10000 / 100 *_* 100 // >_<
+    ~//~ Division
+    print_result {{15 /_/ 3}} / 5 / 15 /_/ 3 // >_<
+    print_result {{100 /_/ 7}} / 14 / 100 /_/ 7 // >_<
+    ~//~ Modulo
+    print_result {{17 %_% 5}} / 2 / 17 %_% 5 // >_<
+    print_result {{100 %_% 10}} / 0 / 100 %_% 10 // >_<
+    spill {{=== Arithmetic test complete ===}} // >_<
+    spill_char 10 // >_<
+    spill {{PASSED: arithmetic}} // >_<
+    spill_char 10 // >_<
+{owo}

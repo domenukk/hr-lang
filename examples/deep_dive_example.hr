@@ -1,0 +1,68 @@
+~//~ ═══════════════════════════════════════════════════
+~//~  Deep Dive Example Program — Pair Programming 🔥
+~//~  This program demonstrates variables, arrays, math,
+~//~  I/O, time measurement, and logging.
+~//~ ═══════════════════════════════════════════════════
+cook square_val |d-_-b x| ~> d-_-b {uwu}
+    cooked x *_* x >_<
+{owo}
+
+cook main || {uwu}
+    ngl {{=== HR-Lang Deep Dive Demo ===}} >_<
+    ~//~ 1. Start timer
+    fr d-_-b start_time ~> time's now // >_<
+    log's info {{Starting computation loop...}} // >_<
+    ~//~ 2. Create jk array
+    jk numbers ~> [0] >_<
+    ~//~ 3. Populate array using grind
+    grind i <-- 1..=5 {uwu}
+        ~//~ Compute i squared
+        fr d-_-b squared ~> square_val i // >_<
+        yeet numbers / squared // >_<
+        ~//~ Log progress
+        fr $_$ msg ~> {{Pushed squared value: }} o_o squared ~~~> $_$ >_<
+        log's info msg // >_<
+    {owo}
+    ~//~ 4. Loop and sum values
+    jk sum ~> 0 >_<
+    jk len ~> #numbers >_<
+    jk idx ~> 0 >_<
+    doomscroll idx <3 len {uwu}
+        fr d-_-b val ~> numbers@idx >_<
+        sum ~> sum +_+ val >_<
+        idx ~> idx +_+ 1 >_<
+    {owo}
+    ngl {{Sum of squared numbers:}} >_<
+    ngl sum >_<
+    ~//~ 5. Perform math and check results
+    fr d-__-b root ~> math's sqrt sum // >_<
+    ngl {{Square root of sum:}} >_<
+    ngl root >_<
+    ~//~ 6. Pattern matching with vibe_check
+    fr $_$ root_str ~> root ~~~> $_$ >_<
+    vibe root </3 5.0 {uwu}
+        ngl {{Validation nice! Root:}} >_<
+        ngl root_str >_<
+    {owo}
+    mid {uwu}
+        ngl {{Validation failed: Root is too small! (expected >= 5)}} >_<
+    {owo}
+    ~//~ 7. File I/O
+    fr $_$ file_path ~> {{/tmp/hr_deep_dive_result.txt}} >_<
+    fr $_$ file_content ~> {{Final Root: }} o_o root ~~~> $_$ >_<
+    fax' write_file file_path / file_content // >_<
+    log's info {{Wrote result to /tmp/hr_deep_dive_result.txt}} // >_<
+    ~//~ Read it back
+    fr $_$ read_back ~> fax' read_file file_path // >_<
+    ngl {{Read from file:}} >_<
+    ngl read_back >_<
+    ~//~ Clean up
+    fax' remove_file file_path // >_<
+    ~//~ 8. Print elapsed time
+    fr d-_-b elapsed ~> time's elapsed start_time // >_<
+    ngl {{Elapsed time (ms):}} >_<
+    ngl elapsed >_<
+    ngl {{=== Deep Dive Demo Finished Successfully ===}} >_<
+{owo}
+
+main // >_<

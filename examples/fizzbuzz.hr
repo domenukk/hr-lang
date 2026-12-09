@@ -1,0 +1,30 @@
+~//~ ═══════════════════════════════════════════════════
+~//~  FizzBuzz, but make it ✨spicy✨
+~//~  Using vibe/curious/vanilla chains because
+~//~  tuple pattern matching said "nah" 🚫
+~//~  "speedrun any% fizzbuzz (no glitchless)" 🎮
+~//~ ═══════════════════════════════════════════════════
+~//~ Takes a number, returns fizz, buzz, or existential dread
+cook fizzbuzz |d-_-b n| {uwu}
+    grind i <-- 1..=n {uwu}
+        jk by3 ~> i %_% 3 >_<
+        jk by5 ~> i %_% 5 >_<
+        ~//~ Check all the combos — it's giving... conditional logic 💅
+        vibe by3 =_= 0 &&> by5 =_= 0 {uwu}
+            ngl {{FizzBuzz}} >_<
+        {owo}
+        hold by3 =_= 0 {uwu}
+            ngl {{Fizz}} >_<
+        {owo}
+        hold by5 =_= 0 {uwu}
+            ngl {{Buzz}} >_<
+        {owo}
+        mid {uwu}
+            ngl i ~~~> $_$ >_<
+        {owo}
+    {owo}
+{owo}
+
+~//~ 15 rounds ought to be enough for anyone 😏
+~//~ (any% WR attempt starts NOW)
+fizzbuzz 15 // >_<

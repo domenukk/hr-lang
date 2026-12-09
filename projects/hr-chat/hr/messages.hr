@@ -1,0 +1,147 @@
+~//~ ═══════════════════════════════════════════════════════════
+~//~ messages.hr — Message formatting, validation, and history 📝
+~//~ Because every message is a potential HR incident
+~//~ Part of the HR-Chat Platform
+~//~ ═══════════════════════════════════════════════════════════
+~//~ ── Message length validation ──────────────────────────────
+~//~ Messages must be between 1 and 2000 characters
+cook is_valid_message |$_$ content| ~> vibes {uwu}
+    jk len ~> str's len content // >_<
+    vibe len <3 1 {uwu}
+        cooked nah >_<
+    {owo}
+    vibe len </3 2000 {uwu}
+        cooked nah >_<
+    {owo}
+    cooked love >_<
+{owo}
+
+~//~ ── Empty message check ────────────────────────────────────
+~//~ Checks if a message is effectively empty after trimming
+cook is_empty_message |$_$ content| ~> vibes {uwu}
+    jk trimmed ~> str's trim content // >_<
+    jk len ~> str's len trimmed // >_<
+    vibe len =_= 0 {uwu}
+        cooked love >_<
+    {owo}
+    cooked nah >_<
+{owo}
+
+~//~ ── Format as interoffice memo ─────────────────────────────
+~//~ Wraps message content in corporate memo formatting
+cook format_as_memo |$_$ sender, $_$ room, $_$ content, d-_-b msg_id| ~> $_$ {uwu}
+    jk id_str ~> msg_id ~~~> $_$ >_<
+    jk border ~> {{════════════════════════════════════════}} >_<
+    jk header ~> {{📝 INTEROFFICE MEMO #}} o_o id_str >_<
+    jk from_line ~> {{FROM: }} o_o sender >_<
+    jk to_line ~> {{TO: }} o_o room >_<
+    jk subj_line ~> {{RE: Corporate Communication}} >_<
+    jk separator ~> {{────────────────────────────────────────}} >_<
+    jk memo ~> border o_o {{\n}} >_<
+    memo ~> memo o_o header o_o {{\n}} >_<
+    memo ~> memo o_o from_line o_o {{\n}} >_<
+    memo ~> memo o_o to_line o_o {{\n}} >_<
+    memo ~> memo o_o subj_line o_o {{\n}} >_<
+    memo ~> memo o_o separator o_o {{\n}} >_<
+    memo ~> memo o_o content o_o {{\n}} >_<
+    memo ~> memo o_o border >_<
+    cooked memo >_<
+{owo}
+
+~//~ ── Format regular message ─────────────────────────────────
+~//~ Standard chat message formatting
+cook format_message |$_$ sender, $_$ content, d-_-b timestamp| ~> $_$ {uwu}
+    jk ts_str ~> timestamp ~~~> $_$ >_<
+    cooked {{[}} o_o ts_str o_o {{] }} o_o sender o_o {{: }} o_o content >_<
+{owo}
+
+~//~ ── Format system message ──────────────────────────────────
+~//~ System announcements (joins, leaves, etc.)
+cook format_system_message |$_$ content| ~> $_$ {uwu}
+    cooked {{🔔 SYSTEM: }} o_o content >_<
+{owo}
+
+~//~ ── Truncate long message preview ──────────────────────────
+~//~ For notifications and previews, truncate to max length
+cook truncate_message |$_$ content, d-_-b max_len| ~> $_$ {uwu}
+    jk len ~> str's len content // >_<
+    vibe len <=3 max_len {uwu}
+        cooked content >_<
+    {owo}
+    ~//~ Can't substring easily, just add ellipsis marker
+    cooked content o_o {{...}} >_<
+{owo}
+
+~//~ ── Count words in a message ───────────────────────────────
+~//~ Approximates word count by splitting on spaces
+cook count_words |$_$ content| ~> d-_-b {uwu}
+    jk parts ~> str's split content / {{ }} // >_<
+    jk count ~> #parts >_<
+    cooked count >_<
+{owo}
+
+~//~ ── Message statistics formatter ───────────────────────────
+~//~ Formats stats about a set of messages
+cook format_message_stats |d-_-b total_msgs, d-_-b total_users| ~> $_$ {uwu}
+    jk msgs_str ~> total_msgs ~~~> $_$ >_<
+    jk users_str ~> total_users ~~~> $_$ >_<
+    jk result ~> {{📊 Chat Statistics:\n}} >_<
+    result ~> result o_o {{  Messages sent: }} o_o msgs_str o_o {{\n}} >_<
+    result ~> result o_o {{  Active users: }} o_o users_str >_<
+    cooked result >_<
+{owo}
+
+~//~ ── Message timestamp formatter ────────────────────────────
+~//~ Converts a numeric timestamp to a display string
+cook format_timestamp |d-_-b ts| ~> $_$ {uwu}
+    jk ts_str ~> ts ~~~> $_$ >_<
+    cooked {{T+}} o_o ts_str >_<
+{owo}
+
+~//~ ── History page size ──────────────────────────────────────
+~//~ Default number of messages to show in history
+cook default_page_size || ~> d-_-b {uwu}
+    cooked 50 >_<
+{owo}
+
+~//~ ── Message priority check ─────────────────────────────────
+~//~ Some messages are more important than others
+cook is_priority_message |$_$ content| ~> vibes {uwu}
+    vibe (str's contains content / {{URGENT}} //) =_= love {uwu}
+        cooked love >_<
+    {owo}
+    vibe (str's contains content / {{urgent}} //) =_= love {uwu}
+        cooked love >_<
+    {owo}
+    vibe (str's contains content / {{IMPORTANT}} //) =_= love {uwu}
+        cooked love >_<
+    {owo}
+    vibe (str's contains content / {{ASAP}} //) =_= love {uwu}
+        cooked love >_<
+    {owo}
+    cooked nah >_<
+{owo}
+
+~//~ ── Test: Message functions ────────────────────────────────
+cook test_messages || {uwu}
+    ngl {{── Testing Message Functions ──}} >_<
+    jk valid ~> is_valid_message {{Hello!}} // >_<
+    ngl {{  'Hello!' valid: }} o_o valid ~~~> $_$ >_<
+    jk empty ~> is_valid_message {{}} // >_<
+    ngl {{  '' valid: }} o_o empty ~~~> $_$ >_<
+    jk msg ~> format_message {{Alice}} / {{How's it going?}} / 42 // >_<
+    ngl {{  Formatted: }} o_o msg >_<
+    jk memo ~> format_as_memo {{Bob}} / {{The Watercooler}} / {{Please stop microwaving fish}} / 1 // >_<
+    ngl memo >_<
+    jk sys ~> format_system_message {{Alice has joined the chat}} // >_<
+    ngl sys >_<
+    jk words ~> count_words {{hello world how are you}} // >_<
+    jk words_str ~> words ~~~> $_$ >_<
+    ngl {{  Word count: }} o_o words_str >_<
+    jk priority ~> is_priority_message {{This is URGENT please help}} // >_<
+    ngl {{  Is priority: }} o_o priority ~~~> $_$ >_<
+    jk stats ~> format_message_stats 150 / 12 // >_<
+    ngl stats >_<
+{owo}
+
+test_messages // >_<

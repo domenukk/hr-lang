@@ -1,0 +1,25 @@
+[package]
+name = "hr-macros"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.87"
+license = "MIT OR Apache-2.0"
+homepage = "https://domenukk.github.io/hr-lang/"
+repository = "https://github.com/domenukk/hr-lang"
+documentation = "https://docs.rs/hr-macros"
+description = "Compile-time validated procedural macros for embedding HR-Lang code in Rust"
+readme = "README.md"
+keywords = ["hr-lang", "proc-macro", "compiler", "embed"]
+categories = ["compilers", "development-tools"]
+include = ["/Cargo.toml", "/LICENSE-APACHE", "/LICENSE-MIT", "/README.md", "/src/**"]
+
+[lib]
+proc-macro = true
+
+[dependencies]
+proc-macro2 = "1"
+quote = "1"
+hr-lang = { version = "0.1.0", path = "../..", default-features = false, features = ["std", "templates-std"] }
+
+[dev-dependencies]
+hr-embed = { version = "0.1.0", path = "../hr-embed" }

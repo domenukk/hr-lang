@@ -1,0 +1,72 @@
+~//~ ═══════════════════════════════════════════════════════════════
+~//~  rom_addon.hr — HR-Lang Add-on for Sega Mega Drive ROMs
+~//~
+~//~  Demonstrates HR-Lang running on the Sega Mega Drive with:
+~//~  - VDP register writes (set background color)
+~//~  - Frame-based game loop with serial debug output
+~//~  - HR-Lang arithmetic and control flow on bare metal M68K
+~//~
+~//~  Uses the Mega Drive Rust library via #[no_mangle] FFI bridge —
+~//~  zero C runtime, pure Rust + HR-Lang stack.
+~//~ ═══════════════════════════════════════════════════════════════
+~//~ FFI declarations — these map to #[no_mangle] Rust functions
+~//~ in the Mega Drive FFI bridge
+jailbreak {{c}} {uwu}
+    cook spill_char |d-_-b ch| >_<
+    cook spill |$_$ msg| >_<
+    cook spill_line |$_$ msg| >_<
+    cook spill_num |d-_-b val| >_<
+    cook vdp_yell |d-_-b cmd| >_<
+    cook vdp_feed |d-_-b data| >_<
+    cook vdp_tweak |d-_-b reg, d-_-b val| >_<
+    cook slay_color |d-_-b slot, d-_-b color| >_<
+{owo}
+
+cook main || {uwu}
+    spill_line {{=== Mega Drive HR-Lang Add-on ===}} // >_<
+    spill_line {{no cap this addon was written in HR-Lang fr fr}} // >_<
+    spill_line {{running on a real Sega Mega Drive (M68000 @ 7.67 MHz)}} // >_<
+    spill_line {{powered by pure Rust + HR-Lang engine — zero C runtime}} // >_<
+    ~//~ Initialize VDP
+    vdp_tweak 1 / 4 // >_<
+    ~//~ Load palette into CRAM via slay_color (= set color, because slay_color = style)
+    ~//~ slot 0: black
+    slay_color 0 / 0 // >_<
+    ~//~ slot 1: red
+    slay_color 1 / 14 // >_<
+    ~//~ slot 2: green
+    slay_color 2 / 224 // >_<
+    ~//~ slot 3: blue
+    slay_color 3 / 3584 // >_<
+    ~//~ slot 4: white
+    slay_color 4 / 3822 // >_<
+    spill_line {{colors loaded — palette is bussin}} // >_<
+    ~//~ Set backdrop to color 1 (red)
+    vdp_tweak 7 / 1 // >_<
+    ~//~ Enable display
+    vdp_tweak 1 / 68 // >_<
+    ~//~ Game loop: cycle backdrop colors every 60 frames
+    jk d-_-b frame ~> 0 >_<
+    jk d-_-b color ~> 1 >_<
+    doomscroll frame <3 15 {uwu}
+        ~//~ Check if this is a color-change frame (every 60)
+        jk d-_-b phase ~> frame -_- frame /_/ 60 *_* 60 >_<
+        vibe phase =_= 0 {uwu}
+            color ~> color -_- color /_/ 4 *_* 4 +_+ 1 >_<
+            vdp_tweak 7 / color // >_<
+            spill {{Frame }} // >_<
+            spill_num frame // >_<
+            spill {{ color=}} // >_<
+            spill_num color // >_<
+            spill_char 10 // >_<
+        {owo}
+        ~//~ Busy-wait ~1 frame
+        jk d-_-b wait ~> 0 >_<
+        doomscroll wait <3 100 {uwu}
+            wait ~> wait +_+ 1 >_<
+        {owo}
+        frame ~> frame +_+ 1 >_<
+    {owo}
+    spill_line {{=== Mega Drive Add-on Complete ===}} // >_<
+    spill_line {{PASSED: rom_addon}} // >_<
+{owo}

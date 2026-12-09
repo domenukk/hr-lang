@@ -1,0 +1,20 @@
+[package]
+name = "libhr_common"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.87"
+license = "MIT OR Apache-2.0"
+homepage = "https://domenukk.github.io/hr-lang/"
+repository = "https://github.com/domenukk/hr-lang"
+documentation = "https://docs.rs/libhr_common"
+description = "Shared no_std system call, IPC, and capability definitions for HR-OS kernel and userspace"
+readme = "README.md"
+keywords = ["hr-lang", "no-std", "microkernel", "os", "syscall"]
+categories = ["no-std", "development-tools"]
+include = ["/Cargo.toml", "/LICENSE-APACHE", "/LICENSE-MIT", "/README.md", "/src/**"]
+
+[features]
+default = ["std"]
+std = []
+
+[dependencies]

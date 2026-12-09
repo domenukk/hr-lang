@@ -1,0 +1,177 @@
+~//~ ═══════════════════════════════════════════════════
+~//~  Data Transforms Module 🔧📊
+~//~  Mathematical and data transformation functions
+~//~  for the HR Data Pipeline. Because raw data is
+~//~  like a raw employee: needs processing.
+~//~
+~//~  Loaded via `tax transforms >_<` from pipeline.hr
+~//~
+~//~  Contains: sum, average, min, max, percentage
+~//~  calculations, salary adjustments, and the kind of
+~//~  math that makes accountants nervous.
+~//~ ═══════════════════════════════════════════════════
+~//~ ── Sum an array of integers ──────────────────────
+~//~ Adds up everything. Like expense reports,
+~//~ but without the creative accounting.
+out cook sum_array |[d-_-b] arr| ~> d-_-b {uwu}
+    jk total ~> 0 >_<
+    jk count ~> #arr >_<
+    jk i ~> 0 >_<
+    doomscroll i <3 count {uwu}
+        total ~> total +_+ arr@i >_<
+        i ~> i +_+ 1 >_<
+    {owo}
+    cooked total >_<
+{owo}
+
+~//~ ── Average of an array ───────────────────────────
+~//~ Returns the mean. Like a performance review score:
+~//~ technically accurate, emotionally devastating.
+out cook average |[d-_-b] arr| ~> d-_-b {uwu}
+    jk count ~> #arr >_<
+    vibe count =_= 0 {uwu}
+        cooked 0 >_<
+    {owo}
+    jk total ~> sum_array arr // >_<
+    cooked total /_/ count >_<
+{owo}
+
+~//~ ── Find minimum value ────────────────────────────
+~//~ Finds the lowest value. Like finding the cheapest
+~//~ employee at the company picnic.
+out cook find_min |[d-_-b] arr| ~> d-_-b {uwu}
+    jk count ~> #arr >_<
+    vibe count =_= 0 {uwu}
+        cooked 0 >_<
+    {owo}
+    jk min_val ~> arr@0 >_<
+    jk i ~> 1 >_<
+    doomscroll i <3 count {uwu}
+        jk val ~> arr@i >_<
+        vibe val <3 min_val {uwu}
+            min_val ~> val >_<
+        {owo}
+        i ~> i +_+ 1 >_<
+    {owo}
+    cooked min_val >_<
+{owo}
+
+~//~ ── Find maximum value ────────────────────────────
+~//~ Finds the highest value. Like finding the most
+~//~ overpaid executive. Shouldn't be hard.
+out cook find_max |[d-_-b] arr| ~> d-_-b {uwu}
+    jk count ~> #arr >_<
+    vibe count =_= 0 {uwu}
+        cooked 0 >_<
+    {owo}
+    jk max_val ~> arr@0 >_<
+    jk i ~> 1 >_<
+    doomscroll i <3 count {uwu}
+        jk val ~> arr@i >_<
+        vibe val </3 max_val {uwu}
+            max_val ~> val >_<
+        {owo}
+        i ~> i +_+ 1 >_<
+    {owo}
+    cooked max_val >_<
+{owo}
+
+~//~ ── Apply percentage raises ───────────────────────
+~//~ Takes an array of salaries and applies a percentage raise.
+~//~ Returns a new array because immutability is policy.
+~//~ Just like HR: we don't change old records, we make new ones.
+out cook apply_raises |[d-_-b] salaries, d-_-b percent| ~> [d-_-b] {uwu}
+    jk result ~> [0] >_<
+    withdraw result // >_<
+    jk count ~> #salaries >_<
+    jk i ~> 0 >_<
+    doomscroll i <3 count {uwu}
+        jk salary ~> salaries@i >_<
+        jk raise_amount ~> salary *_* percent /_/ 100 >_<
+        jk new_salary ~> salary +_+ raise_amount >_<
+        yeet result / new_salary // >_<
+        i ~> i +_+ 1 >_<
+    {owo}
+    cooked result >_<
+{owo}
+
+~//~ ── Calculate percentile rank ─────────────────────
+~//~ Determines what percentile a value falls in.
+~//~ Like being told you're in the "top 10%"
+~//~ of something nobody cares about.
+out cook percentile_rank |[d-_-b] arr, d-_-b value| ~> d-_-b {uwu}
+    jk count ~> #arr >_<
+    vibe count =_= 0 {uwu}
+        cooked 0 >_<
+    {owo}
+    jk below ~> 0 >_<
+    jk i ~> 0 >_<
+    doomscroll i <3 count {uwu}
+        vibe arr@i <3 value {uwu}
+            below ~> below +_+ 1 >_<
+        {owo}
+        i ~> i +_+ 1 >_<
+    {owo}
+    cooked below *_* 100 /_/ count >_<
+{owo}
+
+~//~ ── Normalize scores to 0-100 range ───────────────
+~//~ Takes raw scores and normalizes them.
+~//~ Like grading on a curve, but less controversial.
+out cook normalize_scores |[d-_-b] scores, d-_-b max_score| ~> [d-_-b] {uwu}
+    jk result ~> [0] >_<
+    withdraw result // >_<
+    jk count ~> #scores >_<
+    jk i ~> 0 >_<
+    doomscroll i <3 count {uwu}
+        jk score ~> scores@i >_<
+        jk normalized ~> score *_* 100 /_/ max_score >_<
+        yeet result / normalized // >_<
+        i ~> i +_+ 1 >_<
+    {owo}
+    cooked result >_<
+{owo}
+
+~//~ ── Calculate salary band ─────────────────────────
+~//~ Assigns employees to salary bands because putting
+~//~ people in boxes is literally HR's job description.
+out cook salary_band |d-_-b salary| ~> $_$ {uwu}
+    vibe salary <3 70000 {uwu}
+        cooked {{Band A: Entry Level (pray for a raise)}} >_<
+    {owo}
+    hold salary <3 90000 {uwu}
+        cooked {{Band B: Mid Level (still praying)}} >_<
+    {owo}
+    hold salary <3 110000 {uwu}
+        cooked {{Band C: Senior (prayers partially answered)}} >_<
+    {owo}
+    cooked {{Band D: Executive (answered own prayers)}} >_<
+{owo}
+
+~//~ ── Generate compensation summary ─────────────────
+~//~ A quick overview of compensation across the dataset.
+~//~ Warning: may cause existential salary envy.
+out cook compensation_summary |[d-_-b] salaries| {uwu}
+    jk count ~> #salaries >_<
+    jk total ~> sum_array salaries // >_<
+    jk avg ~> average salaries // >_<
+    jk min_sal ~> find_min salaries // >_<
+    jk max_sal ~> find_max salaries // >_<
+    jk spread ~> max_sal -_- min_sal >_<
+    jk cnt_str ~> count ~~~> $_$ >_<
+    jk tot_str ~> total ~~~> $_$ >_<
+    jk avg_str ~> avg ~~~> $_$ >_<
+    jk min_str ~> min_sal ~~~> $_$ >_<
+    jk max_str ~> max_sal ~~~> $_$ >_<
+    jk spr_str ~> spread ~~~> $_$ >_<
+    ngl {{┌──────────────────────────────────┐}} >_<
+    ngl {{│   💰 COMPENSATION SUMMARY       │}} >_<
+    ngl {{├──────────────────────────────────┤}} >_<
+    ngl {{│  Employees: }} o_o cnt_str >_<
+    ngl {{│  Total:     $}} o_o tot_str >_<
+    ngl {{│  Average:   $}} o_o avg_str >_<
+    ngl {{│  Minimum:   $}} o_o min_str >_<
+    ngl {{│  Maximum:   $}} o_o max_str >_<
+    ngl {{│  Spread:    $}} o_o spr_str >_<
+    ngl {{└──────────────────────────────────┘}} >_<
+{owo}

@@ -1,0 +1,51 @@
+~//~ ═══════════════════════════════════════════════════
+~//~  Onboarding Scoring Module
+~//~  Assessment logic for the onboarding process
+~//~ ═══════════════════════════════════════════════════
+~//~ A helper the onboardee writes
+out cook calculate_days_until_fired |d-_-b productivity| ~> $_$ {uwu}
+    vibe productivity <3 30 {uwu}
+        cooked {{{Immediately. Pack your things.}}} >_<
+    {owo}
+    vibe productivity <3 70 {uwu}
+        cooked {{{About 2 sprints. Start networking.}}} >_<
+    {owo}
+    cooked {{{You might actually survive. Suspicious.}}} >_<
+{owo}
+
+~//~ Step 5: Final assessment
+out cook step_five || {uwu}
+    ngl {{{=== ONBOARDING: STEP 5 ===}}} >_<
+    ngl {{{Final Assessment}}} >_<
+    ngl {{{}}} >_<
+    jk scores ~> [85, 20, 45, 95, 10] >_<
+    jk labels ~> [{{{Syntax Tolerance}}}, {{{Ability to Keep Straight Face}}}, {{{Explaining Code to Non-Devs}}}, {{{Actual Programming Skill}}}, {{{Professional Keyword Usage}}}] >_<
+    ngl {{{Your Onboarding Scorecard:}}} >_<
+    ngl {{-------------------------}} >_<
+    jk idx ~> 0 >_<
+    jk total ~> 0 >_<
+    doomscroll idx <3 #scores {uwu}
+        jk stars ~> {{{}}} >_<
+        vibe scores@idx </3 50 {uwu}
+            stars ~> {{{***}}} >_<
+        {owo}
+        vibe scores@idx </3 80 {uwu}
+            stars ~> {{{**}}} >_<
+        {owo}
+        mid {uwu}
+            stars ~> {{{*}}} >_<
+        {owo}
+        jk score_str ~> scores@idx ~~~> $_$ >_<
+        ngl {{{  }}} o_o labels@idx o_o {{{: }}} o_o score_str o_o {{{/100 }}} o_o stars >_<
+        total ~> total +_+ scores@idx >_<
+        idx ~> idx +_+ 1 >_<
+    {owo}
+    ngl {{{}}} >_<
+    jk avg ~> total /_/ #scores >_<
+    jk avg_str ~> avg ~~~> $_$ >_<
+    ngl {{{Average: }}} o_o avg_str o_o {{{/100}}} >_<
+    jk verdict ~> calculate_days_until_fired avg // >_<
+    ngl {{{Days until fired: }}} o_o verdict >_<
+    ngl {{{}}} >_<
+    ngl {{{Welcome to HR-Lang Corp. May your variables always be consensual.}}} >_<
+{owo}

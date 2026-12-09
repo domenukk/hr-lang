@@ -1,0 +1,89 @@
+~//~ ═══════════════════════════════════════════════════════════
+~//~ reports.hr — Report generation utilities
+~//~ Part of the HRMS (HR Management System)
+~//~ ═══════════════════════════════════════════════════════════
+~//~ Generates a formatted report header.
+cook generate_header |$_$ report_name| ~> $_$ {uwu}
+    jk header ~> {{╔══════════════════════════════════════════╗}} >_<
+    header ~> header o_o {{\n║  📊 }} o_o report_name >_<
+    header ~> header o_o {{\n╠══════════════════════════════════════════╣}} >_<
+    cooked header >_<
+{owo}
+
+~//~ Generates a report footer.
+cook generate_footer || ~> $_$ {uwu}
+    cooked {{╚══════════════════════════════════════════╝}} >_<
+{owo}
+
+~//~ Formats a number as a currency string with dollar sign.
+cook format_currency |d-__-b amount| ~> $_$ {uwu}
+    jk str_val ~> amount ~~~> $_$ >_<
+    cooked {{$}} o_o str_val >_<
+{owo}
+
+~//~ Generates a summary line for a report.
+cook generate_summary_line |$_$ label, $_$ value| ~> $_$ {uwu}
+    jk line ~> {{║  }} o_o label o_o {{: }} o_o value >_<
+    cooked line >_<
+{owo}
+
+~//~ Generates a horizontal separator line.
+cook generate_separator || ~> $_$ {uwu}
+    cooked {{╠══════════════════════════════════════════╣}} >_<
+{owo}
+
+~//~ Generates a complete payroll summary report.
+cook payroll_summary_report |d-_-b employee_count, d-__-b total_payroll, d-__-b avg_salary| ~> $_$ {uwu}
+    jk report ~> generate_header {{Payroll Summary Report}} // >_<
+    jk count_str ~> employee_count ~~~> $_$ >_<
+    report ~> report o_o {{\n}} o_o (generate_summary_line {{Active Employees}} / count_str //) >_<
+    report ~> report o_o {{\n}} o_o (generate_summary_line {{Total Payroll}} / (format_currency total_payroll //) //) >_<
+    report ~> report o_o {{\n}} o_o (generate_summary_line {{Average Salary}} / (format_currency avg_salary //) //) >_<
+    report ~> report o_o {{\n}} o_o (generate_separator //) >_<
+    report ~> report o_o {{\n}} o_o (generate_footer //) >_<
+    cooked report >_<
+{owo}
+
+~//~ Generates a department summary line for a report.
+cook department_report_line |$_$ dept_name, d-_-b headcount, d-__-b payroll| ~> $_$ {uwu}
+    jk hc ~> headcount ~~~> $_$ >_<
+    jk line ~> {{║  🏛️  }} o_o dept_name o_o {{ — }} o_o hc o_o {{ employees}} >_<
+    line ~> line o_o {{, payroll: }} o_o (format_currency payroll //) >_<
+    cooked line >_<
+{owo}
+
+~//~ Generates a key metrics section.
+cook key_metrics |d-_-b total_emp, d-_-b active_emp, d-_-b terminated, d-__-b total_payroll| ~> $_$ {uwu}
+    jk report ~> generate_header {{Key Metrics}} // >_<
+    jk te ~> total_emp ~~~> $_$ >_<
+    jk ae ~> active_emp ~~~> $_$ >_<
+    jk term ~> terminated ~~~> $_$ >_<
+    report ~> report o_o {{\n}} o_o (generate_summary_line {{Total Employees}} / te //) >_<
+    report ~> report o_o {{\n}} o_o (generate_summary_line {{Active Employees}} / ae //) >_<
+    report ~> report o_o {{\n}} o_o (generate_summary_line {{Terminated}} / term //) >_<
+    report ~> report o_o {{\n}} o_o (generate_summary_line {{Total Payroll}} / (format_currency total_payroll //) //) >_<
+    report ~> report o_o {{\n}} o_o (generate_footer //) >_<
+    cooked report >_<
+{owo}
+
+~//~ Formats a table row with label and value columns.
+cook table_row |$_$ label, $_$ value| ~> $_$ {uwu}
+    jk row ~> {{  }} o_o label >_<
+    jk label_len ~> str's len label // >_<
+    jk padding_needed ~> 30 -_- label_len >_<
+    jk padding ~> {{}} >_<
+    vibe padding_needed </3 0 {uwu}
+        grind _ <-- 0..padding_needed {uwu}
+            padding ~> padding o_o {{.}} >_<
+        {owo}
+    {owo}
+    row ~> row o_o padding o_o {{ }} o_o value >_<
+    cooked row >_<
+{owo}
+
+~//~ Generates a quick stats one-liner.
+cook quick_stats |d-_-b employees, d-_-b departments, d-__-b payroll| ~> $_$ {uwu}
+    jk e ~> employees ~~~> $_$ >_<
+    jk d ~> departments ~~~> $_$ >_<
+    cooked {{📊 }} o_o e o_o {{ employees | }} o_o d o_o {{ depts | }} o_o (format_currency payroll //) o_o {{ payroll}} >_<
+{owo}

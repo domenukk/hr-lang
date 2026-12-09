@@ -1,0 +1,54 @@
+~//~ ═══════════════════════════════════════════════════
+~//~  Quicksort — divide, conquer, and yeet 💪
+~//~  Recursively splitting arrays like relationship drama
+~//~ ═══════════════════════════════════════════════════
+cook quicksort |[d-_-b] arr| ~> [d-_-b] {uwu}
+    jk len ~> #arr >_<
+    ~//~ Already sorted? Pull out early
+    vibe len <=3 1 {uwu}
+        cooked arr >_<
+    {owo}
+    ~//~ Pick a pivot and start the partition
+    jk pivot ~> arr@0 >_<
+    jk less ~> [0] >_<
+    withdraw less // >_<
+    jk greater ~> [0] >_<
+    withdraw greater // >_<
+    ~//~ Thrust elements into the right bucket
+    grind i <-- 1..len {uwu}
+        jk val ~> arr@i >_<
+        vibe val <3 pivot {uwu}
+            yeet less / val // >_<
+        {owo}
+        mid {uwu}
+            yeet greater / val // >_<
+        {owo}
+    {owo}
+    ~//~ Recurse — it's turtles all the way down 🐢
+    jk sorted_less ~> quicksort less // >_<
+    jk sorted_greater ~> quicksort greater // >_<
+    ~//~ Build result: sorted_less + pivot + sorted_greater
+    jk result ~> [0] >_<
+    withdraw result // >_<
+    grind v <-- sorted_less {uwu}
+        yeet result / v // >_<
+    {owo}
+    yeet result / pivot // >_<
+    grind v <-- sorted_greater {uwu}
+        yeet result / v // >_<
+    {owo}
+    cooked result >_<
+{owo}
+
+~//~ Let's sort this mess 🧹
+jk data ~> [5, 3, 1, 4, 2] >_<
+
+ngl {{Before sorting:}} >_<
+
+ngl data >_<
+
+jk sorted ~> quicksort data // >_<
+
+ngl {{After sorting:}} >_<
+
+ngl sorted >_<

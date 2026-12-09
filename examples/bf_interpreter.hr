@@ -1,0 +1,39 @@
+~//~ ═══════════════════════════════════════════════════
+~//~  BrainF*** Interpreter — because we're Turing complete, baby 🧠
+~//~  A simplified BF interpreter proving HR-Lang can interpret
+~//~  another Turing-complete language. QED. 🎤⬇️
+~//~ ═══════════════════════════════════════════════════
+cook bf_run |[$_$] instructions| {uwu}
+    ~//~ 30 cells of tape — more than most BF programs need
+    jk tape ~> [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] >_<
+    jk ptr ~> 0 >_<
+    ~//~ Process each instruction — the BF grind never stops
+    grind instr <-- instructions {uwu}
+        vibe instr =_= {{+}} {uwu}
+            jk val ~> tape@ptr >_<
+            tape@ptr ~> val +_+ 1 >_<
+        {owo}
+        hold instr =_= {{-}} {uwu}
+            jk val ~> tape@ptr >_<
+            tape@ptr ~> val -_- 1 >_<
+        {owo}
+        hold instr =_= {{>}} {uwu}
+            ptr ~> ptr +_+ 1 >_<
+        {owo}
+        hold instr =_= {{<}} {uwu}
+            ptr ~> ptr -_- 1 >_<
+        {owo}
+    {owo}
+    ~//~ Show the results — peep the tape 👀
+    ngl {{Tape dump (first 5 cells):}} >_<
+    grind i <-- 0..5 {uwu}
+        ngl tape@i >_<
+    {owo}
+{owo}
+
+ngl {{BrainF*** Interpreter:}} >_<
+
+~//~ Program: +++++>+++ (set cell 0 to 5, move right, set cell 1 to 3)
+jk program ~> [{{+}}, {{+}}, {{+}}, {{+}}, {{+}}, {{>}}, {{+}}, {{+}}, {{+}}] >_<
+
+bf_run program // >_<

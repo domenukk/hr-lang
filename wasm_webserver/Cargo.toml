@@ -1,0 +1,31 @@
+[package]
+name = "wasm_webserver"
+version = "0.1.0"
+edition = "2021"
+license = "MIT OR Apache-2.0"
+description = "WASI Preview 1 HTTP/1.1 webserver and client for HR-OS"
+default-run = "wasm_webserver"
+repository = "https://github.com/domenukk/hr-lang"
+publish = false
+
+[workspace]
+
+[lib]
+name = "wasm_webserver"
+path = "src/lib.rs"
+
+[[bin]]
+name = "wasm_webserver"
+path = "src/main.rs"
+
+[[bin]]
+name = "wasm_http_client"
+path = "src/bin/wasm_http_client.rs"
+
+[dependencies]
+
+[profile.release]
+panic = "abort"
+opt-level = "z"
+lto = "thin"
+codegen-units = 1

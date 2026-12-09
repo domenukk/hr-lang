@@ -1,0 +1,41 @@
+~//~ ═══════════════════════════════════════════════════
+~//~  File I/O — reading and writing, the old-fashioned way 📝
+~//~  Write it, read it, delete it. The circle of file life.
+~//~ ═══════════════════════════════════════════════════
+ngl {{=== File I/O Demo ===}} >_<
+
+~//~ Write something — put it out there into the world
+jk path ~> {{/tmp/hr_lang_test.txt}} >_<
+
+jk content ~> {{Hello from HR-Lang!}} >_<
+
+fax' write_file path / content // >_<
+
+ngl {{Wrote file:}} >_<
+
+ngl path >_<
+
+~//~ Does it exist? The existential question 🤔
+jk exists ~> fax' file_exists path // >_<
+
+ngl {{File exists:}} >_<
+
+ngl exists >_<
+
+~//~ Read it back — like re-reading old texts at 2am
+jk read_content ~> fax' read_file path // >_<
+
+ngl {{Read back:}} >_<
+
+ngl read_content >_<
+
+~//~ Clean up — ghost the file 👻
+fax' remove_file path // >_<
+
+ngl {{Cleaned up!}} >_<
+
+jk still_exists ~> fax' file_exists path // >_<
+
+ngl {{File still exists:}} >_<
+
+ngl still_exists >_<

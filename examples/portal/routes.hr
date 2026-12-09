@@ -1,0 +1,166 @@
+~//~ ═══════════════════════════════════════════════════
+~//~  HTTP Route Handlers 🚦
+~//~  Routes requests like HR routes complaints —
+~//~  slowly, and with questionable accuracy.
+~//~
+~//~  This file is loaded via `tax routes >_<`
+~//~  which registers everything under the `routes::`
+~//~  namespace automatically.
+~//~ ═══════════════════════════════════════════════════
+tax database >_<
+
+tax html >_<
+
+~//~ ── Handle: List All Employees ──────────────────
+~//~ GET /employees
+~//~ Shows the full roster. Because transparency
+~//~ is an HR core value (allegedly).
+out cook handle_list || ~> $_$ {uwu}
+    jk employees ~> database's list_employees // >_<
+    jk count ~> #employees >_<
+    ~//~ Build HTML cards for each employee
+    jk cards ~> {{}} >_<
+    jk i ~> 0 >_<
+    doomscroll i <3 count {uwu}
+        jk name ~> employees@i >_<
+        jk role ~> database's get_employee name // >_<
+        vibe role !_= {{}} {uwu}
+            cards ~> cards o_o (html's employee_card name / role //) >_<
+        {owo}
+        i ~> i +_+ 1 >_<
+    {owo}
+    jk page ~> html's employee_list_page cards / count // >_<
+    cooked format_response 200 / {{text/html}} / page // >_<
+{owo}
+
+~//~ ── Handle: Get Single Employee ─────────────────
+~//~ GET /employees/get/<name>
+~//~ Retrieves a specific employee's details.
+~//~ Like a performance review, but less terrifying.
+out cook handle_get |$_$ name| ~> $_$ {uwu}
+    jk role ~> database's get_employee name // >_<
+    vibe role =_= {{}} {uwu}
+        ~//~ Employee not found — they ghosted us
+        jk page ~> html's error_page 404 / {{Employee '}} o_o name o_o {{' not found. Did they escape?}} // >_<
+        cooked format_response 404 / {{text/html}} / page // >_<
+    {owo}
+    mid {uwu}
+        jk page ~> html's employee_detail_page name / role // >_<
+        cooked format_response 200 / {{text/html}} / page // >_<
+    {owo}
+{owo}
+
+~//~ ── Handle: Create Employee ─────────────────────
+~//~ GET /employees/create/<name>/<role>
+~//~ Creates a new employee. We use GET because
+~//~ proper REST is above HR's pay grade.
+out cook handle_create |$_$ name, $_$ role| ~> $_$ {uwu}
+    jk result ~> database's insert_employee name / role // >_<
+    vibe result's starts_with {{nice}} // {uwu}
+        ~//~ Successfully onboarded!
+        jk page ~> html's employee_detail_page name / role // >_<
+        cooked format_response 200 / {{text/html}} / page // >_<
+    {owo}
+    mid {uwu}
+        ~//~ Already exists
+        jk page ~> html's error_page 409 / {{Employee '}} o_o name o_o {{' already exists. No double-dipping on sign-on bonuses!}} // >_<
+        cooked format_response 409 / {{text/html}} / page // >_<
+    {owo}
+{owo}
+
+~//~ ── Handle: Delete (Terminate) Employee ─────────
+~//~ GET /employees/delete/<name>
+~//~ "Terminates" an employee. Nobody is truly
+~//~ deleted from HR's records. Nobody.
+out cook handle_delete |$_$ name| ~> $_$ {uwu}
+    jk result ~> database's delete_employee name // >_<
+    vibe result's starts_with {{nice}} // {uwu}
+        ~//~ Successfully terminated
+        jk page ~> html's employee_detail_page name / {{[TERMINATED]}} // >_<
+        cooked format_response 200 / {{text/html}} / page // >_<
+    {owo}
+    hold result's starts_with {{already}} // {uwu}
+        jk page ~> html's error_page 409 / name o_o {{ has already been terminated. You can't fire someone twice (despite what HR says).}} // >_<
+        cooked format_response 409 / {{text/html}} / page // >_<
+    {owo}
+    mid {uwu}
+        ~//~ Not found
+        jk page ~> html's error_page 404 / {{Employee '}} o_o name o_o {{' not found. Can't terminate a ghost!}} // >_<
+        cooked format_response 404 / {{text/html}} / page // >_<
+    {owo}
+{owo}
+
+~//~ ── Handle: Not Found ──────────────────────────
+~//~ The corporate 404. You've been ghosted by the server.
+out cook handle_not_found |$_$ path| ~> $_$ {uwu}
+    jk page ~> html's error_page 404 / {{The page '}} o_o path o_o {{' does not exist. Just like work-life balance.}} // >_<
+    cooked format_response 404 / {{text/html}} / page // >_<
+{owo}
+
+~//~ ── Handle: Home Page ──────────────────────────
+~//~ GET /
+~//~ The landing page. Low expectations, high CSS.
+out cook handle_home || ~> $_$ {uwu}
+    jk page ~> html's home_page // >_<
+    cooked format_response 200 / {{text/html}} / page // >_<
+{owo}
+
+~//~ ── Request Router ─────────────────────────────
+~//~ Dispatches a path to the correct handler.
+~//~ Like an HR org chart, but functional.
+out cook route |$_$ method, $_$ path| ~> $_$ {uwu}
+    ~//~ Only handle GET requests — we're a simple portal
+    vibe method !_= {{GET}} {uwu}
+        jk page ~> html's error_page 405 / {{Method '}} o_o method o_o {{' is not supported. We only do GET here. Like getting fired.}} // >_<
+        cooked format_response 405 / {{text/html}} / page // >_<
+    {owo}
+    ~//~ Route based on path
+    vibe_check path {uwu}
+        |> {{/}} => cooked handle_home // >_< xD
+        |> {{/employees}} => cooked handle_list // >_< xD
+        |> _ => {uwu}
+            ~//~ Parse dynamic routes by splitting the path
+            jk parts ~> path's split {{/}} // >_<
+            jk num_parts ~> #parts >_<
+            ~//~ /employees/get/<name> — 4 parts: ["", "employees", "get", "name"]
+            vibe num_parts =_= 4 {uwu}
+                jk segment1 ~> parts@1 >_<
+                jk action ~> parts@2 >_<
+                jk param ~> parts@3 >_<
+                vibe segment1 =_= {{employees}} {uwu}
+                    vibe_check action {uwu}
+                        |> {{get}} => cooked handle_get param // >_< xD
+                        |> {{delete}} => cooked handle_delete param // >_< xD
+                        |> _ => cooked handle_not_found path // >_< xD
+                    {owo}
+                {owo}
+                mid {uwu}
+                    cooked handle_not_found path // >_<
+                {owo}
+            {owo}
+            hold num_parts =_= 5 {uwu}
+                ~//~ /employees/create/<name>/<role> — 5 parts
+                jk segment1 ~> parts@1 >_<
+                jk action ~> parts@2 >_<
+                jk param1 ~> parts@3 >_<
+                jk param2 ~> parts@4 >_<
+                vibe segment1 =_= {{employees}} &&> action =_= {{create}} {uwu}
+                    cooked handle_create param1 / param2 // >_<
+                {owo}
+                mid {uwu}
+                    cooked handle_not_found path // >_<
+                {owo}
+            {owo}
+            mid {uwu}
+                cooked handle_not_found path // >_<
+            {owo}
+        {owo} xD
+    {owo}
+{owo}
+
+~//~ ── Format HTTP Response ────────────────────────
+~//~ Wraps content in a proper HTTP response.
+~//~ The one thing HR does by the book.
+out cook format_response |d-_-b status, $_$ content_type, $_$ payload| ~> $_$ {uwu}
+    cooked http's format_response status / content_type / payload // >_<
+{owo}

@@ -1,0 +1,21 @@
+~//~ ═══════════════════════════════════════════════════
+~//~  Factorial — because recursion is just commitment issues 🔄
+~//~  n! = n × (n-1) × ... × 1
+~//~  (cooked early if n <= 1, obviously)
+~//~ ═══════════════════════════════════════════════════
+cook factorial |d-_-b n| ~> d-_-b {uwu}
+    ~//~ Base case: know when to stop, unlike some people
+    vibe n <=3 1 {uwu}
+        cooked 1 >_<
+    {owo}
+    ~//~ The recursive magic — it calls itself, like drunk-texting your ex
+    cooked n *_* (factorial n -_- 1 //) >_<
+{owo}
+
+~//~ Let's see those numbers get big 📈
+ngl {{Factorial results:}} >_<
+
+grind i <-- 0..=10 {uwu}
+    jk result ~> factorial i // >_<
+    ngl result >_<
+{owo}

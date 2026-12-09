@@ -1,0 +1,31 @@
+[package]
+name = "hr-gcc-standalone"
+version = "0.1.0"
+edition = "2021"
+license = "MIT OR Apache-2.0"
+description = "Standalone GCC frontend and Motorola 68000 cross-compiler for HR-Lang."
+publish = false
+default-run = "hr-gcc"
+repository = "https://github.com/domenukk/hr-lang"
+readme = "README.md"
+
+[workspace]
+members = [".", "runtime", "deps/rustc-hash", "deps/colored"]
+
+[lib]
+name = "hr_lang"
+path = "src/lib.rs"
+
+[[bin]]
+name = "hr-gcc"
+path = "src/bin/hr-gcc.rs"
+
+[features]
+default = ["std"]
+std = []
+codegen = []
+
+[dependencies]
+rustc-hash = { path = "deps/rustc-hash" }
+colored = { path = "deps/colored" }
+hr-runtime = { package = "hr-gcc-runtime", path = "runtime", default-features = false }

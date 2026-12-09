@@ -1,0 +1,158 @@
+~//~ ═══════════════════════════════════════════════════════════
+~//~ chat_rooms.hr — Room management for HR-Chat 🏢
+~//~ Create, join, leave, list rooms — all the conference room drama
+~//~ Part of the HR-Chat Platform
+~//~ ═══════════════════════════════════════════════════════════
+~//~ ── Default room configuration ─────────────────────────────
+~//~ Returns the list of default room names that every new hire gets
+cook get_default_rooms || ~> [$_$] {uwu}
+    cooked [{{The Watercooler}}, {{Executive Lounge}}, {{The Complaint Box}}, {{Break Room}}, {{HR Announcements}}] >_<
+{owo}
+
+~//~ ── Room name validation ───────────────────────────────────
+~//~ Room names must be 2-50 characters, no empty rooms allowed
+cook is_valid_room_name |$_$ name| ~> vibes {uwu}
+    jk len ~> str's len name // >_<
+    vibe len <3 2 {uwu}
+        cooked nah >_<
+    {owo}
+    vibe len </3 50 {uwu}
+        cooked nah >_<
+    {owo}
+    cooked love >_<
+{owo}
+
+~//~ ── Room topic validation ──────────────────────────────────
+~//~ Topics should be descriptive but not a novel
+cook is_valid_topic |$_$ topic| ~> vibes {uwu}
+    jk len ~> str's len topic // >_<
+    vibe len </3 200 {uwu}
+        cooked nah >_<
+    {owo}
+    cooked love >_<
+{owo}
+
+~//~ ── Check if a room is a default room ──────────────────────
+~//~ Default rooms cannot be deleted
+cook is_default_room |$_$ name| ~> vibes {uwu}
+    vibe name =_= {{The Watercooler}} {uwu}
+        cooked love >_<
+    {owo}
+    vibe name =_= {{Executive Lounge}} {uwu}
+        cooked love >_<
+    {owo}
+    vibe name =_= {{The Complaint Box}} {uwu}
+        cooked love >_<
+    {owo}
+    vibe name =_= {{Break Room}} {uwu}
+        cooked love >_<
+    {owo}
+    vibe name =_= {{HR Announcements}} {uwu}
+        cooked love >_<
+    {owo}
+    cooked nah >_<
+{owo}
+
+~//~ ── Room access check ──────────────────────────────────────
+~//~ Some rooms have role-based access restrictions
+cook can_access_room |$_$ room_name, $_$ user_role| ~> vibes {uwu}
+    ~//~ Executive Lounge requires Manager or HR
+    vibe room_name =_= {{Executive Lounge}} {uwu}
+        vibe user_role =_= {{Manager}} {uwu}
+            cooked love >_<
+        {owo}
+        vibe user_role =_= {{HR}} {uwu}
+            cooked love >_<
+        {owo}
+        cooked nah >_<
+    {owo}
+    ~//~ HR Announcements — everyone can view, only HR can post
+    ~//~ (posting is handled separately)
+    cooked love >_<
+{owo}
+
+~//~ ── Room description generator ─────────────────────────────
+~//~ Generates a corporate-speak description for a room
+cook generate_room_description |$_$ room_name| ~> $_$ {uwu}
+    vibe room_name =_= {{The Watercooler}} {uwu}
+        cooked {{General chit-chat and gossip — what happens here stays here (until HR finds out)}} >_<
+    {owo}
+    vibe room_name =_= {{Executive Lounge}} {uwu}
+        cooked {{For managers and above — no interns allowed, no exceptions}} >_<
+    {owo}
+    vibe room_name =_= {{The Complaint Box}} {uwu}
+        cooked {{Submit your grievances here — HR is definitely watching}} >_<
+    {owo}
+    vibe room_name =_= {{Break Room}} {uwu}
+        cooked {{Lunch plans, snack reviews, and microwave etiquette discussions}} >_<
+    {owo}
+    vibe room_name =_= {{HR Announcements}} {uwu}
+        cooked {{Official HR communications — compliance is not optional}} >_<
+    {owo}
+    cooked {{A custom room for custom conversations}} >_<
+{owo}
+
+~//~ ── Format room listing ────────────────────────────────────
+~//~ Prints a nicely formatted room directory
+cook format_room_listing |[$_$] rooms| {uwu}
+    ngl {{╔════════════════════════════════════════════╗}} >_<
+    ngl {{║        🏢 CONFERENCE ROOM DIRECTORY        ║}} >_<
+    ngl {{╠════════════════════════════════════════════╣}} >_<
+    jk i ~> 0 >_<
+    jk count ~> #rooms >_<
+    doomscroll i <3 count {uwu}
+        jk room ~> rooms@i >_<
+        jk desc ~> generate_room_description room // >_<
+        jk num ~> i +_+ 1 >_<
+        jk num_str ~> num ~~~> $_$ >_<
+        ngl {{║ }} o_o num_str o_o {{. }} o_o room >_<
+        ngl {{║    }} o_o desc >_<
+        ngl {{╟────────────────────────────────────────────╢}} >_<
+        i ~> i +_+ 1 >_<
+    {owo}
+    ngl {{╚════════════════════════════════════════════╝}} >_<
+{owo}
+
+~//~ ── Room join message ──────────────────────────────────────
+~//~ Returns the announcement when someone joins a room
+cook room_join_message |$_$ username, $_$ room_name| ~> $_$ {uwu}
+    vibe room_name =_= {{Executive Lounge}} {uwu}
+        cooked {{🎩 }} o_o username o_o {{ has entered the Executive Lounge. Please adjust your language accordingly.}} >_<
+    {owo}
+    vibe room_name =_= {{The Complaint Box}} {uwu}
+        cooked {{📋 }} o_o username o_o {{ has entered The Complaint Box. Your grievance has been logged.}} >_<
+    {owo}
+    cooked {{👋 }} o_o username o_o {{ has joined }} o_o room_name o_o {{. Welcome!}} >_<
+{owo}
+
+~//~ ── Room leave message ─────────────────────────────────────
+~//~ Returns the announcement when someone leaves a room
+cook room_leave_message |$_$ username, $_$ room_name| ~> $_$ {uwu}
+    vibe room_name =_= {{Executive Lounge}} {uwu}
+        cooked {{🎩 }} o_o username o_o {{ has departed the Executive Lounge. Resume gossiping.}} >_<
+    {owo}
+    cooked {{👋 }} o_o username o_o {{ has left }} o_o room_name o_o {{. They'll be missed (maybe).}} >_<
+{owo}
+
+~//~ ── Test: Room management ──────────────────────────────────
+cook test_rooms || {uwu}
+    ngl {{── Testing Room Management ──}} >_<
+    jk rooms ~> get_default_rooms // >_<
+    ngl {{Default rooms:}} >_<
+    format_room_listing rooms // >_<
+    ngl {{Validation tests:}} >_<
+    jk valid ~> is_valid_room_name {{Good Room}} // >_<
+    ngl {{  'Good Room' valid: }} o_o valid ~~~> $_$ >_<
+    jk invalid ~> is_valid_room_name {{X}} // >_<
+    ngl {{  'X' valid: }} o_o invalid ~~~> $_$ >_<
+    jk default ~> is_default_room {{The Watercooler}} // >_<
+    ngl {{  'The Watercooler' is default: }} o_o default ~~~> $_$ >_<
+    jk custom ~> is_default_room {{My Room}} // >_<
+    ngl {{  'My Room' is default: }} o_o custom ~~~> $_$ >_<
+    jk join_msg ~> room_join_message {{Alice}} / {{The Complaint Box}} // >_<
+    ngl join_msg >_<
+    jk leave_msg ~> room_leave_message {{Bob}} / {{Executive Lounge}} // >_<
+    ngl leave_msg >_<
+{owo}
+
+test_rooms // >_<

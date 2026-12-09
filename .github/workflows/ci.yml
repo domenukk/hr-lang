@@ -1,0 +1,214 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+  PYTHONDONTWRITEBYTECODE: "1"
+  RUST_TEST_THREADS: "2"
+
+defaults:
+  run:
+    working-directory: hr-lang
+
+jobs:
+  hygiene-and-format:
+    name: Hygiene, Formatting, VS Code & Site
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          path: hr-lang
+      - uses: ./hr-lang/.github/actions/checkout-cit
+      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
+        with:
+          components: rustfmt
+          targets: wasm32-unknown-unknown
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: "22"
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: |
+            hr-lang -> target
+      - name: Install shellcheck
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends shellcheck
+      - name: Check Rust formatting across workspace and standalone crates
+        run: |
+          cargo fmt --all -- --check
+          cargo fmt --manifest-path crates/hr-gcc/Cargo.toml --all -- --check
+          for manifest in \
+            hr-frontend/Cargo.toml \
+            hr-codegen-cl/Cargo.toml \
+            hr_wasm/Cargo.toml \
+            fuzz/Cargo.toml \
+            examples/after-hours/Cargo.toml \
+            examples/hr-crate/Cargo.toml \
+            examples/embed-demo/Cargo.toml \
+            test_wasm/Cargo.toml \
+            wasm_test_bin/Cargo.toml \
+            wasm_webserver/Cargo.toml; do
+            cargo fmt --manifest-path "$manifest" -- --check
+          done
+      - name: Run repository hygiene gate
+        run: |
+          python3 -B scripts/lint_hygiene.py --self-test
+          python3 -B scripts/lint_hygiene.py
+      - name: Verify VS Code extension (.vsix) and static site playground build
+        run: |
+          (
+            cd editors/vscode
+            npm ci --ignore-scripts --no-audit --no-fund
+            npm run compile
+            ./node_modules/.bin/vsce package --no-dependencies --skip-license -o /tmp/hrlang_ci_ext.vsix
+          )
+          test -s /tmp/hrlang_ci_ext.vsix && rm -f /tmp/hrlang_ci_ext.vsix
+          ./editors/vscode/node_modules/.bin/tsc --noEmit -p site/tsconfig.json
+          python3 -B site/build_site.py --out-dir dist/site
+          test -s dist/site/index.html
+          test -s dist/site/playground.js
+          test -s dist/site/catalog.js
+          test -s dist/site/hr_frontend.wasm
+          HR_PG_USE_HTTP=1 python3 -B site/test_playground_e2e.py -v
+
+  hr-lang-standalone:
+    name: HR-Lang Standalone (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-14]
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          path: hr-lang
+      - uses: ./hr-lang/.github/actions/checkout-cit
+      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
+        with:
+          components: clippy
+          targets: wasm32-unknown-unknown
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: "22"
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: |
+            hr-lang -> target
+      - name: Build and test full standalone HR-Lang suite (no LLVM, no libgccjit)
+        run: |
+          cargo check --locked --lib --bins --no-default-features --features std,templates-std
+          cargo test --locked --no-default-features --features std,templates-std -- --test-threads=2
+      - name: Clippy and test CIT W^X Tier-1 JIT (no LLVM)
+        run: |
+          cargo clippy --locked --lib --bins --features cit-jit -- -D warnings
+          cargo test --locked --lib --features cit-jit jit:: -- --test-threads=2
+      - name: Clippy and test HR-Lang workspace (interpreter, checker, unified MIR Wasm, LSP)
+        run: |
+          cargo clippy --locked --workspace --all-targets --features lsp -- -D warnings
+          cargo test --locked --workspace --lib --bins --features lsp -- --test-threads=2
+          cargo test --locked --features lsp \
+            --test lexer_tests \
+            --test parser_tests \
+            --test type_tests \
+            --test consent_tests \
+            --test borrow_checker_cfg_tests \
+            --test borrow_checker_e2e_tests \
+            --test borrow_checker_regression_m1_iter2_tests \
+            --test lsp_tests -- --test-threads=2
+      - name: Type-check and borrow-check all standalone .hr programs
+        run: |
+          cargo build --locked --bin hr-lang
+          python3 -B -c '
+          import pathlib, subprocess, sys
+          failed = []
+          for root in ("examples", "projects", "megadrive/tests"):
+              for p in sorted(pathlib.Path(root).rglob("*.hr")):
+                  res = subprocess.run(["./target/debug/hr-lang", "check", str(p)], capture_output=True, text=True)
+                  if res.returncode != 0:
+                      failed.append((str(p), (res.stderr or res.stdout).strip()))
+          if failed:
+              for path, msg in failed:
+                  sys.stderr.write(f"FAIL {path}: {msg}\n")
+              sys.exit(1)
+          '
+      - name: Test hr-frontend (host + wasm32), hr-codegen-cl, examples, and fuzz lib
+        run: |
+          cargo clippy --locked --manifest-path hr-frontend/Cargo.toml --all-targets -- -D warnings
+          cargo test --locked --manifest-path hr-frontend/Cargo.toml -- --test-threads=2
+          cargo rustc --locked --lib --crate-type cdylib --manifest-path hr-frontend/Cargo.toml \
+            --target wasm32-unknown-unknown --release
+          cargo clippy --manifest-path hr-codegen-cl/Cargo.toml --all-targets -- -D warnings
+          cargo test --manifest-path hr-codegen-cl/Cargo.toml -- --test-threads=2
+          cargo test --manifest-path examples/embed-demo/Cargo.toml -- --test-threads=2
+          cargo test --manifest-path examples/hr-crate/Cargo.toml -- --test-threads=2
+          cargo clippy --manifest-path fuzz/Cargo.toml --all-targets -- -D warnings
+          cargo test --manifest-path fuzz/Cargo.toml --lib -- --test-threads=2
+
+  hr-lang-llvm-and-wasi:
+    name: HR-Lang LLVM 18, GCC, Docs & WASI
+    runs-on: ubuntu-24.04
+    env:
+      LLVM_SYS_180_PREFIX: /usr/lib/llvm-18
+      HR_REQUIRE_GCCJIT: "1"
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          path: hr-lang
+      - uses: ./hr-lang/.github/actions/checkout-cit
+      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
+        with:
+          components: clippy
+          targets: wasm32-wasip1
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: "22"
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: |
+            hr-lang -> target
+      - name: Install LLVM 18 and libgccjit
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            llvm-18 llvm-18-dev libpolly-18-dev lld-18 libzstd-dev zlib1g-dev \
+            libgccjit-13-dev
+      - name: Clippy, Rustdoc, Doctests & Crate Packaging
+        run: |
+          cargo clippy --locked --workspace --all-targets --features codegen,lsp -- -D warnings
+          cargo clippy --manifest-path crates/hr-gcc/Cargo.toml --all-targets -- -D warnings
+          RUSTDOCFLAGS="-D warnings" cargo doc --locked --workspace --no-deps --features codegen,lsp
+          cargo test --locked --doc --workspace --features codegen,lsp
+          for pkg in hr-lang hr-runtime hr-embed hr-macros libhr_common; do
+            pkg_files="$(cargo package --list -p "$pkg")"
+            printf '%s\n' "$pkg_files" | grep -qx "LICENSE-MIT"
+            printf '%s\n' "$pkg_files" | grep -qx "LICENSE-APACHE"
+            printf '%s\n' "$pkg_files" | grep -qx "README.md"
+          done
+          hr_lang_files="$(cargo package --list -p hr-lang)"
+          printf '%s\n' "$hr_lang_files" | grep -qx "Cargo.lock"
+          cargo package -p hr-runtime -p libhr_common
+          cargo package --no-verify --exclude-lockfile -p hr-lang -p hr-embed -p hr-macros
+          cargo test --manifest-path examples/after-hours/Cargo.toml -- --test-threads=2
+      - name: Run cross-target parity, spec parity, hr-gcc, codegen, and workspace integration suites
+        run: |
+          cargo build --locked -p hr-runtime
+          cargo test --locked --workspace --lib --bins --features codegen,lsp -- --test-threads=2
+          cargo test --manifest-path crates/hr-gcc/Cargo.toml -- --test-threads=2
+          cargo test --locked --tests --features codegen,lsp -- --skip e2e_compiled --test-threads=2
+          cargo test --locked --features codegen --test e2e_compiled_test -- --test-threads=1
+      - name: Test hr_wasm Cranelift JIT & WASI loopback suite
+        run: |
+          cargo build --manifest-path wasm_test_bin/Cargo.toml --release --target wasm32-wasip1
+          cargo build --manifest-path wasm_webserver/Cargo.toml --release --target wasm32-wasip1
+          cargo clippy --manifest-path hr_wasm/Cargo.toml --all-targets -- -D warnings
+          cargo test --manifest-path hr_wasm/Cargo.toml -- --test-threads=2

@@ -1,0 +1,63 @@
+~//~ ═══════════════════════════════════════════════════
+~//~  The Daily Standup Simulator 🧍‍♂️🧍‍♀️🧍
+~//~  "What did you do yesterday?" "Existed. Next."
+~//~  Generating corporate BS so you don't have to
+~//~ ═══════════════════════════════════════════════════
+~//~ The holy trinity of standup answers
+cook get_yesterdays || ~> [$_$] {uwu}
+    jk items ~> [{{Aligned cross-functional synergies}}, {{Circled back on the circle-back}}, {{Had a meeting about the next meeting}}, {{Unblocked myself by blocking someone else}}, {{Refactored my calendar invites}}] >_<
+    cooked items >_<
+{owo}
+
+cook get_todays || ~> [$_$] {uwu}
+    jk items ~> [{{Leverage AI to leverage more AI}}, {{Sprint planning for the sprint planning sprint}}, {{Touch base with all the bases}}, {{Sync up my syncs}}, {{Pivot the pivot strategy}}] >_<
+    cooked items >_<
+{owo}
+
+cook get_blockers || ~> [$_$] {uwu}
+    jk items ~> [{{Too many standups blocking my actual work}}, {{Can't find the Zoom link for the Zoom link}}, {{Waiting on alignment to align}}, {{My calendar is a war crime}}, {{Existential dread (non-blocking)}}] >_<
+    cooked items >_<
+{owo}
+
+~//~ Generate a standup for one brave soul
+cook give_standup |$_$ name, d-_-b idx| {uwu}
+    jk yesterdays ~> get_yesterdays // >_<
+    jk todays ~> get_todays // >_<
+    jk blockers ~> get_blockers // >_<
+    ngl {{─────────────────────────────────}} >_<
+    ngl {{👤 }} o_o name >_<
+    ngl {{─────────────────────────────────}} >_<
+    ~//~ pick an answer based on index — very scientific
+    jk yi ~> idx %_% #yesterdays >_<
+    jk ti ~> (idx +_+ 2) %_% #todays >_<
+    jk bi ~> (idx +_+ 1) %_% #blockers >_<
+    ngl {{  Yesterday: }} o_o yesterdays@yi >_<
+    ngl {{  Today:     }} o_o todays@ti >_<
+    ngl {{  Blockers:  }} o_o blockers@bi >_<
+    ngl {{}} >_<
+{owo}
+
+~//~ the main event — 15 minutes that could've been a Slack message
+cook main || {uwu}
+    ngl {{════════════════════════════════════}} >_<
+    ngl {{ 🧍 DAILY STANDUP — Day 847 of Agile}} >_<
+    ngl {{ ⏰ This will only take 15 minutes}} >_<
+    ngl {{    (narrator: it did not)}} >_<
+    ngl {{════════════════════════════════════}} >_<
+    ngl {{}} >_<
+    jk team ~> [{{Chad from Backend}}, {{Karen from Product}}, {{Intern #47}}] >_<
+    ~//~ grind through the team like we grind through sprints
+    jk i ~> 0 >_<
+    grind name <-- team {uwu}
+        give_standup name / i // >_<
+        i ~> i +_+ 1 >_<
+    {owo}
+    ngl {{════════════════════════════════════}} >_<
+    ngl {{ ✅ Standup complete!}} >_<
+    ngl {{ 📊 Time elapsed: 47 minutes}} >_<
+    ngl {{ 🗓️  Next standup: tomorrow (and forever)}} >_<
+    ngl {{════════════════════════════════════}} >_<
+{owo}
+
+~//~ let's circle back on this standup real quick
+main // >_<

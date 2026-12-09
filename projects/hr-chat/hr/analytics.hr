@@ -1,0 +1,156 @@
+~//~ ═══════════════════════════════════════════════════════════
+~//~ analytics.hr — Chat analytics and reporting 📊
+~//~ Because management needs charts for everything
+~//~ Part of the HR-Chat Platform
+~//~ ═══════════════════════════════════════════════════════════
+~//~ ── Format activity report header ─────────────────────────
+~//~ Creates a header for analytics reports
+cook format_report_header |$_$ title| ~> $_$ {uwu}
+    jk border ~> {{╔══════════════════════════════════════════╗}} >_<
+    jk footer ~> {{╚══════════════════════════════════════════╝}} >_<
+    jk header ~> border o_o {{\n}} >_<
+    header ~> header o_o {{║  📊 }} o_o title o_o {{\n}} >_<
+    header ~> header o_o footer >_<
+    cooked header >_<
+{owo}
+
+~//~ ── Calculate engagement rate ─────────────────────────────
+~//~ Messages per user as a simple engagement metric
+cook calculate_engagement |d-_-b total_messages, d-_-b total_users| ~> d-_-b {uwu}
+    vibe total_users =_= 0 {uwu}
+        cooked 0 >_<
+    {owo}
+    jk rate ~> total_messages /_/ total_users >_<
+    cooked rate >_<
+{owo}
+
+~//~ ── Format engagement summary ─────────────────────────────
+~//~ Pretty display of engagement metrics
+cook format_engagement |d-_-b msgs, d-_-b users, d-_-b rooms| ~> $_$ {uwu}
+    jk msgs_str ~> msgs ~~~> $_$ >_<
+    jk users_str ~> users ~~~> $_$ >_<
+    jk rooms_str ~> rooms ~~~> $_$ >_<
+    jk engagement ~> calculate_engagement msgs / users // >_<
+    jk eng_str ~> engagement ~~~> $_$ >_<
+    jk report ~> {{📊 Engagement Summary\n}} >_<
+    report ~> report o_o {{═══════════════════════════════════════\n}} >_<
+    report ~> report o_o {{  📨 Total Messages:  }} o_o msgs_str o_o {{\n}} >_<
+    report ~> report o_o {{  👥 Active Users:    }} o_o users_str o_o {{\n}} >_<
+    report ~> report o_o {{  🏢 Active Rooms:    }} o_o rooms_str o_o {{\n}} >_<
+    report ~> report o_o {{  📈 Msgs/User:       }} o_o eng_str o_o {{\n}} >_<
+    report ~> report o_o {{═══════════════════════════════════════}} >_<
+    cooked report >_<
+{owo}
+
+~//~ ── Format user activity ──────────────────────────────────
+~//~ Activity display for a single user
+cook format_user_activity |$_$ username, d-_-b msg_count, d-_-b reaction_count| ~> $_$ {uwu}
+    jk msg_str ~> msg_count ~~~> $_$ >_<
+    jk react_str ~> reaction_count ~~~> $_$ >_<
+    cooked {{  👤 }} o_o username o_o {{ — }} o_o msg_str o_o {{ msgs, }} o_o react_str o_o {{ reactions}} >_<
+{owo}
+
+~//~ ── Format room activity ──────────────────────────────────
+~//~ Activity display for a single room
+cook format_room_activity |$_$ room_name, d-_-b msg_count, d-_-b member_count| ~> $_$ {uwu}
+    jk msg_str ~> msg_count ~~~> $_$ >_<
+    jk member_str ~> member_count ~~~> $_$ >_<
+    cooked {{  🏢 }} o_o room_name o_o {{ — }} o_o msg_str o_o {{ msgs, }} o_o member_str o_o {{ members}} >_<
+{owo}
+
+~//~ ── Activity bar chart ────────────────────────────────────
+~//~ Generates a simple text-based bar chart
+cook generate_bar |d-_-b value, d-_-b max_val| ~> $_$ {uwu}
+    vibe max_val =_= 0 {uwu}
+        cooked {{}} >_<
+    {owo}
+    jk bar_len ~> value *_* 20 /_/ max_val >_<
+    jk bar ~> {{}} >_<
+    jk i ~> 0 >_<
+    doomscroll i <3 bar_len {uwu}
+        bar ~> bar o_o {{█}} >_<
+        i ~> i +_+ 1 >_<
+    {owo}
+    cooked bar >_<
+{owo}
+
+~//~ ── Format top users chart ────────────────────────────────
+~//~ Shows top users with bar charts
+cook format_top_users |[$_$] names, [d-_-b] counts| ~> $_$ {uwu}
+    jk chart ~> {{📊 Top Active Users\n}} >_<
+    chart ~> chart o_o {{───────────────────────────────\n}} >_<
+    ~//~ Find max for scaling
+    jk max_count ~> 0 >_<
+    jk j ~> 0 >_<
+    jk num ~> #counts >_<
+    doomscroll j <3 num {uwu}
+        jk c ~> counts@j >_<
+        vibe c </3 max_count {uwu}
+            max_count ~> c >_<
+        {owo}
+        j ~> j +_+ 1 >_<
+    {owo}
+    jk i ~> 0 >_<
+    doomscroll i <3 num {uwu}
+        jk name ~> names@i >_<
+        jk count ~> counts@i >_<
+        jk count_str ~> count ~~~> $_$ >_<
+        jk bar ~> generate_bar count / max_count // >_<
+        chart ~> chart o_o {{  }} o_o name o_o {{ }} o_o bar o_o {{ }} o_o count_str o_o {{\n}} >_<
+        i ~> i +_+ 1 >_<
+    {owo}
+    chart ~> chart o_o {{───────────────────────────────}} >_<
+    cooked chart >_<
+{owo}
+
+~//~ ── Moderation report ─────────────────────────────────────
+~//~ Summary of moderation actions
+cook format_moderation_report |d-_-b warnings, d-_-b deletions, d-_-b bans| ~> $_$ {uwu}
+    jk warn_str ~> warnings ~~~> $_$ >_<
+    jk del_str ~> deletions ~~~> $_$ >_<
+    jk ban_str ~> bans ~~~> $_$ >_<
+    jk report ~> {{🚫 Moderation Report\n}} >_<
+    report ~> report o_o {{═══════════════════════════════════════\n}} >_<
+    report ~> report o_o {{  ⚠️  Warnings issued:   }} o_o warn_str o_o {{\n}} >_<
+    report ~> report o_o {{  🗑️  Messages deleted:  }} o_o del_str o_o {{\n}} >_<
+    report ~> report o_o {{  🔨 Users banned:       }} o_o ban_str o_o {{\n}} >_<
+    report ~> report o_o {{═══════════════════════════════════════}} >_<
+    cooked report >_<
+{owo}
+
+~//~ ── Health check report ───────────────────────────────────
+~//~ System health status
+cook format_health_check |d-_-b uptime_mins, d-_-b active_conns| ~> $_$ {uwu}
+    jk up_str ~> uptime_mins ~~~> $_$ >_<
+    jk conn_str ~> active_conns ~~~> $_$ >_<
+    jk report ~> {{💚 System Health Check\n}} >_<
+    report ~> report o_o {{  ⏱️  Uptime: }} o_o up_str o_o {{ minutes\n}} >_<
+    report ~> report o_o {{  🔌 Active connections: }} o_o conn_str >_<
+    cooked report >_<
+{owo}
+
+~//~ ── Test: Analytics ───────────────────────────────────────
+cook test_analytics || {uwu}
+    ngl {{── Testing Analytics ──}} >_<
+    jk header ~> format_report_header {{Weekly Activity Report}} // >_<
+    ngl header >_<
+    ngl {{}} >_<
+    jk engagement ~> format_engagement 450 / 15 / 8 // >_<
+    ngl engagement >_<
+    ngl {{}} >_<
+    jk user_act ~> format_user_activity {{Alice}} / 52 / 120 // >_<
+    ngl user_act >_<
+    jk room_act ~> format_room_activity {{The Watercooler}} / 230 / 12 // >_<
+    ngl room_act >_<
+    ngl {{}} >_<
+    jk chart ~> format_top_users [{{Alice}}, {{Bob}}, {{Carol}}, {{Dave}}] / [52, 38, 25, 10] // >_<
+    ngl chart >_<
+    ngl {{}} >_<
+    jk mod_report ~> format_moderation_report 5 / 3 / 0 // >_<
+    ngl mod_report >_<
+    ngl {{}} >_<
+    jk health ~> format_health_check 1440 / 42 // >_<
+    ngl health >_<
+{owo}
+
+test_analytics // >_<

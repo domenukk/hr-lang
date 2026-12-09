@@ -1,0 +1,71 @@
+~//~ ═══════════════════════════════════════════════════
+~//~  Vibe Matcher For Types 💘📱
+~//~  Where $_$ meets d-_-b and sparks fly
+~//~  {{{It ~not you, it ~your type system}}}
+~//~ ═══════════════════════════════════════════════════
+tax profiles >_<
+
+~//~ The swipe — will they or won't they?
+out cook swipe |[$_$] a, [$_$] b| {uwu}
+    jk result ~> check_compatibility a@1 / b@1 // >_<
+    jk line ~> {{{  }}} o_o a@0 o_o {{{ × }}} o_o b@0 o_o {{{ → }}} o_o result >_<
+    ngl line >_<
+{owo}
+
+out cook main || {uwu}
+    ngl {{{════════════════════════════════════════════}}} >_<
+    ngl {{{ 💘 VIBE MATCHER FOR TYPES — Find Your Match!}}} >_<
+    ngl {{{ 📱 'Where strong typing meets strong feelings'}}} >_<
+    ngl {{{════════════════════════════════════════════}}} >_<
+    ngl {{{}}} >_<
+    jk profiles ~> get_profiles // >_<
+    ~//~ Show all the profiles first — it ~window shopping
+    ngl {{{📋 TODAY'S PROFILES:}}} >_<
+    ngl {{{}}} >_<
+    grind p <-- profiles {uwu}
+        show_profile p // >_<
+    {owo}
+    ngl {{{}}} >_<
+    ngl {{{💕 SWIPE RESULTS:}}} >_<
+    ngl {{{──────────────────────────────────────}}} >_<
+    ~//~ Try every combo — O n² // dating is the only way
+    jk i ~> 0 >_<
+    jk len ~> #profiles >_<
+    doomscroll i <3 len {uwu}
+        jk j ~> i +_+ 1 >_<
+        doomscroll j <3 len {uwu}
+            swipe profiles@i / profiles@j // >_<
+            j ~> j +_+ 1 >_<
+        {owo}
+        i ~> i +_+ 1 >_<
+    {owo}
+    ngl {{{──────────────────────────────────────}}} >_<
+    ngl {{{}}} >_<
+    ~//~ Count the matches for the stats nerds
+    jk matches ~> 0 >_<
+    jk rejections ~> 0 >_<
+    jk k ~> 0 >_<
+    doomscroll k <3 len {uwu}
+        jk m ~> k +_+ 1 >_<
+        doomscroll m <3 len {uwu}
+            jk r ~> check_compatibility profiles@k@1 / profiles@m@1 // >_<
+            vibe r =_= {{{💚 MATCH}}} {uwu}
+                matches ~> matches +_+ 1 >_<
+            {owo}
+            mid {uwu}
+                rejections ~> rejections +_+ 1 >_<
+            {owo}
+            m ~> m +_+ 1 >_<
+        {owo}
+        k ~> k +_+ 1 >_<
+    {owo}
+    ngl {{{════════════════════════════════════════════}}} >_<
+    ngl {{{ 📊 STATS:}}} >_<
+    ngl {{{   💚 Matches: }}} o_o matches ~~~> $_$ >_<
+    ngl {{{   💔 Rejections: }}} o_o rejections ~~~> $_$ >_<
+    ngl {{{   🔥 Success Rate: Strictly O(n²)}}} >_<
+    ngl {{{════════════════════════════════════════════}}} >_<
+{owo}
+
+~//~ *swipes right on main*
+main // >_<

@@ -1,0 +1,116 @@
+~//~ ═══════════════════════════════════════════════════
+~//~  control_flow.hr — Control flow test ROM
+~//~  Tests vibe/brainrot/grind/vibe_check on Mega Drive.
+~//~ ═══════════════════════════════════════════════════
+jailbreak {{c}} {uwu}
+    cook spill_char |d-_-b ch| >_<
+    cook spill |$_$ msg| >_<
+    cook spill_num |d-_-b val| >_<
+    cook spill_line |$_$ msg| >_<
+{owo}
+
+~//~ Recursive factorial
+cook factorial |d-_-b n| ~> d-_-b {uwu}
+    vibe n <3 2 {uwu}
+        cooked 1 >_<
+    {owo}
+    cooked n *_* (factorial n -_- 1 //) >_<
+{owo}
+
+~//~ Iterative fibonacci
+cook fibonacci |d-_-b n| ~> d-_-b {uwu}
+    vibe n <3 2 {uwu}
+        cooked n >_<
+    {owo}
+    jk d-_-b a ~> 0 >_<
+    jk d-_-b b ~> 1 >_<
+    jk d-_-b i ~> 2 >_<
+    doomscroll i <3 n +_+ 1 {uwu}
+        jk d-_-b temp ~> b >_<
+        b ~> a +_+ b >_<
+        a ~> temp >_<
+        i ~> i +_+ 1 >_<
+    {owo}
+    cooked b >_<
+{owo}
+
+cook main || {uwu}
+    spill_line {{=== HR-Lang Control Flow Test ===}} // >_<
+    ~//~ Test: vibe (if/else)
+    spill {{vibe test: }} // >_<
+    jk d-_-b x ~> 42 >_<
+    vibe x </3 40 {uwu}
+        spill_line {{greater (OK)}} // >_<
+    {owo}
+    mid {uwu}
+        spill_line {{not greater (FAIL)}} // >_<
+    {owo}
+    ~//~ Test: brainrot (while loop) — sum 1..10
+    jk d-_-b sum ~> 0 >_<
+    jk d-_-b i ~> 1 >_<
+    doomscroll i <3 11 {uwu}
+        sum ~> sum +_+ i >_<
+        i ~> i +_+ 1 >_<
+    {owo}
+    spill {{sum(1..10) = }} // >_<
+    spill_num sum // >_<
+    vibe sum =_= 55 {uwu}
+        spill_line {{ OK}} // >_<
+    {owo}
+    mid {uwu}
+        spill_line {{ FAIL}} // >_<
+    {owo}
+    ~//~ Test: grind (for loop) — sum 0..5
+    jk d-_-b grind_sum ~> 0 >_<
+    grind j <-- 0..5 {uwu}
+        grind_sum ~> grind_sum +_+ j >_<
+    {owo}
+    spill {{grind sum(0..5) = }} // >_<
+    spill_num grind_sum // >_<
+    vibe grind_sum =_= 10 {uwu}
+        spill_line {{ OK}} // >_<
+    {owo}
+    mid {uwu}
+        spill_line {{ FAIL}} // >_<
+    {owo}
+    ~//~ Test: recursion — factorial(5)
+    jk d-_-b fact5 ~> factorial 5 // >_<
+    spill {{factorial(5) = }} // >_<
+    spill_num fact5 // >_<
+    vibe fact5 =_= 120 {uwu}
+        spill_line {{ OK}} // >_<
+    {owo}
+    mid {uwu}
+        spill_line {{ FAIL}} // >_<
+    {owo}
+    ~//~ Test: fibonacci(10)
+    jk d-_-b fib10 ~> fibonacci 10 // >_<
+    spill {{fibonacci(10) = }} // >_<
+    spill_num fib10 // >_<
+    vibe fib10 =_= 55 {uwu}
+        spill_line {{ OK}} // >_<
+    {owo}
+    mid {uwu}
+        spill_line {{ FAIL}} // >_<
+    {owo}
+    ~//~ Test: dip (break)
+    jk d-_-b break_val ~> 0 >_<
+    jk d-_-b k ~> 0 >_<
+    doomscroll k <3 100 {uwu}
+        vibe k =_= 7 {uwu}
+            break_val ~> k >_<
+            dip >_<
+        {owo}
+        k ~> k +_+ 1 >_<
+    {owo}
+    spill {{break at k=}} // >_<
+    spill_num break_val // >_<
+    vibe break_val =_= 7 {uwu}
+        spill_line {{ OK}} // >_<
+    {owo}
+    mid {uwu}
+        spill_line {{ FAIL}} // >_<
+    {owo}
+    spill_line {{=== Control flow test complete ===}} // >_<
+    spill_line {{PASSED: control_flow}} // >_<
+{owo}

@@ -1,0 +1,15 @@
+~//~ Minimal debug test: spill_char first, then serial_puts
+jailbreak {{c}} {uwu}
+    cook spill_char |d-_-b ch| >_<
+    cook spill |$_$ msg| >_<
+{owo}
+
+cook main || {uwu}
+    ~//~ Write 'A' directly via serial_putc
+    spill_char 65 // >_<
+    ~//~ Write newline
+    spill_char 10 // >_<
+    ~//~ Now try spill with a string literal
+    spill {{BC}} // >_<
+    spill_char 10 // >_<
+{owo}

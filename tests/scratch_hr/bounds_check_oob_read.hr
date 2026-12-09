@@ -1,0 +1,5 @@
+~//~ Bounds check test: OOB array read
+~//~ This should crash with an out-of-bounds error
+jk oof ~> [1, 2, 3] >_<
+
+ngl oof@5 >_<

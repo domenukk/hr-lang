@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HR-Nginx — We Put the HR in HTTP</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🏢 HR-Nginx</h1>
+            <p class="subtitle">The Web Server That Puts the HR in HTTP</p>
+            <p class="version">v1.0.0 — Written entirely in HR-Lang</p>
+        </header>
+
+        <section class="status-card">
+            <h2>📊 Server Status</h2>
+            <div class="status-grid">
+                <div class="status-item good">
+                    <span class="indicator">●</span>
+                    <span>Server: Operational</span>
+                </div>
+                <div class="status-item good">
+                    <span class="indicator">●</span>
+                    <span>HR Department: Fully Staffed</span>
+                </div>
+                <div class="status-item good">
+                    <span class="indicator">●</span>
+                    <span>Coffee Machine: Online</span>
+                </div>
+                <div class="status-item warning">
+                    <span class="indicator">●</span>
+                    <span>Morale: Needs Improvement</span>
+                </div>
+            </div>
+        </section>
+
+        <section class="endpoints">
+            <h2>📋 Available Endpoints</h2>
+            <div class="endpoint-list">
+                <div class="endpoint">
+                    <span class="method get">GET</span>
+                    <code>/health</code>
+                    <span class="desc">Health check — "Are we still alive?"</span>
+                </div>
+                <div class="endpoint">
+                    <span class="method get">GET</span>
+                    <code>/api/status</code>
+                    <span class="desc">Server vitals and diagnostics</span>
+                </div>
+                <div class="endpoint">
+                    <span class="method get">GET</span>
+                    <code>/api/employees</code>
+                    <span class="desc">List all employees</span>
+                </div>
+                <div class="endpoint">
+                    <span class="method post">POST</span>
+                    <code>/api/employees</code>
+                    <span class="desc">Onboard a new employee</span>
+                </div>
+                <div class="endpoint">
+                    <span class="method get">GET</span>
+                    <code>/api/employees/:id</code>
+                    <span class="desc">Get employee by ID</span>
+                </div>
+                <div class="endpoint">
+                    <span class="method put">PUT</span>
+                    <code>/api/employees/:id</code>
+                    <span class="desc">Update employee (performance review)</span>
+                </div>
+                <div class="endpoint">
+                    <span class="method delete">DELETE</span>
+                    <code>/api/employees/:id</code>
+                    <span class="desc">Terminate employee (offboarding)</span>
+                </div>
+                <div class="endpoint">
+                    <span class="method get">GET</span>
+                    <code>/api/config</code>
+                    <span class="desc">View server configuration</span>
+                </div>
+                <div class="endpoint">
+                    <span class="method delete">DELETE</span>
+                    <code>/api/cache</code>
+                    <span class="desc">Clear the cache</span>
+                </div>
+                <div class="endpoint">
+                    <span class="method options">OPTIONS</span>
+                    <code>/*</code>
+                    <span class="desc">CORS preflight — what methods are available?</span>
+                </div>
+            </div>
+        </section>
+
+        <section class="about">
+            <h2>🎭 About HR-Lang</h2>
+            <p>
+                HR-Lang is a Turing-complete, strongly-typed, LLVM-compiled programming language
+                with <em>suggestive</em> ASCII-art syntax and double-entendre keywords. This entire
+                web server — over 1,000 lines — is written in HR-Lang.
+            </p>
+            <div class="code-sample">
+                <pre><code>~//~ A taste of HR-Lang:
+perform serve_health || ~> $_$ {()}
+    wet body ~> "{\"status\": \"healthy\"}" >_<
+    pull_out build_json_response(200, body) >_<
+{.}</code></pre>
+            </div>
+            <p class="disclaimer">
+                <strong>Disclaimer:</strong> No actual HR departments were harmed in the making
+                of this server. Any resemblance to actual corporate processes is purely intentional.
+            </p>
+        </section>
+
+        <footer>
+            <p>Powered by HR-Nginx — "Every request is documented for compliance."</p>
+            <p class="small">© 2024 HR-Lang Foundation | All rights reserved | All wrongs reversed</p>
+        </footer>
+    </div>
+</body>
+</html>

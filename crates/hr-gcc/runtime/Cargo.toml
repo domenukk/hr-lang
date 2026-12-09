@@ -1,0 +1,21 @@
+[package]
+name = "hr-gcc-runtime"
+version = "0.1.0"
+edition = "2021"
+license = "MIT OR Apache-2.0"
+description = "Standalone HR-Lang standard library runtime for GCC native and JIT compilation."
+publish = false
+repository = "https://github.com/domenukk/hr-lang"
+
+[lib]
+name = "hr_runtime"
+path = "src/lib.rs"
+crate-type = ["staticlib", "rlib"]
+
+[dependencies]
+rustc-hash = { path = "../deps/rustc-hash" }
+
+[features]
+default = []
+md-tmpl = []
+regex = []

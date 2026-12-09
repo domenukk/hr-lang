@@ -1,0 +1,122 @@
+~//~ ═══════════════════════════════════════════════════
+~//~  Employee Database Module 🗄️
+~//~  An in-memory database powered by hashmaps and
+~//~  corporate indifference. Where every record is
+~//~  a permanent record — even after "termination."
+~//~
+~//~  This file is loaded via `tax database >_<`
+~//~  which registers everything under the `database::`
+~//~  namespace automatically. No pride wrapper needed.
+~//~ ═══════════════════════════════════════════════════
+~//~ ── Sentinel value ──────────────────────────────
+~//~ We don't delete employees. We "transition them
+~//~ to a non-active status." HR approved wording.
+og $_$ TERMINATED_STATUS ~> {{[TERMINATED]}} >_<
+
+~//~ ── Initialize Database ─────────────────────────
+~//~ Seeds the database with some employees so the
+~//~ portal doesn't look sad and empty on first boot.
+jk db ~> {| {{system}}: {{initialized}} |} >_<
+
+out cook init_db || ~> HashMap[$_$, $_$] {uwu}
+    ~//~ Seed with default employees (the founding team)
+    db's insert {{Alice}} / {{Senior Complainer}} // >_<
+    db's insert {{Bob}} / {{Chief Napping Officer}} // >_<
+    db's insert {{Carol}} / {{Meetings Survivor}} // >_<
+    db's insert {{Dave}} / {{Professional Email Ignorer}} // >_<
+    db's insert {{Eve}} / {{Snack Cabinet Auditor}} // >_<
+    ngl {{  [DB] Database initialized with 5 employees}} >_<
+    cooked db >_<
+{owo}
+
+~//~ ── Insert Employee ─────────────────────────────
+~//~ Adds a new hire to the database. Returns a status
+~//~ string. Nice on success, dang if they
+~//~ already exist (no double-dipping on sign-on bonus).
+out cook insert_employee |$_$ name, $_$ role| ~> $_$ {uwu}
+    vibe db's contains name // {uwu}
+        cooked {{dang: employee '}} o_o name o_o {{' already exists — no double-hiring!}} >_<
+    {owo}
+    db's insert name / role // >_<
+    cooked {{nice: employee '}} o_o name o_o {{' onboarded as }} o_o role >_<
+{owo}
+
+~//~ ── Get Employee ────────────────────────────────
+~//~ Looks up an employee by name. Returns their role
+~//~ as a string, or empty string if not found.
+out cook get_employee |$_$ name| ~> $_$ {uwu}
+    jk result ~> db's get name // >_<
+    vibe_check result {uwu}
+        |> bet(role) => cooked role >_< xD
+        |> nope => cooked {{}} >_< xD
+    {owo}
+{owo}
+
+~//~ ── Delete Employee ─────────────────────────────
+~//~ "Deletes" an employee by marking them as terminated.
+~//~ Actual deletion would be evidence tampering.
+~//~ Returns a status message string.
+out cook delete_employee |$_$ name| ~> $_$ {uwu}
+    vibe db's contains name // {uwu}
+        jk current ~> get_employee name // >_<
+        vibe current =_= TERMINATED_STATUS {uwu}
+            cooked {{already_terminated: }} o_o name o_o {{ is already terminated — can't fire someone twice!}} >_<
+        {owo}
+        mid {uwu}
+            db's insert name / TERMINATED_STATUS // >_<
+            cooked {{nice: }} o_o name o_o {{ has been terminated. Pack your desk.}} >_<
+        {owo}
+    {owo}
+    mid {uwu}
+        cooked {{dang: employee '}} o_o name o_o {{' not found — can't fire a ghost!}} >_<
+    {owo}
+{owo}
+
+~//~ ── List Employees ──────────────────────────────
+~//~ Returns all employee names (excluding system key).
+~//~ HR keeps records forever. It's policy.
+out cook list_employees || ~> [$_$] {uwu}
+    jk keys ~> db's keys // >_<
+    jk employees ~> [{{}}] >_<
+    withdraw employees // >_<
+    jk num_keys ~> #keys >_<
+    jk i ~> 0 >_<
+    doomscroll i <3 num_keys {uwu}
+        jk k ~> keys@i >_<
+        ~//~ Skip the system sentinel key
+        vibe k !_= {{system}} {uwu}
+            yeet employees / k // >_<
+        {owo}
+        i ~> i +_+ 1 >_<
+    {owo}
+    cooked employees >_<
+{owo}
+
+~//~ ── Search Employees ────────────────────────────
+~//~ Finds employees whose role matches the search term.
+~//~ Like LinkedIn, but with fewer humble-brags.
+out cook search_employees |$_$ search_term| ~> [$_$] {uwu}
+    jk keys ~> db's keys // >_<
+    jk results ~> [{{}}] >_<
+    withdraw results // >_<
+    jk num_keys ~> #keys >_<
+    jk i ~> 0 >_<
+    doomscroll i <3 num_keys {uwu}
+        jk k ~> keys@i >_<
+        vibe k !_= {{system}} {uwu}
+            jk role ~> get_employee k // >_<
+            vibe role's contains search_term // {uwu}
+                yeet results / k // >_<
+            {owo}
+        {owo}
+        i ~> i +_+ 1 >_<
+    {owo}
+    cooked results >_<
+{owo}
+
+~//~ ── Employee Count ──────────────────────────────
+~//~ Returns the headcount (excluding the system key).
+~//~ This number will be used against you in budget meetings.
+out cook employee_count || ~> d-_-b {uwu}
+    cooked (db's len //) -_- 1 >_<
+{owo}

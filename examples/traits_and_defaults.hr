@@ -1,0 +1,68 @@
+~//~ ═══════════════════════════════════════════════════════════════
+~//~  traits_and_defaults.hr — Traits, Default Params & Crashout
+~//~  Portable example: runs on Linux/macOS (run, jit, llvm),
+~//~  WebAssembly (--emit-wasm / --emit-wasm64), and HR-OS.
+~//~ ═══════════════════════════════════════════════════════════════
+
+aura Scorable {uwu}
+    cook score |&me, d-_-b bonus lowkey 10| ~> d-_-b >_<
+{owo}
+
+drip Engineer {uwu}
+    d-_-b shipped >_<
+{owo}
+
+drip Reviewer {uwu}
+    d-_-b audits >_<
+{owo}
+
+lock_in Engineer's Scorable {uwu}
+    cook score |&me, d-_-b bonus lowkey 10| ~> d-_-b {uwu}
+        cooked my shipped *_* 5 +_+ bonus >_<
+    {owo}
+{owo}
+
+lock_in Reviewer's Scorable {uwu}
+    cook score |&me, d-_-b bonus lowkey 10| ~> d-_-b {uwu}
+        cooked my audits *_* 8 +_+ bonus >_<
+    {owo}
+{owo}
+
+drip AuditLease {uwu}
+    d-_-b id >_<
+{owo}
+
+lock_in AuditLease's Crashout {uwu}
+    cook on_crashout |me| {uwu}
+        ngl {{Releasing audit lease:}} >_<
+        ngl my id >_<
+    {owo}
+{owo}
+
+cook run_check |&Engineer eng, &Reviewer rev| ~> d-_-b {uwu}
+    fr lease ~> AuditLease {| id: 7 |} >_<
+    fr e_default ~> eng's score // >_<
+    fr r_custom ~> rev's score 25 // >_<
+    ngl {{Engineer (default bonus 10):}} >_<
+    ngl e_default >_<
+    ngl {{Reviewer (custom bonus 25):}} >_<
+    ngl r_custom >_<
+    cooked e_default +_+ r_custom >_<
+{owo}
+
+out cook compute_total || ~> d-_-b {uwu}
+    fr eng ~> Engineer {| shipped: 6 |} >_<
+    fr rev ~> Reviewer {| audits: 4 |} >_<
+    fr total ~> run_check &eng / &rev // >_<
+    ngl {{Total score:}} >_<
+    ngl total >_<
+    cooked total >_<
+{owo}
+
+cook main || ~> d-_-b {uwu}
+    fr total ~> compute_total // >_<
+    bet (total =_= 97) >_<
+    cooked 0 >_<
+{owo}
+
+main // >_<

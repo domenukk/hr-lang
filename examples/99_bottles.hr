@@ -1,0 +1,44 @@
+~//~ ═══════════════════════════════════════════════════
+~//~  99 Bottles of Beer 🍺
+~//~  The song that never ends, like a standup meeting
+~//~  (Using 5 bottles because we have places to be)
+~//~ ═══════════════════════════════════════════════════
+~//~ Grammar matters, even when you're tipsy
+cook bottle_word |d-_-b n| ~> $_$ {uwu}
+    vibe n =_= 1 {uwu}
+        cooked {{bottle}} >_<
+    {owo}
+    cooked {{bottles}} >_<
+{owo}
+
+~//~ One verse of the eternal song
+cook verse |d-_-b n| {uwu}
+    jk ns ~> n ~~~> $_$ >_<
+    jk word ~> bottle_word n // >_<
+    jk line1 ~> ns o_o {{ }} o_o word o_o {{ of beer on the wall, }} o_o ns o_o {{ }} o_o word o_o {{ of beer.}} >_<
+    ngl line1 >_<
+    vibe n </3 0 {uwu}
+        jk n1 ~> n -_- 1 >_<
+        jk n1s ~> n1 ~~~> $_$ >_<
+        jk word2 ~> bottle_word n1 // >_<
+        jk line2 ~> {{Take one down, pass it around, }} o_o n1s o_o {{ }} o_o word2 o_o {{ of beer on the wall.}} >_<
+        ngl line2 >_<
+    {owo}
+    mid {uwu}
+        ~//~ The moment of truth — time for a beer run 🏃
+        ngl {{Go to the store and buy some more, 99 bottles of beer on the wall.}} >_<
+    {owo}
+{owo}
+
+~//~ 🎵 Let's get this party started
+ngl {{=== 99 Bottles of Beer ===}} >_<
+
+jk n ~> 5 >_<
+
+doomscroll n </3 0 {uwu}
+    verse n // >_<
+    n ~> n -_- 1 >_<
+{owo}
+
+~//~ The sad finale
+verse 0 // >_<
