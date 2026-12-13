@@ -78,7 +78,7 @@ impl<'a, 'b, 'syms> FuncTransCtx<'a, 'b, 'syms> {
             Expr::Ident { name, span } => {
                 if let Some(&slot) = self.local_slots.get(name.as_str()) {
                     let addr = self.builder.ins().stack_addr(I64, slot, 0);
-                    Ok(self.builder.ins().load(I64, MemFlags::new(), addr, 0))
+                    Ok(self.builder.ins().load(I64, MemFlagsData::new(), addr, 0))
                 } else if let Some(&var) = self.locals.get(name.as_str()) {
                     Ok(self.builder.use_var(var))
                 } else if let Some(cv) = self.compiler.constants.get(name.as_str()).cloned() {
@@ -99,7 +99,7 @@ impl<'a, 'b, 'syms> FuncTransCtx<'a, 'b, 'syms> {
                 for key in ["self", "me"] {
                     if let Some(&slot) = self.local_slots.get(key) {
                         let addr = self.builder.ins().stack_addr(I64, slot, 0);
-                        return Ok(self.builder.ins().load(I64, MemFlags::new(), addr, 0));
+                        return Ok(self.builder.ins().load(I64, MemFlagsData::new(), addr, 0));
                     }
                     if let Some(&var) = self.locals.get(key) {
                         return Ok(self.builder.use_var(var));
@@ -278,7 +278,7 @@ impl<'a, 'b, 'syms> FuncTransCtx<'a, 'b, 'syms> {
                         let raw = if src_is_float {
                             let fval = self.builder.ins().bitcast(
                                 cranelift_codegen::ir::types::F64,
-                                MemFlags::new(),
+                                MemFlagsData::new(),
                                 val,
                             );
                             if kind.is_signed() {
@@ -298,7 +298,7 @@ impl<'a, 'b, 'syms> FuncTransCtx<'a, 'b, 'syms> {
                         Ok(self.normalize_cl_sized_int(raw, kind))
                     }
                     HrType::Bool => {
-                        let flag = self.builder.ins().icmp_imm(IntCC::NotEqual, val, 0);
+                        let flag = self.builder.ins().icmp_imm_s(IntCC::NotEqual, val, 0);
                         Ok(self.builder.ins().uextend(I64, flag))
                     }
                     _ => Ok(val),
@@ -389,7 +389,7 @@ impl<'a, 'b, 'syms> FuncTransCtx<'a, 'b, 'syms> {
                     .infer_expr_type(collection)
                     .map(|t| self.compiler.resolve_type_alias(&t).clone());
                 while let Some(HrType::Ref(inner, _) | HrType::RefMut(inner, _)) = cur_ty {
-                    coll = self.builder.ins().load(I64, MemFlags::new(), coll, 0);
+                    coll = self.builder.ins().load(I64, MemFlagsData::new(), coll, 0);
                     cur_ty = Some(self.compiler.resolve_type_alias(&inner).clone());
                 }
                 let val = self.translate_expr(value)?;
@@ -447,13 +447,13 @@ impl<'a, 'b, 'syms> FuncTransCtx<'a, 'b, 'syms> {
                     let f_val = self.translate_expr_with_expected(f_expr, field_ty)?;
                     if let Some(&offset) = def.field_offsets.get(f_name) {
                         let field_addr = if offset != 0 {
-                            self.builder.ins().iadd_imm(base_addr, offset as i64)
+                            self.builder.ins().iadd_imm_s(base_addr, offset as i64)
                         } else {
                             base_addr
                         };
                         self.builder
                             .ins()
-                            .store(MemFlags::new(), f_val, field_addr, 0);
+                            .store(MemFlagsData::new(), f_val, field_addr, 0);
                     }
                 }
 
@@ -464,11 +464,14 @@ impl<'a, 'b, 'syms> FuncTransCtx<'a, 'b, 'syms> {
                 let base_addr = self.translate_field_base_addr(object)?;
                 let offset = self.lookup_field_offset(object, field)?;
                 let field_addr = if offset != 0 {
-                    self.builder.ins().iadd_imm(base_addr, offset as i64)
+                    self.builder.ins().iadd_imm_s(base_addr, offset as i64)
                 } else {
                     base_addr
                 };
-                Ok(self.builder.ins().load(I64, MemFlags::new(), field_addr, 0))
+                Ok(self
+                    .builder
+                    .ins()
+                    .load(I64, MemFlagsData::new(), field_addr, 0))
             }
 
             Expr::Ref { value, .. } | Expr::RefMut { value, .. } => match value.as_ref() {
@@ -485,7 +488,7 @@ impl<'a, 'b, 'syms> FuncTransCtx<'a, 'b, 'syms> {
                     let base_addr = self.translate_field_base_addr(object)?;
                     let offset = self.lookup_field_offset(object, field)?;
                     let field_addr = if offset != 0 {
-                        self.builder.ins().iadd_imm(base_addr, offset as i64)
+                        self.builder.ins().iadd_imm_s(base_addr, offset as i64)
                     } else {
                         base_addr
                     };
@@ -494,7 +497,10 @@ impl<'a, 'b, 'syms> FuncTransCtx<'a, 'b, 'syms> {
                         _ => false,
                     };
                     if is_struct_field {
-                        Ok(self.builder.ins().load(I64, MemFlags::new(), field_addr, 0))
+                        Ok(self
+                            .builder
+                            .ins()
+                            .load(I64, MemFlagsData::new(), field_addr, 0))
                     } else {
                         Ok(field_addr)
                     }
@@ -508,14 +514,14 @@ impl<'a, 'b, 'syms> FuncTransCtx<'a, 'b, 'syms> {
                         3,
                     ));
                     let addr = self.builder.ins().stack_addr(I64, slot, 0);
-                    self.builder.ins().store(MemFlags::new(), val, addr, 0);
+                    self.builder.ins().store(MemFlagsData::new(), val, addr, 0);
                     Ok(addr)
                 }
             },
 
             Expr::Deref { value, .. } => {
                 let ptr = self.translate_expr(value)?;
-                Ok(self.builder.ins().load(I64, MemFlags::new(), ptr, 0))
+                Ok(self.builder.ins().load(I64, MemFlagsData::new(), ptr, 0))
             }
 
             other => Err(vec![HrError::new(
@@ -546,7 +552,10 @@ impl<'a, 'b, 'syms> FuncTransCtx<'a, 'b, 'syms> {
                 _ => false,
             };
             if !is_struct_ptr {
-                recv_val = self.builder.ins().load(I64, MemFlags::new(), recv_val, 0);
+                recv_val = self
+                    .builder
+                    .ins()
+                    .load(I64, MemFlagsData::new(), recv_val, 0);
             }
             cur_ty = Some(next);
         }
@@ -1055,12 +1064,12 @@ impl<'a, 'b, 'syms> FuncTransCtx<'a, 'b, 'syms> {
             let byte_val = self.builder.ins().iconst(I8, byte as i64);
             self.builder
                 .ins()
-                .store(MemFlags::new(), byte_val, addr, i as i32);
+                .store(MemFlagsData::new(), byte_val, addr, i as i32);
         }
         let zero_byte = self.builder.ins().iconst(I8, 0);
         self.builder
             .ins()
-            .store(MemFlags::new(), zero_byte, addr, bytes.len() as i32);
+            .store(MemFlagsData::new(), zero_byte, addr, bytes.len() as i32);
 
         if self.lookup_jit_sym("hr_str_dup").is_some() {
             self.call_extern_ret("hr_str_dup", &[addr])

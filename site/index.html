@@ -4,444 +4,474 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; frame-src 'none'; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
-  <title>HR-Lang — "Human Rust", a Programming Language for the Agentic Era</title>
-  <meta name="description" content="HR-Lang (&quot;Human Rust&quot;) — legible syntax with English possessives and modern keywords, borrow-checked memory safety without GC, and rustc -O3 native performance.">
-  <meta property="og:title" content="HR-Lang — &quot;Human Rust&quot;, a Programming Language for the Agentic Era">
-  <meta property="og:description" content="Legible syntax with English possessives and modern keywords, borrow-checked safety, and native speed. Try the compiler live in your browser.">
+  <title>HR-Lang — "Human Rust" Systems Programming Language</title>
+  <meta name="description" content="HR-Lang (&quot;Human Rust&quot;) is a borrow-checked systems programming language with readable syntax, no garbage collector, and native LLVM, GCC, Cranelift, and WebAssembly compilation.">
+  <meta property="og:title" content="HR-Lang — &quot;Human Rust&quot; Systems Programming Language">
+  <meta property="og:description" content="Borrow-checked systems programming with readable syntax, no garbage collector, and native LLVM, GCC, Cranelift, and WebAssembly compilation.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://domenukk.github.io/hr-lang/">
   <meta property="og:image" content="https://domenukk.github.io/hr-lang/assets/hr_landing_og.png">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" type="image/svg+xml" href="assets/hr_mascot.svg">
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="editor.css">
 </head>
 <body>
-  <header class="site-header">
-    <div class="wrap header-inner">
-      <a class="brand" href="#top" id="nav-brand">
-        <img src="assets/hr_mascot.svg" alt="" width="28" height="28" aria-hidden="true">
-        <span>HR-Lang</span>
-      </a>
-      <nav class="nav-links" aria-label="Primary">
-        <a href="#playground" id="nav-playground">Playground</a>
-        <a href="#benchmarks" id="nav-benchmarks">Benchmarks</a>
-        <a href="#syntax" id="nav-syntax">Syntax</a>
-        <a href="#showcase" id="nav-showcase">Showcase (HR-OS)</a>
-        <a href="#install" id="nav-install">Get Started</a>
-        <a href="https://github.com/domenukk/hr-lang" id="nav-github">GitHub</a>
+  <div class="page-frame" id="top">
+    <header class="site-header">
+      <div class="masthead">
+        <a class="brand" href="#top" id="nav-brand">
+          <span class="brand-tile">
+            <img src="assets/hr_mascot.svg" alt="" width="32" height="32" aria-hidden="true">
+          </span>
+          <span class="brand-text">
+            <span class="brand-name">HR-Lang</span>
+            <span class="brand-sub">"Human Rust" Systems Programming Language</span>
+          </span>
+        </a>
+        <span class="masthead-ver">v0.1.0</span>
+      </div>
+      <nav class="nav-strip" aria-label="Primary">
+        <div class="nav-links">
+          <a href="#playground" id="nav-playground">Playground</a>
+          <span class="nav-sep" aria-hidden="true">|</span>
+          <a href="#showcase" id="nav-showcase">HR-OS</a>
+          <span class="nav-sep" aria-hidden="true">|</span>
+          <a href="#benchmarks" id="nav-benchmarks">Benchmarks</a>
+          <span class="nav-sep" aria-hidden="true">|</span>
+          <a href="#syntax" id="nav-syntax">Syntax</a>
+          <span class="nav-sep" aria-hidden="true">|</span>
+          <a href="#install" id="nav-install">Install</a>
+          <span class="nav-sep" aria-hidden="true">|</span>
+          <a href="https://github.com/domenukk/hr-lang" id="nav-github">GitHub</a>
+        </div>
       </nav>
-    </div>
-  </header>
+    </header>
 
-  <main id="top">
-    <section class="hero">
-      <div class="wrap">
-        <div class="hero-top">
-          <div class="hero-copy">
-            <p class="hero-eyebrow">HR-Lang ("Human Rust") — a programming language for the agentic era</p>
-            <h1>Legible syntax. Borrow-checked safety. Native speed.</h1>
-            <p class="hero-lead">
-              HR-Lang pairs natural English possessives (<code>eng's score //</code> · <code>my shipped</code>) and
-              expressive modern keywords with compile-time memory safety — compiling to fast native binaries,
-              WebAssembly, and bare metal with no garbage collector.
-            </p>
-
-            <div class="hero-actions">
-              <a class="btn-primary" href="#playground" id="hero-try-btn">Try in Browser Playground</a>
-              <a class="btn-secondary" href="https://github.com/domenukk/hr-lang/releases/latest" id="hero-releases-btn">Download v0.1.0</a>
-              <a class="btn-secondary" href="https://domenukk.github.io/hr-os/" target="_blank" rel="noopener" id="hero-hros-btn">Showcase: HR-OS Live ↗</a>
-            </div>
-
-            <div class="install-strip">
-              <code>cargo install hr-lang --features lsp</code>
-              <button class="copy-btn" type="button" id="hero-copy-btn">Copy</button>
-            </div>
-          </div>
-
-          <div class="hero-mascot">
-            <img src="assets/hr_mascot.svg" alt="HR-Lang mascot — a chibi human wearing rust-orange crab-claw gloves" width="220" height="220">
-          </div>
-        </div>
-
-        <div class="split-overview">
-          <div class="split-col">
-            <h2>Readable by Design</h2>
-            <p>
-              English possessives (<code>user's name</code> · <code>my id</code> · <code>lock_in Engineer's Scorable</code>),
-              distinct keywords (<code>cook</code>, <code>drip</code>, <code>aura</code>, <code>fr</code>, <code>lowkey</code>),
-              and slash call separators (<code>add 20 / 22 //</code>) keep code easy to scan.
-            </p>
-          </div>
-          <div class="split-col">
-            <h2>Fast &amp; Reliable</h2>
-            <p>
-              Matches or beats <code>rustc -O3</code> on native compute, sorting, string, enum, and multithreaded workloads.
-              Ships with a formatter, linter, test runner, LSP, and powers a full bare-metal operating system.
-            </p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="section section-alt" id="playground">
-      <div class="wrap">
-        <div class="section-head section-head-with-mascot">
-          <div>
-            <h2>Live Compiler Playground</h2>
-            <p>
-              Type-checks, borrow-checks, compiles to WebAssembly, and executes locally in your browser — zero server calls.
-              Press <code>Ctrl+Enter</code> (or <code>Cmd+Enter</code>) to run.
-            </p>
-          </div>
-          <img
-            id="pg-mascot"
-            class="section-head-mascot"
-            src="assets/hr_mascot_notes.svg"
-            alt="HR-Lang mascot scribbling checklist notes"
-            width="104"
-            height="104"
-          >
-        </div>
-
-        <div class="tab-bar" role="tablist" aria-label="Playground examples" id="pg-tabs"></div>
-
-        <div class="playground-shell" id="pg-panel" role="tabpanel">
-          <div class="pg-toolbar">
-            <div class="pg-controls">
-              <button class="pg-run-btn" type="button" id="pg-run-btn">Run</button>
-              <button class="pg-stop-btn" type="button" id="pg-stop-btn" hidden>Stop</button>
-              <button class="btn-quiet" type="button" id="pg-fmt-btn">Format</button>
-              <button class="btn-quiet" type="button" id="pg-insert-eq" title="Insert HR-Lang equality token">Insert ==</button>
-              <button class="btn-quiet" type="button" id="pg-insert-neq" title="Insert HR-Lang inequality token">Insert !=</button>
-            </div>
-            <div class="pg-metrics" id="pg-metrics" aria-live="polite">Ready</div>
-          </div>
-
-          <div class="pg-grid">
-            <div class="pg-editor-wrap">
-              <label for="pg-editor" class="sr-only">HR-Lang source editor</label>
-              <textarea id="pg-editor" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea>
-            </div>
-            <div class="pg-output-wrap">
-              <div class="pg-status-row">
-                <span class="pg-status-label" id="pg-status">Waiting</span>
-                <span>stdout &amp; diagnostics</span>
+    <main class="page-body">
+      <section class="portal-top">
+        <aside class="portal-sidebar" aria-label="Project Summary">
+          <div class="sidebox">
+            <div class="box-title">Overview</div>
+            <div class="sidebox-body">
+              <div class="mascot-box">
+                <img src="assets/hr_mascot.svg" alt="HR-Lang mascot — a chibi human wearing rust-orange crab-claw gloves" width="96" height="96">
               </div>
-              <div class="pg-diag-list" id="pg-diagnostics"></div>
-              <pre id="pg-output"></pre>
+              <table class="info-table">
+                <tbody>
+                  <tr><th>Version</th><td><code>0.1.0</code></td></tr>
+                  <tr><th>Memory</th><td>Borrow-checked, no GC</td></tr>
+                  <tr><th>Targets</th><td>x86_64, arm64, Wasm, m68k</td></tr>
+                  <tr><th>License</th><td>MIT / Apache-2.0</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="sidebox">
+            <div class="box-title">HR-OS Showcase</div>
+            <div class="sidebox-body">
+              <div class="side-os-thumbs">
+                <a href="#showcase" title="DOM 2.5D raycaster in bare-metal HR-OS">
+                  <img src="assets/09_qemu_hr_doom.gif" alt="DOM raycaster in bare-metal HR-OS">
+                </a>
+                <a href="#showcase" title="CosmoBrowse HTTPS in bare-metal HR-OS">
+                  <img src="assets/03_qemu_cosmobrowse_web_and_tabs.png" alt="CosmoBrowse in bare-metal HR-OS">
+                </a>
+              </div>
+              <div class="side-os-note"><a href="#showcase">More screenshots &raquo;</a></div>
+            </div>
+          </div>
+        </aside>
+
+        <div class="portal-main">
+          <div class="portlet">
+            <div class="box-title">About HR-Lang</div>
+            <div class="portlet-body">
+              <h1 class="portal-h1">A borrow-checked systems language with readable syntax</h1>
+              <p class="hero-lead">
+                HR-Lang ("Human Rust") pairs readable, English-possessive syntax with compile-time borrow checking
+                and no garbage collector. Compiles to native binaries (LLVM 21, GCC, Cranelift) and WebAssembly.
+              </p>
+
+              <div class="hero-actions">
+                <a class="btn-primary" href="#playground" id="hero-try-btn">Open Playground</a>
+                <a class="btn-secondary" href="https://github.com/domenukk/hr-lang/releases/latest" id="hero-releases-btn">Download v0.1.0</a>
+                <a class="btn-secondary" href="https://domenukk.github.io/hr-os/" target="_blank" rel="noopener" id="hero-hros-btn">HR-OS Demo &raquo;</a>
+              </div>
+
+              <div class="install-strip">
+                <span class="install-prompt" aria-hidden="true">$</span>
+                <code>cargo install hr-lang --features lsp</code>
+                <button class="copy-btn" type="button" id="hero-copy-btn">Copy</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="subbox" id="hero-snippet-box">
+            <div class="subbox-title subbox-title-row">
+              <span>Try It Live</span>
+              <div class="mini-actions">
+                <button class="mini-run-btn" type="button" id="hero-run-btn">Run</button>
+                <button class="mini-open-btn" type="button" id="hero-open-pg-btn">Full Playground &raquo;</button>
+              </div>
+            </div>
+            <div class="hero-editor-pane">
+              <div class="pg-gutter hero-gutter" id="hero-gutter" aria-hidden="true"></div>
+              <div class="pg-editor-stage">
+                <pre class="pg-highlight hero-highlight" id="hero-highlight" aria-hidden="true"></pre>
+                <label for="hero-editor" class="sr-only">Editable HR-Lang quick-try example</label>
+                <textarea id="hero-editor" class="hero-editor" spellcheck="false" autocomplete="off" autocapitalize="off" wrap="off"></textarea>
+                <div class="pg-autocomplete" id="hero-autocomplete" hidden></div>
+              </div>
+            </div>
+            <div class="hero-output-bar">
+              <span class="hero-status" id="hero-status">Waiting</span>
+              <code class="hero-output" id="hero-output">...</code>
+              <span class="hero-metrics" id="hero-metrics"></span>
             </div>
           </div>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <section class="section" id="benchmarks">
-      <div class="wrap">
-        <div class="section-head">
-          <h2>Performance vs. Rust (<code>rustc -O3</code>)</h2>
-          <p>
-            Median of 5 interleaved runs on Linux <code>x86_64</code> against <code>rustc -C opt-level=3 -C target-cpu=native</code>
-            with identical stdout (cold AOT: median of 3; empty process ~1.0–1.2 ms). Lower is faster.
-          </p>
+      <section class="portlet" id="playground">
+        <div class="box-title box-title-row">
+          <span>Browser Compiler Playground</span>
+          <span class="box-title-hint">Ctrl+Enter: Run &middot; Ctrl+Space: Complete</span>
         </div>
+        <div class="portlet-body">
+          <div class="pg-intro-row">
+            <p class="pg-intro-text">
+              Runs locally in your browser via <code>hr_frontend.wasm</code> with full type and borrow checking.
+            </p>
+            <img
+              id="pg-mascot"
+              class="pg-mascot-thumb"
+              src="assets/hr_mascot_notes.svg"
+              alt="HR-Lang mascot scribbling checklist notes"
+              width="44"
+              height="44"
+            >
+          </div>
 
-        <div class="table-scroll">
-          <table class="data-table">
-            <thead>
-              <tr>
-                <th>Workload</th>
-                <th class="num">rustc -O3</th>
-                <th class="num">HR LLVM -O3</th>
-                <th class="num">HR GCC -O3</th>
-                <th class="num">HR JIT</th>
-                <th class="num">LLVM / rustc</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td class="wrap-cell">Static check (<code>check</code> vs <code>--emit=metadata</code>)</td>
-                <td class="num">26.67 ms</td>
-                <td class="num">10.72 ms</td>
-                <td class="num">—</td>
-                <td class="num">—</td>
-                <td class="num faster">0.40x</td>
-              </tr>
-              <tr>
-                <td class="wrap-cell">Cold AOT compile + link (<code>330 KiB</code> vs <code>406 KiB</code> stripped)</td>
-                <td class="num">72.71 ms</td>
-                <td class="num">55.42 ms</td>
-                <td class="num">105.46 ms</td>
-                <td class="num">—</td>
-                <td class="num faster">0.76x</td>
-              </tr>
-              <tr>
-                <td class="wrap-cell">Recursive compute (<code>fib(35..38)</code> sum)</td>
-                <td class="num">149.75 ms</td>
-                <td class="num">150.88 ms</td>
-                <td class="num">98.56 ms</td>
-                <td class="num">198.42 ms</td>
-                <td class="num">1.01x</td>
-              </tr>
-              <tr>
-                <td class="wrap-cell">Integer &amp; bitwise mix (<code>100M</code> iterations)</td>
-                <td class="num">169.46 ms</td>
-                <td class="num">169.97 ms</td>
-                <td class="num">169.70 ms</td>
-                <td class="num">198.88 ms</td>
-                <td class="num">1.00x</td>
-              </tr>
-              <tr>
-                <td class="wrap-cell">Owned string append (<code>50k</code> concatenations)</td>
-                <td class="num">1.48 ms</td>
-                <td class="num">1.09 ms</td>
-                <td class="num">1.12 ms</td>
-                <td class="num">19.69 ms</td>
-                <td class="num faster">0.73x</td>
-              </tr>
-              <tr>
-                <td class="wrap-cell">In-place quicksort (<code>200 × 300</code> ints via <code>&amp;jk [d-_-b]</code>)</td>
-                <td class="num">2.91 ms</td>
-                <td class="num">2.91 ms</td>
-                <td class="num">2.92 ms</td>
-                <td class="num">46.79 ms</td>
-                <td class="num">1.00x</td>
-              </tr>
-              <tr>
-                <td class="wrap-cell">Prime sieve (<code>200k</code> limit)</td>
-                <td class="num">2.28 ms</td>
-                <td class="num">2.34 ms</td>
-                <td class="num">2.30 ms</td>
-                <td class="num">32.62 ms</td>
-                <td class="num">1.02x</td>
-              </tr>
-              <tr>
-                <td class="wrap-cell">Algebraic enum &amp; <code>vibe_check</code> (<code>2M</code> ops)</td>
-                <td class="num">2.81 ms</td>
-                <td class="num">1.86 ms</td>
-                <td class="num">2.19 ms</td>
-                <td class="num">23.48 ms</td>
-                <td class="num faster">0.66x</td>
-              </tr>
-              <tr>
-                <td class="wrap-cell">Integer <code>HashMap</code> (<code>200k</code> inserts + <code>200k</code> lookups)</td>
-                <td class="num">9.86 ms</td>
-                <td class="num">10.76 ms</td>
-                <td class="num">11.76 ms</td>
-                <td class="num">35.20 ms</td>
-                <td class="num">1.09x</td>
-              </tr>
-              <tr>
-                <td class="wrap-cell">Multithreaded <code>side_quest</code> (4 OS threads × <code>25M</code>)</td>
-                <td class="num">44.09 ms</td>
-                <td class="num">44.38 ms</td>
-                <td class="num">44.08 ms</td>
-                <td class="num">—</td>
-                <td class="num">1.01x</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-        <p class="table-footnote">
-          Compiled via LLVM 18 <code>-O3</code> and <code>lld</code> with zero garbage collection, register-cached
-          loop string/array mutation, inline scalar enums, and lock-free thread-local collection slabs. Above startup
-          overhead: <code>5M</code> string appends finish in <code>6.57 ms</code> (LLVM) / <code>6.40 ms</code> (GCC) vs.
-          <code>14.95 ms</code> (<code>rustc -O3</code>); <code>2M</code> array pushes in <code>5.85 ms</code> /
-          <code>5.58 ms</code> vs. <code>5.99 ms</code>.
-        </p>
-      </div>
-    </section>
+          <div class="tab-bar" role="tablist" aria-label="Playground examples" id="pg-tabs"></div>
 
-    <section class="section section-alt" id="syntax">
-      <div class="wrap">
-        <div class="section-head">
-          <h2>Syntax at a Glance</h2>
-          <p>
-            Natural possessives and explicit keywords mapped onto familiar systems semantics. Full reference in
-            <a href="https://github.com/domenukk/hr-lang/blob/main/docs/SPEC.md">docs/SPEC.md</a> and
-            <a href="https://github.com/domenukk/hr-lang/blob/main/grammar.ebnf">grammar.ebnf</a>.
-          </p>
-        </div>
-
-        <div class="table-scroll">
-          <table class="data-table">
-            <thead>
-              <tr>
-                <th>HR-Lang</th>
-                <th>Rust Equivalent</th>
-                <th>Semantics</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td><code>eng's score 25 //</code> · <code>my id</code></td>
-                <td><code>eng.score(25)</code> · <code>self.id</code></td>
-                <td class="wrap-cell">English possessives for fields, methods, and <code>lock_in Type's Trait</code>; <code>/</code> and <code>//</code> delimit call arguments</td>
-              </tr>
-              <tr>
-                <td><code>cook f |T a, T b lowkey 10| ~&gt; R</code></td>
-                <td><code>fn f(a: T, b: T) -&gt; R</code></td>
-                <td class="wrap-cell">Function with optional <code>lowkey</code> default parameter; <code>cooked v &gt;_&lt;</code> returns</td>
-              </tr>
-              <tr>
-                <td><code>fr</code> / <code>jk</code> / <code>og</code></td>
-                <td><code>let</code> / <code>let mut</code> / <code>const</code></td>
-                <td class="wrap-cell">Immutable binding, mutable binding, and compile-time constant</td>
-              </tr>
-              <tr>
-                <td><code>&amp;x</code> / <code>&amp;jk x</code> / <code>rebound</code></td>
-                <td><code>&amp;x</code> / <code>&amp;mut x</code> / <code>.clone()</code></td>
-                <td class="wrap-cell">Shared borrow, exclusive mutable borrow, and explicit clone</td>
-              </tr>
-              <tr>
-                <td><code>drip</code> / <code>mood</code> / <code>aura</code> / <code>lock_in</code></td>
-                <td><code>struct</code> / <code>enum</code> / <code>trait</code> / <code>impl</code></td>
-                <td class="wrap-cell">Structs, algebraic enums, traits, generics, and deterministic <code>Crashout</code> destructors</td>
-              </tr>
-              <tr>
-                <td><code>vibe_check</code> <code>|&gt; pat =&gt; ... xD</code> / <code>sep</code></td>
-                <td><code>match</code> / <code>?</code></td>
-                <td class="wrap-cell">Exhaustive pattern matching and error propagation</td>
-              </tr>
-              <tr>
-                <td><code>side_quest</code> / <code>loot</code> / <code>jailbreak</code> / <code>slob(N)</code></td>
-                <td><code>thread::spawn</code> / <code>join</code> / <code>extern</code></td>
-                <td class="wrap-cell">Move-checked OS threads, C/Rust FFI, and bounded execution step budgets</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-    <section class="section" id="showcase">
-      <div class="wrap">
-        <div class="section-head">
-          <h2>Built with HR-Lang: <code>HR-OS</code></h2>
-          <p>
-            <a href="https://github.com/domenukk/hr-os" target="_blank" rel="noopener"><strong>HR-OS</strong></a> is an
-            80-module capability microkernel and bare-metal Servo desktop operating system written in HR-Lang for
-            <code>x86_64</code>, <code>AArch64</code>, Android AVF/pKVM, and the web.
-          </p>
-        </div>
-
-        <div class="tab-bar" role="tablist" aria-label="HR-OS bare-metal screenshots" id="os-tabs"></div>
-
-        <div class="os-stage" id="os-panel" role="tabpanel">
-          <figure class="os-frame">
-            <img id="os-slide-img" src="assets/03_qemu_cosmobrowse_web_and_tabs.png" alt="HR-OS bare-metal desktop" loading="lazy">
-            <figcaption class="os-caption" id="os-slide-caption"></figcaption>
-          </figure>
-
-          <div class="os-specs">
-            <div class="os-spec-item">
-              <h3>Capability Microkernel</h3>
-              <p>
-                Syscall dispatch, badged capability IPC, <code>io_uring</code>, preemptive SMP scheduling, and Ring-3 /
-                <code>EL0t</code> drivers written in HR-Lang with zero GC pauses.
-              </p>
+          <div class="playground-shell" id="pg-panel" role="tabpanel">
+            <div class="pg-toolbar">
+              <div class="pg-controls">
+                <button class="pg-run-btn" type="button" id="pg-run-btn">Run</button>
+                <button class="pg-stop-btn" type="button" id="pg-stop-btn" hidden>Stop</button>
+                <button class="btn-quiet" type="button" id="pg-fmt-btn">Format</button>
+                <button class="btn-quiet" type="button" id="pg-share-btn" title="Copy a shareable permalink to this code">Share</button>
+                <button class="btn-quiet" type="button" id="pg-insert-eq" title="Insert HR-Lang equality token">Insert ==</button>
+                <button class="btn-quiet" type="button" id="pg-insert-neq" title="Insert HR-Lang inequality token">Insert !=</button>
+              </div>
+              <div class="pg-metrics" id="pg-metrics" aria-live="polite">Ready</div>
             </div>
-            <div class="os-spec-item">
-              <h3>Native Servo &amp; TLS 1.3</h3>
-              <p>
-                Runs Servo, SpiderMonkey JS/Wasm JIT, Intel E1000 TCP, and bare-metal TLS 1.3 WebPKI under hardware
-                <code>W^X</code> and KPTI isolation.
-              </p>
-            </div>
-            <div class="os-spec-item">
-              <h3>In-OS Compiler &amp; Retro Targets</h3>
-              <p>
-                Compiles HR-Lang apps to WebAssembly inside the OS IDE (including <code>HR-DOOM</code>), and targets
-                Motorola 68000 / Sega Mega Drive via <code>--target m68k</code>.
-              </p>
-            </div>
-            <div class="os-live-box">
-              <div class="os-live-bar">
-                <div class="os-live-copy">
-                  <strong>Explore HR-OS</strong>
-                  <span>Try the live browser desktop or download QEMU / UEFI images</span>
+
+            <div class="pg-grid">
+              <div class="pg-editor-wrap">
+                <div class="pg-editor-pane">
+                  <div class="pg-gutter" id="pg-gutter" aria-hidden="true"></div>
+                  <div class="pg-editor-stage">
+                    <pre class="pg-highlight" id="pg-highlight" aria-hidden="true"></pre>
+                    <label for="pg-editor" class="sr-only">HR-Lang source editor</label>
+                    <textarea id="pg-editor" spellcheck="false" autocomplete="off" autocapitalize="off" wrap="off"></textarea>
+                    <div class="pg-autocomplete" id="pg-autocomplete" hidden></div>
+                  </div>
                 </div>
-                <div class="os-live-actions">
-                  <a class="btn-primary" href="https://domenukk.github.io/hr-os/" target="_blank" rel="noopener">Launch Browser OS ↗</a>
-                  <a class="btn-secondary" href="https://github.com/domenukk/hr-os" target="_blank" rel="noopener">HR-OS on GitHub ↗</a>
+              </div>
+              <div class="pg-output-wrap">
+                <div class="pg-status-row">
+                  <span class="pg-status-label" id="pg-status">Waiting</span>
+                  <span class="pg-pane-tag">stdout &amp; diagnostics</span>
                 </div>
+                <div class="pg-diag-list" id="pg-diagnostics"></div>
+                <pre id="pg-output"></pre>
               </div>
             </div>
           </div>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <section class="section section-alt" id="install">
-      <div class="wrap">
-        <div class="section-head">
-          <h2>Get Started</h2>
-          <p>
-            Install the standalone CLI, embed HR-Lang in a Rust crate, or add the VS Code extension.
+      <section class="portlet" id="showcase">
+        <div class="box-title">Showcase: HR-OS Bare-Metal Operating System</div>
+        <div class="portlet-body">
+          <p class="section-desc">
+            <a href="https://github.com/domenukk/hr-os" target="_blank" rel="noopener"><strong>HR-OS</strong></a> is a
+            capability microkernel and bare-metal Servo desktop OS written in HR-Lang for <code>x86_64</code>,
+            <code>AArch64</code>, Android AVF/pKVM, and the browser.
           </p>
-        </div>
 
-        <div class="tab-bar" role="tablist" aria-label="Installation targets" id="install-tabs"></div>
+          <div class="os-thumb-grid" id="os-thumb-grid" aria-label="Featured HR-OS screenshots"></div>
 
-        <div class="code-panel" id="install-panel" role="tabpanel">
-          <button class="copy-code-btn" type="button" id="install-copy-btn">Copy</button>
-          <pre><code id="install-code"></code></pre>
-        </div>
+          <div class="tab-bar" role="tablist" aria-label="HR-OS bare-metal screenshots" id="os-tabs"></div>
 
-        <div class="release-links">
-          <div class="release-head">
-            <h3>v0.1.0 Release Artifacts</h3>
-            <a href="https://github.com/domenukk/hr-lang/releases/latest">All downloads &amp; SHA256SUMS on GitHub Releases &rarr;</a>
+          <div class="os-stage" id="os-panel" role="tabpanel">
+            <figure class="os-frame">
+              <img id="os-slide-img" src="assets/03_qemu_cosmobrowse_web_and_tabs.png" alt="HR-OS bare-metal desktop" loading="lazy">
+              <figcaption class="os-caption" id="os-slide-caption"></figcaption>
+            </figure>
+
+            <div class="os-specs">
+              <div class="os-spec-item">
+                <h3>Capability Microkernel</h3>
+                <p>Syscall sandboxing, Feistel-PRF capabilities, <code>io_uring</code>, 4-core SMP, and Ring-3 / <code>EL0t</code> drivers without GC.</p>
+              </div>
+              <div class="os-spec-item">
+                <h3>Native Servo &amp; TLS 1.3</h3>
+                <p>Servo, SpiderMonkey JS/Wasm JIT, Intel E1000 TCP, and bare-metal TLS 1.3 under hardware <code>W^X</code> and KPTI.</p>
+              </div>
+              <div class="os-spec-item">
+                <h3>In-OS Compiler &amp; Retro Targets</h3>
+                <p>Compiles HR-Lang apps to WebAssembly inside the OS IDE (including <code>DOM</code>) and targets <code>m68k</code>.</p>
+              </div>
+              <div class="os-live-actions">
+                <a class="btn-primary" href="https://domenukk.github.io/hr-os/" target="_blank" rel="noopener">Launch Browser OS &raquo;</a>
+                <a class="btn-secondary" href="https://github.com/domenukk/hr-os" target="_blank" rel="noopener">HR-OS GitHub</a>
+              </div>
+            </div>
           </div>
+        </div>
+      </section>
+
+      <section class="portlet" id="benchmarks">
+        <div class="box-title">Benchmarks vs. rustc -O3</div>
+        <div class="portlet-body">
+          <p class="section-desc">
+            Median of 5 interleaved Linux <code>x86_64</code> runs against <code>rustc -C opt-level=3 -C target-cpu=native</code> with identical stdout (lower is faster).
+          </p>
+
           <div class="table-scroll">
             <table class="data-table">
               <thead>
                 <tr>
-                  <th>Artifact</th>
-                  <th>Contents</th>
-                  <th>Platform</th>
+                  <th>Workload</th>
+                  <th class="num">rustc -O3</th>
+                  <th class="num">HR LLVM -O3</th>
+                  <th class="num">HR GCC -O3</th>
+                  <th class="num">HR JIT</th>
+                  <th class="num">LLVM / rustc</th>
                 </tr>
               </thead>
               <tbody>
                 <tr>
-                  <td><a href="https://github.com/domenukk/hr-lang/releases/latest"><code>hr-lang-v0.1.0-x86_64-unknown-linux-gnu.tar.gz</code></a></td>
-                  <td class="wrap-cell">Native compiler (LLVM 18, GCC, WebAssembly, interpreter), LSP, and <code>libhr_runtime.a</code> (requires <code>libllvm18</code>)</td>
-                  <td>Linux x86_64</td>
+                  <td class="wrap-cell">Static check (<code>check</code> vs <code>--emit=metadata</code>)</td>
+                  <td class="num">26.67 ms</td>
+                  <td class="num">10.72 ms</td>
+                  <td class="num">&mdash;</td>
+                  <td class="num">&mdash;</td>
+                  <td class="num faster">0.40x</td>
                 </tr>
                 <tr>
-                  <td><a href="https://github.com/domenukk/hr-lang/releases/latest"><code>hr-lang-v0.1.0-x86_64-unknown-linux-gnu-standalone.tar.gz</code></a></td>
-                  <td class="wrap-cell">Self-contained CLI, checker, formatter, WebAssembly compiler, and LSP (no system LLVM required)</td>
-                  <td>Linux x86_64</td>
+                  <td class="wrap-cell">Cold AOT compile + link (<code>330 KiB</code> vs <code>406 KiB</code>)</td>
+                  <td class="num">72.71 ms</td>
+                  <td class="num">55.42 ms</td>
+                  <td class="num">105.46 ms</td>
+                  <td class="num">&mdash;</td>
+                  <td class="num faster">0.76x</td>
                 </tr>
                 <tr>
-                  <td><a href="https://github.com/domenukk/hr-lang/releases/latest"><code>hr-lang-v0.1.0-aarch64-apple-darwin.tar.gz</code></a></td>
-                  <td class="wrap-cell">Self-contained Apple Silicon CLI + LSP</td>
-                  <td>macOS arm64</td>
+                  <td class="wrap-cell">Recursive compute (<code>fib(35..38)</code> sum)</td>
+                  <td class="num">149.75 ms</td>
+                  <td class="num">150.88 ms</td>
+                  <td class="num">98.56 ms</td>
+                  <td class="num">198.42 ms</td>
+                  <td class="num">1.01x</td>
                 </tr>
                 <tr>
-                  <td><a href="https://github.com/domenukk/hr-lang/releases/latest"><code>hr-frontend-v0.1.0-wasm32.wasm</code></a> &amp; <a href="https://github.com/domenukk/hr-lang/releases/latest"><code>hr-lang-vscode-v0.1.0.vsix</code></a></td>
-                  <td class="wrap-cell">Embeddable <code class="nowrap">#![no_std]</code> Wasm compiler and VS Code extension</td>
-                  <td>Browser / VS Code</td>
+                  <td class="wrap-cell">Integer &amp; bitwise mix (<code>100M</code> iterations)</td>
+                  <td class="num">169.46 ms</td>
+                  <td class="num">169.97 ms</td>
+                  <td class="num">169.70 ms</td>
+                  <td class="num">198.88 ms</td>
+                  <td class="num">1.00x</td>
+                </tr>
+                <tr>
+                  <td class="wrap-cell">Owned string append (<code>50k</code> concatenations)</td>
+                  <td class="num">1.48 ms</td>
+                  <td class="num">1.09 ms</td>
+                  <td class="num">1.12 ms</td>
+                  <td class="num">19.69 ms</td>
+                  <td class="num faster">0.73x</td>
+                </tr>
+                <tr>
+                  <td class="wrap-cell">In-place quicksort (<code>200 &times; 300</code> ints via <code>&amp;jk [d-_-b]</code>)</td>
+                  <td class="num">2.91 ms</td>
+                  <td class="num">2.91 ms</td>
+                  <td class="num">2.92 ms</td>
+                  <td class="num">46.79 ms</td>
+                  <td class="num">1.00x</td>
+                </tr>
+                <tr>
+                  <td class="wrap-cell">Prime sieve (<code>200k</code> limit)</td>
+                  <td class="num">2.28 ms</td>
+                  <td class="num">2.34 ms</td>
+                  <td class="num">2.30 ms</td>
+                  <td class="num">32.62 ms</td>
+                  <td class="num">1.02x</td>
+                </tr>
+                <tr>
+                  <td class="wrap-cell">Algebraic enum &amp; <code>vibe_check</code> (<code>2M</code> ops)</td>
+                  <td class="num">2.81 ms</td>
+                  <td class="num">1.86 ms</td>
+                  <td class="num">2.19 ms</td>
+                  <td class="num">23.48 ms</td>
+                  <td class="num faster">0.66x</td>
+                </tr>
+                <tr>
+                  <td class="wrap-cell">Integer <code>HashMap</code> (<code>200k</code> inserts + <code>200k</code> lookups)</td>
+                  <td class="num">9.86 ms</td>
+                  <td class="num">10.76 ms</td>
+                  <td class="num">11.76 ms</td>
+                  <td class="num">35.20 ms</td>
+                  <td class="num">1.09x</td>
+                </tr>
+                <tr>
+                  <td class="wrap-cell">Multithreaded <code>side_quest</code> (4 OS threads &times; <code>25M</code>)</td>
+                  <td class="num">44.09 ms</td>
+                  <td class="num">44.38 ms</td>
+                  <td class="num">44.08 ms</td>
+                  <td class="num">&mdash;</td>
+                  <td class="num">1.01x</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="table-footnote">
+            LLVM 21 <code>-O3</code> + <code>lld</code>, zero GC. Above startup overhead: <code>5M</code> string appends finish in
+            <code>6.57 ms</code> (LLVM) / <code>6.40 ms</code> (GCC) vs. <code>14.95 ms</code> (<code>rustc -O3</code>).
+          </p>
+        </div>
+      </section>
+
+      <section class="portlet" id="syntax">
+        <div class="box-title">Syntax Reference</div>
+        <div class="portlet-body">
+          <p class="section-desc">
+            Full specification: <a href="https://github.com/domenukk/hr-lang/blob/main/docs/SPEC.md">docs/SPEC.md</a> &middot;
+            <a href="https://github.com/domenukk/hr-lang/blob/main/grammar.ebnf">grammar.ebnf</a>.
+          </p>
+
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>HR-Lang</th>
+                  <th>Rust</th>
+                  <th>Meaning</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>eng's score 25 //</code> &middot; <code>my id</code></td>
+                  <td><code>eng.score(25)</code> &middot; <code>self.id</code></td>
+                  <td class="wrap-cell">English possessives and <code>/</code> ... <code>//</code> call delimiters</td>
+                </tr>
+                <tr>
+                  <td><code>cook f |T a, T b lowkey 10| ~&gt; R</code></td>
+                  <td><code>fn f(a: T, b: T) -&gt; R</code></td>
+                  <td class="wrap-cell">Function with default argument; <code>cooked v &gt;_&lt;</code> returns</td>
+                </tr>
+                <tr>
+                  <td><code>fr</code> / <code>jk</code> / <code>og</code></td>
+                  <td><code>let</code> / <code>let mut</code> / <code>const</code></td>
+                  <td class="wrap-cell">Immutable binding, mutable binding, and constant</td>
+                </tr>
+                <tr>
+                  <td><code>&amp;x</code> / <code>&amp;jk x</code> / <code>rebound</code></td>
+                  <td><code>&amp;x</code> / <code>&amp;mut x</code> / <code>.clone()</code></td>
+                  <td class="wrap-cell">Shared borrow, mutable borrow, and explicit clone</td>
+                </tr>
+                <tr>
+                  <td><code>drip</code> / <code>mood</code> / <code>aura</code> / <code>lock_in</code></td>
+                  <td><code>struct</code> / <code>enum</code> / <code>trait</code> / <code>impl</code></td>
+                  <td class="wrap-cell">Types, traits, generics, and <code>Crashout</code> destructors</td>
+                </tr>
+                <tr>
+                  <td><code>vibe_check</code> <code>|&gt; pat =&gt; ... xD</code> / <code>sep</code></td>
+                  <td><code>match</code> / <code>?</code></td>
+                  <td class="wrap-cell">Exhaustive pattern matching and error propagation</td>
+                </tr>
+                <tr>
+                  <td><code>side_quest</code> / <code>loot</code> / <code>jailbreak</code> / <code>slob(N)</code></td>
+                  <td><code>thread::spawn</code> / <code>join</code> / <code>extern</code></td>
+                  <td class="wrap-cell">OS threads, C/Rust FFI, and bounded step budgets</td>
                 </tr>
               </tbody>
             </table>
           </div>
         </div>
-      </div>
-    </section>
-  </main>
+      </section>
 
-  <footer class="site-footer">
-    <div class="wrap footer-inner">
-      <span>Dual-licensed under MIT or Apache-2.0.</span>
-      <div class="footer-links">
-        <a href="https://github.com/domenukk/hr-lang/blob/main/docs/GETTING_STARTED.md">Getting Started</a>
-        <a href="https://github.com/domenukk/hr-lang/blob/main/docs/SPEC.md">Language Spec</a>
-        <a href="https://github.com/domenukk/hr-os" target="_blank" rel="noopener">HR-OS Showcase</a>
-        <a href="https://github.com/domenukk/hr-lang/blob/main/SECURITY.md">Security</a>
-        <a href="https://github.com/domenukk/hr-lang/blob/main/THIRD_PARTY_NOTICES.md">Notices</a>
+      <section class="portlet" id="install">
+        <div class="box-title">Install &amp; Downloads</div>
+        <div class="portlet-body">
+          <div class="tab-bar" role="tablist" aria-label="Installation targets" id="install-tabs"></div>
+
+          <div class="code-panel" id="install-panel" role="tabpanel">
+            <button class="copy-code-btn" type="button" id="install-copy-btn">Copy</button>
+            <pre><code id="install-code"></code></pre>
+          </div>
+
+          <div class="release-links">
+            <div class="release-head">
+              <h3>Release Archives (v0.1.0)</h3>
+              <a href="https://github.com/domenukk/hr-lang/releases/latest">GitHub Releases &amp; SHA256SUMS &raquo;</a>
+            </div>
+            <div class="table-scroll">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Archive</th>
+                    <th>Contents</th>
+                    <th>Platform</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><a href="https://github.com/domenukk/hr-lang/releases/latest"><code>hr-lang-v0.1.0-x86_64-unknown-linux-gnu.tar.gz</code></a></td>
+                    <td class="wrap-cell">LLVM 21 + GCC compiler, Wasm backend, LSP, and <code>libhr_runtime.a</code></td>
+                    <td>Linux x86_64</td>
+                  </tr>
+                  <tr>
+                    <td><a href="https://github.com/domenukk/hr-lang/releases/latest"><code>hr-lang-v0.1.0-x86_64-unknown-linux-gnu-standalone.tar.gz</code></a></td>
+                    <td class="wrap-cell">Standalone CLI, checker, formatter, Wasm compiler, and LSP (no LLVM)</td>
+                    <td>Linux x86_64</td>
+                  </tr>
+                  <tr>
+                    <td><a href="https://github.com/domenukk/hr-lang/releases/latest"><code>hr-lang-v0.1.0-aarch64-apple-darwin.tar.gz</code></a></td>
+                    <td class="wrap-cell">Standalone Apple Silicon CLI and LSP</td>
+                    <td>macOS arm64</td>
+                  </tr>
+                  <tr>
+                    <td><a href="https://github.com/domenukk/hr-lang/releases/latest"><code>hr-frontend-v0.1.0-wasm32.wasm</code></a> &middot; <a href="https://github.com/domenukk/hr-lang/releases/latest"><code>hr-lang-vscode-v0.1.0.vsix</code></a></td>
+                    <td class="wrap-cell"><code class="nowrap">#![no_std]</code> Wasm compiler and VS Code extension</td>
+                    <td>Browser / VS Code</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="footer-row">
+        <span>HR-Lang v0.1.0 &mdash; MIT or Apache-2.0</span>
+        <div class="footer-links">
+          <a href="https://github.com/domenukk/hr-lang/blob/main/docs/SPEC.md">Spec</a>
+          <span aria-hidden="true">|</span>
+          <a href="https://github.com/domenukk/hr-lang/blob/main/grammar.ebnf">Grammar</a>
+          <span aria-hidden="true">|</span>
+          <a href="https://domenukk.github.io/hr-os/" target="_blank" rel="noopener">HR-OS</a>
+          <span aria-hidden="true">|</span>
+          <a href="https://github.com/domenukk/hr-lang/blob/main/THIRD_PARTY_NOTICES.md">Notices</a>
+        </div>
       </div>
-    </div>
-  </footer>
+    </footer>
+  </div>
 
   <script type="module" src="playground.js"></script>
 </body>

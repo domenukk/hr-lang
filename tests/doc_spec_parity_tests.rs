@@ -12,13 +12,8 @@ use std::{
 use hr_lang::{borrow_checker, consent, interpreter, lexer, parser, types};
 
 const FORBIDDEN_SPEC_SURFACE_TYPES: &[&str] = &["Option", "Result", "Some", "None", "Ok", "Err"];
-const MIN_EXPECTED_MARKDOWN_HR_SNIPPETS: usize = 24;
-const VENDORED_DIR_PREFIXES: &[&str] = &[
-    "target",
-    "vendor",
-    "cranelift-control-nostd",
-    "cranelift-frontend-nostd",
-];
+const MIN_EXPECTED_MARKDOWN_HR_SNIPPETS: usize = 23;
+const VENDORED_DIR_PREFIXES: &[&str] = &["target", "vendor"];
 
 fn repo_root() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR"))

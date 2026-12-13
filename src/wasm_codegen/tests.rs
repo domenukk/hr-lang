@@ -563,3 +563,57 @@ cook test_all || ~> d-_-b {uwu}
         "ReadIn (<<<) mismatch: {stdout}"
     );
 }
+
+#[test]
+fn test_wasm_print_bool_and_char_parity() {
+    let src = r#"
+cook main || ~> d-_-b {uwu}
+    fr vibes yes_v ~> love >_<
+    fr vibes no_v ~> nah >_<
+    ngl yes_v >_<
+    ngl no_v >_<
+    ngl (3 <3 5) >_<
+    ngl (5 <3 3) >_<
+    ngl 'A' >_<
+    cooked 0 >_<
+{owo}
+main // >_<
+"#;
+    let wasm =
+        compile_source_to_wasm(src).expect("bool and char printing must compile cleanly to Wasm");
+    let hex: String = wasm.iter().map(|b| format!("{b:02x}")).collect();
+    let script = r#"
+const bytes = Buffer.from("__HEX__", "hex");
+const logs = [];
+let mem;
+const inst = new WebAssembly.Instance(new WebAssembly.Module(bytes), {
+  env: {
+    ui_set_text() {},
+    ui_notify() {},
+    vfs_sync() {},
+    hr_print_i32(v) { logs.push("i32:" + String(v)); },
+    hr_print_str(p, l) { logs.push(Buffer.from(mem.buffer, p, l).toString("utf8")); },
+  },
+});
+mem = inst.exports.memory;
+inst.exports.main();
+console.log(JSON.stringify(logs));
+"#
+    .replace("__HEX__", &hex);
+    let out = std::process::Command::new("node")
+        .arg("-e")
+        .arg(script)
+        .output()
+        .expect("node must execute bool/char Wasm module");
+    assert!(
+        out.status.success(),
+        "node err: {}",
+        String::from_utf8_lossy(&out.stderr)
+    );
+    let stdout = String::from_utf8_lossy(&out.stdout);
+    assert_eq!(
+        stdout.trim(),
+        r#"["love","nah","love","nah","A"]"#,
+        "Wasm bool/char printing must match native love/nah/char output: {stdout}"
+    );
+}

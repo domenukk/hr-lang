@@ -411,7 +411,7 @@ fn parse_vm_module(wasm_bytes: &[u8]) -> Result<VmModule, WasmEvalError> {
                 }
             }
             Payload::ImportSection(rdr) => {
-                for imp in rdr {
+                for imp in rdr.into_imports() {
                     let imp = imp.map_err(|e| WasmEvalError::Decode(e.to_string()))?;
                     if let wasmparser::TypeRef::Func(tidx) = imp.ty {
                         let ft = types

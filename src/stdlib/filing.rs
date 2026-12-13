@@ -65,14 +65,16 @@ pub fn call_filing(func: &str, args: &[Value], span: Span) -> HrResult<Value> {
         }
         "from_policy" => {
             let s = require_str(args, 0, span)?;
-            let toml_val: toml::Value = s.parse().map_err(|e: toml::de::Error| {
-                filing_err(
-                    &format!(
-                        "This policy document is invalid — was it drafted by an intern? 📝 ({e})"
-                    ),
-                    span,
-                )
-            })?;
+            let toml_val = toml::from_str::<toml::Table>(&s)
+                .map(toml::Value::Table)
+                .map_err(|e| {
+                    filing_err(
+                        &format!(
+                            "This policy document is invalid — was it drafted by an intern? 📝 ({e})"
+                        ),
+                        span,
+                    )
+                })?;
             toml_to_value_checked(&toml_val).map_err(|e| filing_err(e.as_str(), span))
         }
         "parse_gossip" => {
@@ -917,7 +919,7 @@ mod tests {
         assert!(toml_str.contains("localhost"));
         assert!(toml_str.contains("8080"));
         // Parse back
-        let parsed: toml::Value = toml_str.parse().unwrap();
+        let parsed = toml::Value::Table(toml::from_str(&toml_str).unwrap());
         let roundtripped = toml_to_value(&parsed);
         match roundtripped {
             Value::HashMap(map) => {

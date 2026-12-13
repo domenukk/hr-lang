@@ -7,7 +7,6 @@ edition = "2021"
 license = "MIT OR Apache-2.0"
 description = "Example crate demonstrating HR-Lang cargo integration"
 repository = "https://github.com/domenukk/hr-lang"
-readme = "README.md"
 publish = false
 
 [dependencies]

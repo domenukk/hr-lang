@@ -377,7 +377,7 @@ pub(crate) fn enter_llvm_loop_mut_caches<'ctx>(
                     .build_call(slot_fn, &[handle.into()], "lpush_slot")
                     .map_err(|e| expr_err(format!("{e}")))?
                     .try_as_basic_value()
-                    .left()
+                    .basic()
                     .ok_or_else(|| expr_err("hr_int_array_slot_ptr returned void".to_string()))?
                     .into_pointer_value();
                 let cached = CachedLlvmIntPushSlot {
@@ -455,7 +455,7 @@ fn emit_str_slow_append<'ctx>(
         )
         .map_err(|e| expr_err(format!("{e}")))?
         .try_as_basic_value()
-        .left()
+        .basic()
         .ok_or_else(|| expr_err("hr_str_append_owned returned void".to_string()))?
         .into_pointer_value();
     cg.builder
@@ -471,7 +471,7 @@ fn emit_str_slow_append<'ctx>(
         .build_call(is_grow_fn, &[new_ptr.into()], "sappend_isg")
         .map_err(|e| expr_err(format!("{e}")))?
         .try_as_basic_value()
-        .left()
+        .basic()
         .ok_or_else(|| expr_err("hr_str_is_growable returned void".to_string()))?
         .into_int_value();
     let now_grow = cg
@@ -708,7 +708,7 @@ pub(crate) fn try_emit_llvm_cached_int_push<'ctx>(
         .build_call(slot_fn, &[handle.into()], "cp_reslot")
         .map_err(|e| expr_err(format!("{e}")))?
         .try_as_basic_value()
-        .left()
+        .basic()
         .ok_or_else(|| expr_err("hr_int_array_slot_ptr returned void".to_string()))?
         .into_pointer_value();
     cg.builder

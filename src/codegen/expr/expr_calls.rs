@@ -159,7 +159,7 @@ pub(crate) fn compile_inline_bridge_call<'ctx>(
 
     Ok(call
         .try_as_basic_value()
-        .left()
+        .basic()
         .unwrap_or_else(|| cg.i64_type().const_int(0, false).into()))
 }
 
@@ -514,7 +514,7 @@ fn compile_rvalue_field_access<'ctx>(
                     .map_err(|e| expr_err(format!("hr_array_get_int tuple field failed: {e}")))?;
                 let raw_elem = call
                     .try_as_basic_value()
-                    .left()
+                    .basic()
                     .unwrap_or_else(|| cg.i64_type().const_int(0, false).into())
                     .into_int_value();
                 return unpack_llvm_word_value(cg, raw_elem, elems.get(idx));
@@ -538,7 +538,7 @@ fn compile_rvalue_field_access<'ctx>(
                 "field_get",
             )
             .map_err(|e| expr_err(format!("field access call failed: {e}")))?;
-        match result.try_as_basic_value().left() {
+        match result.try_as_basic_value().basic() {
             Some(val) => {
                 // hr_struct_get_field returns i64 directly — no conversion needed.
                 // If it somehow returns a pointer (shouldn't happen), convert to i64.
@@ -1013,7 +1013,7 @@ fn call_rt_opt<'ctx>(
         .builder
         .build_call(f, args, label)
         .map_err(|e| expr_err(format!("{fn_name} call failed: {e}")))?;
-    Ok(call.try_as_basic_value().left())
+    Ok(call.try_as_basic_value().basic())
 }
 
 fn emit_llvm_indirect_branch<'ctx>(
@@ -1038,7 +1038,7 @@ fn emit_llvm_indirect_branch<'ctx>(
         .map_err(|e| expr_err(format!("{label} call failed: {e}")))?;
     let ret = call
         .try_as_basic_value()
-        .left()
+        .basic()
         .unwrap_or_else(|| cg.i64_type().const_int(0, false).into());
     cg.builder
         .build_unconditional_branch(merge_bb)

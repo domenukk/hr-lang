@@ -45,7 +45,7 @@ pub(crate) fn pack_llvm_hashmap_word<'ctx>(
                 .builder
                 .build_call(retain_fn, &[word.into()], "hm_retain")
                 .map_err(|e| expr_err(format!("hr_handle_retain call failed: {e}")))?;
-            if let Some(v) = call.try_as_basic_value().left() {
+            if let Some(v) = call.try_as_basic_value().basic() {
                 word = v.into_int_value();
             }
         }
@@ -203,7 +203,7 @@ pub(crate) fn emit_llvm_hashmap_index_get<'ctx>(
                 .builder
                 .build_call(f, &[handle.into(), kp.into()], "hm_get_str")
                 .map_err(|e| expr_err(format!("hr_hashmap_get failed: {e}")))?;
-            Ok(res.try_as_basic_value().left().unwrap_or_else(|| {
+            Ok(res.try_as_basic_value().basic().unwrap_or_else(|| {
                 cg.context
                     .ptr_type(AddressSpace::default())
                     .const_null()
@@ -226,7 +226,7 @@ pub(crate) fn emit_llvm_hashmap_index_get<'ctx>(
                 .map_err(|e| expr_err(format!("hr_hashmap_get_word failed: {e}")))?;
             let word = res
                 .try_as_basic_value()
-                .left()
+                .basic()
                 .unwrap_or_else(|| cg.i64_type().const_int(0, false).into())
                 .into_int_value();
             unpack_llvm_word_value(cg, word, val_ty)
@@ -241,7 +241,7 @@ pub(crate) fn emit_llvm_hashmap_index_get<'ctx>(
                 .builder
                 .build_call(f, &[handle.into(), kw.into()], "hm_get_istr")
                 .map_err(|e| expr_err(format!("hr_hashmap_get_int_str failed: {e}")))?;
-            Ok(res.try_as_basic_value().left().unwrap_or_else(|| {
+            Ok(res.try_as_basic_value().basic().unwrap_or_else(|| {
                 cg.context
                     .ptr_type(AddressSpace::default())
                     .const_null()
@@ -260,7 +260,7 @@ pub(crate) fn emit_llvm_hashmap_index_get<'ctx>(
                 .map_err(|e| expr_err(format!("hr_hashmap_get_int_word failed: {e}")))?;
             let word = res
                 .try_as_basic_value()
-                .left()
+                .basic()
                 .unwrap_or_else(|| cg.i64_type().const_int(0, false).into())
                 .into_int_value();
             unpack_llvm_word_value(cg, word, val_ty)
@@ -284,7 +284,7 @@ pub(crate) fn compile_hashmap_lit<'ctx>(
         .map_err(|e| expr_err(format!("hashmap_new call failed: {e}")))?;
     let handle = handle_call
         .try_as_basic_value()
-        .left()
+        .basic()
         .unwrap_or_else(|| cg.i64_type().const_int(0, false).into());
 
     for (key_expr, val_expr) in entries {
@@ -374,7 +374,7 @@ pub(crate) fn compile_array_lit_with_expected<'ctx>(
         .map_err(|e| expr_err(format!("array new call failed: {e}")))?;
     let handle = handle_call
         .try_as_basic_value()
-        .left()
+        .basic()
         .unwrap_or_else(|| cg.i64_type().const_int(0, false).into());
 
     for ((elem, val), ety) in elements.iter().zip(compiled.iter()).zip(elem_tys.iter()) {

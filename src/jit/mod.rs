@@ -5,7 +5,7 @@
 //!   forward-edge CFI (`CodePointerTable` + 8-bit ABA generation), cached in a 16-shard
 //!   singleflight BLAKE3 `CompileCache`, and executed in `MirOverflowMode::Checked` with exact
 //!   interpreter overflow/shift/recursion parity (`~0.5–2.5 ms` compile latency).
-//! - **Tier 2 (`codegen` feature)**: LLVM 18 `-O3` MCJIT with uniform
+//! - **Tier 2 (`codegen` feature)**: LLVM 21 `-O3` MCJIT with uniform
 //!   `extern "C-unwind" fn(*const u64) -> u64` entry trampoline and
 //!   `Codegen::checked_overflow = true` (catching `hr_jit_overflow_trap` via `catch_unwind`
 //!   so hot-function promotion never silently flips overflow errors into wraparound).
@@ -355,7 +355,7 @@ impl JitCache {
     }
 
     /// Attempts to JIT-compile a function (preferring Tier-1 `cit` + Cranelift `0.138` for fast
-    /// cold compile latency and falling back to checked LLVM 18 MCJIT when enabled).
+    /// cold compile latency and falling back to checked LLVM 21 MCJIT when enabled).
     pub fn try_compile(&mut self, func: &FunctionDecl, program: &Program) -> bool {
         if self.has(&func.name) {
             return true;
@@ -580,7 +580,7 @@ fn emit_uniform_entry_trampoline<'ctx>(
             )]
         })?;
 
-    let ret_i64 = match call_site.try_as_basic_value().left() {
+    let ret_i64 = match call_site.try_as_basic_value().basic() {
         None => i64_ty.const_int(0, false),
         Some(BasicValueEnum::FloatValue(fv)) => builder
             .build_bit_cast(fv, i64_ty, "ret_f64_bits")

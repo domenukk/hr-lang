@@ -78,7 +78,7 @@ pub(crate) fn emit_slob_enter<'ctx>(
                 .map_err(|e| stmt_err(format!("hr_slob_enter call failed: {e}")))?;
             let start_steps = call_val
                 .try_as_basic_value()
-                .left()
+                .basic()
                 .ok_or_else(|| stmt_err("hr_slob_enter returned void".to_string()))?;
             let start_alloca =
                 cg.create_entry_alloca(function, "__hr_slob_start", cg.i64_type().into());

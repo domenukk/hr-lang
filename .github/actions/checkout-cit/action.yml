@@ -6,9 +6,9 @@ description: >
 
 inputs:
   cit-ref:
-    description: Pinned commit SHA of domenukk/cit matching hr-lang/Cargo.lock.
+    description: Git ref (branch, tag, or commit SHA) of domenukk/cit matching hr-lang/Cargo.lock.
     required: false
-    default: 218faa46281be0e3b25afb872a5031a768c84b5f
+    default: cb2d29bf86def34b5b996637240df8c4ec5c14a3
 
 runs:
   using: composite

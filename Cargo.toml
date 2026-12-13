@@ -8,8 +8,6 @@ exclude = [
     "hr_wasm",
     "hr-frontend",
     "test_wasm",
-    "cranelift-control-nostd",
-    "cranelift-frontend-nostd",
     "examples/after-hours",
     "examples/hr-crate",
     "examples/embed-demo",
@@ -55,17 +53,17 @@ strip = "debuginfo"
 [dependencies]
 md-tmpl = { version = "0.10.9", default-features = false }
 md-tmpl-macros = { version = "0.10.9", optional = true }
-inkwell = { version = "0.5", features = ["llvm18-0"], optional = true }
+inkwell = { version = "0.11", features = ["llvm21-1-prefer-dynamic"], optional = true }
 clap = { version = "4", features = ["derive"] }
-colored = "2"
+colored = "3"
 thiserror = "2"
 regex = "1"
-toml = "0.8"
+toml = "1"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 tower-lsp = { version = "0.20", optional = true }
 tokio = { version = "1", features = ["full"], optional = true }
-rustc-hash = "2.1.2"
+rustc-hash = "2.1.4"
 libc = "0.2"
 hr-runtime = { version = "0.1.0", path = "runtime" }
 cit = { version = "0.1.0", path = "../cit/crates/cit", optional = true }

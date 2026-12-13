@@ -216,6 +216,15 @@ pub const VIRTIO_GPU_BLOB_FLAG_USE_SHAREABLE: u32 = 0x0002;
 /// Blob usage flag: exportable across VirtIO devices.
 pub const VIRTIO_GPU_BLOB_FLAG_USE_CROSS_DEVICE: u32 = 0x0004;
 
+/// Mask extracting the cacheability mode from [`VirtioGpuRespMapInfo::map_info`].
+pub const VIRTIO_GPU_MAP_CACHE_MASK: u32 = 0x0F;
+/// Blob mapping cache attribute: normal write-back cacheable memory.
+pub const VIRTIO_GPU_MAP_CACHE_CACHED: u32 = 0x01;
+/// Blob mapping cache attribute: uncached device memory.
+pub const VIRTIO_GPU_MAP_CACHE_UNCACHED: u32 = 0x02;
+/// Blob mapping cache attribute: write-combining memory.
+pub const VIRTIO_GPU_MAP_CACHE_WC: u32 = 0x03;
+
 /// Pixel format: 32-bit `B8G8R8A8_UNORM`.
 pub const VIRTIO_GPU_FORMAT_B8G8R8A8_UNORM: u32 = 1;
 /// Pixel format: 32-bit `B8G8R8X8_UNORM`.
@@ -676,6 +685,34 @@ pub struct VirtioGpuResourceCreateBlob {
     pub size: u64,
 }
 
+/// Wire payload for `VIRTIO_GPU_CMD_RESOURCE_MAP_BLOB`.
+#[repr(C)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub struct VirtioGpuResourceMapBlob {
+    pub hdr: VirtioGpuCtrlHdr,
+    pub resource_id: u32,
+    pub padding: u32,
+    pub offset: u64,
+}
+
+/// Wire payload for `VIRTIO_GPU_CMD_RESOURCE_UNMAP_BLOB`.
+#[repr(C)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub struct VirtioGpuResourceUnmapBlob {
+    pub hdr: VirtioGpuCtrlHdr,
+    pub resource_id: u32,
+    pub padding: u32,
+}
+
+/// Wire response for `VIRTIO_GPU_CMD_RESOURCE_MAP_BLOB` (`VIRTIO_GPU_RESP_OK_MAP_INFO`).
+#[repr(C)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub struct VirtioGpuRespMapInfo {
+    pub hdr: VirtioGpuCtrlHdr,
+    pub map_info: u32,
+    pub padding: u32,
+}
+
 /// VirtIO-GPU PCI device-specific configuration space layout.
 #[repr(C)]
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -713,6 +750,9 @@ const _: () = {
     assert!(size_of::<VirtioGpuTransferHost3d>() == 72);
     assert!(size_of::<VirtioGpuCmdSubmit>() == 32);
     assert!(size_of::<VirtioGpuResourceCreateBlob>() == 56);
+    assert!(size_of::<VirtioGpuResourceMapBlob>() == 40);
+    assert!(size_of::<VirtioGpuResourceUnmapBlob>() == 32);
+    assert!(size_of::<VirtioGpuRespMapInfo>() == 32);
     assert!(size_of::<VirtioGpuConfig>() == 16);
 };
 
@@ -810,6 +850,8 @@ pub const MAX_RING3_GPU_CMD_BYTES: usize = 64 * 1024;
 pub const MAX_RING3_GPU_CAPSET_BYTES: usize = 4096;
 /// Maximum byte length of a single user-pinned GPU resource (`16 MiB`).
 pub const MAX_RING3_GPU_RESOURCE_BYTES: usize = 16 * 1024 * 1024;
+/// Maximum byte length of a single host-backed `VIRTIO_GPU_BLOB_MEM_HOST3D` SHM blob (`128 MiB`).
+pub const MAX_RING3_GPU_BLOB_BYTES: usize = 128 * 1024 * 1024;
 /// Maximum 4 KiB scatter-gather pages per user-pinned GPU resource (`4,096`).
 pub const MAX_RING3_GPU_SG_PAGES: usize = MAX_RING3_GPU_RESOURCE_BYTES / 4096;
 /// Maximum debug context name length in bytes (`64`).
@@ -952,4 +994,25 @@ pub struct Ring3FbDirtyPresentReq {
     pub y: i64,
     pub width: i64,
     pub height: i64,
+}
+
+/// Request descriptor for `HROS_SYS_GPU_MAP_BLOB`.
+///
+/// Maps an owned `VIRTIO_GPU_BLOB_MEM_HOST3D` blob resource into the VirtIO-GPU PCI SHM BAR and
+/// exposes it into a Ring-3 `PTE_USER | PTE_WRITABLE | PTE_NX` VMA without leaking physical BAR addresses.
+#[repr(C)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub struct Ring3GpuMapBlobReq {
+    pub resource_id: u32,
+    pub out_map_info: u32,
+    pub out_user_va: u64,
+    pub out_byte_len: u64,
+}
+
+/// Request descriptor for `HROS_SYS_GPU_UNMAP_BLOB`.
+#[repr(C)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub struct Ring3GpuUnmapBlobReq {
+    pub resource_id: u32,
+    pub reserved: u32,
 }

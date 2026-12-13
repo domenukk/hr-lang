@@ -5,7 +5,6 @@ edition = "2021"
 license = "MIT OR Apache-2.0"
 description = "WebAssembly JIT compiler and WASI runtime for HR-OS"
 repository = "https://github.com/domenukk/hr-lang"
-readme = "README.md"
 publish = false
 
 [lib]
@@ -19,9 +18,9 @@ userspace = []
 
 [dependencies]
 libhr_common = { path = "../crates/libhr_common", default-features = false }
-wasmparser = { version = "0.239", default-features = false, features = ["validate", "features"] }
-cranelift-codegen = { version = "0.130", default-features = false, features = ["x86", "arm64"] }
-cranelift-frontend = { path = "../cranelift-frontend-nostd", default-features = false, features = ["core"] }
+wasmparser = { version = "0.264", default-features = false, features = ["validate", "features"] }
+cranelift-codegen = { version = "0.138", default-features = false, features = ["core", "x86", "arm64"] }
+cranelift-frontend = { version = "0.138", default-features = false, features = ["core"] }
 target-lexicon = { version = "0.13", default-features = false }
 md-tmpl = { version = "0.10.9", default-features = false }
 
@@ -30,9 +29,6 @@ hr-codegen-cl = { path = "../hr-codegen-cl" }
 libc = "0.2"
 
 [workspace]
-
-[patch.crates-io]
-cranelift-control = { path = "../cranelift-control-nostd" }
 
 [profile.dev]
 panic = "abort"

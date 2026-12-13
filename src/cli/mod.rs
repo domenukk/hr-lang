@@ -30,7 +30,7 @@ pub enum JitTier {
     Auto,
     /// Require Tier-1 `cit` + Cranelift `0.138` W^X MIR JIT (`--features cit-jit`).
     Cit,
-    /// Require Tier-2 LLVM 18 `-O2` MCJIT (`--features codegen`).
+    /// Require Tier-2 LLVM 21 `-O2` MCJIT (`--features codegen`).
     Llvm,
 }
 

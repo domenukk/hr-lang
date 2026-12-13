@@ -791,7 +791,7 @@ impl<'a> ParsedWasmSections<'a> {
         &mut self,
         reader: wasmparser::ImportSectionReader<'a>,
     ) -> Result<(), &'static str> {
-        for import in reader {
+        for import in reader.into_imports() {
             let import = import.map_err(|err| log_compile_err("import section error", err))?;
             match import.ty {
                 wasmparser::TypeRef::Func(type_idx) => {

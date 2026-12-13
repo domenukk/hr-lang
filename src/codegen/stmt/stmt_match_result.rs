@@ -582,7 +582,7 @@ pub(crate) fn compile_tuple_pattern<'ctx>(
                 .map_err(|e| stmt_err(format!("hr_tuple_get in pattern failed: {e}")))?;
             let raw_i64 = call
                 .try_as_basic_value()
-                .left()
+                .basic()
                 .map(|v| v.into_int_value())
                 .unwrap_or_else(|| cg.i64_type().const_int(0, false));
             unpack_tuple_elem_word(cg, raw_i64, elem_tys.get(idx), function)?
@@ -706,7 +706,7 @@ pub(crate) fn compile_read_in<'ctx>(
 
     let str_ptr = call_val
         .try_as_basic_value()
-        .left()
+        .basic()
         .ok_or_else(|| stmt_err("hr_io_read_line returned void".to_string()))?;
 
     let resolved = cg.resolve_var_name(target);

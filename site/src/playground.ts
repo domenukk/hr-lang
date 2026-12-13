@@ -9,8 +9,20 @@ import {
   MASCOT_WRITEUP_SRC,
   OP_EQ,
   OP_NEQ,
+  OS_FEATURED_SLIDE_IDS,
   OS_SLIDES,
 } from "./catalog.js";
+import {
+  decodeSharedSource,
+  encodeSharedSource,
+  mountHeroSnippetRunner,
+  mountOsThumbnailStrip,
+  type HeroRunResult,
+  type OsThumbStripHandle,
+} from "./hero_and_gallery.js";
+import { attachHrPlaygroundEditor, type HrPlaygroundEditorController } from "./hr_editor.js";
+
+let editorController: HrPlaygroundEditorController | null = null;
 
 const PLAYGROUND_LOAD_TIMEOUT_MS = 30_000;
 const PLAYGROUND_EXEC_TIMEOUT_MS = 3000;
@@ -22,6 +34,7 @@ interface HrDiagnostic {
   readonly col: number;
   readonly len: number;
   readonly message: string;
+  readonly hint?: string;
 }
 
 interface HrCompileReport {
@@ -518,9 +531,23 @@ function dispatchWorkerAction(action: "run" | "format", source: string): Promise
 function renderDiagnostics(container: HTMLElement, diags: readonly HrDiagnostic[]): void {
   container.textContent = "";
   for (const d of diags) {
-    const row = document.createElement("div");
+    const row = document.createElement("button");
+    row.type = "button";
     row.className = "pg-diag-item";
-    row.textContent = `[${d.stage}] line ${d.line}:${d.col} — ${d.message}`;
+    row.title = `Jump to line ${d.line}, column ${d.col}`;
+    const main = document.createElement("span");
+    main.className = "pg-diag-msg";
+    main.textContent = `[${d.stage}] line ${d.line}:${d.col} — ${d.message}`;
+    row.appendChild(main);
+    if (d.hint && d.hint.trim().length > 0) {
+      const hintEl = document.createElement("span");
+      hintEl.className = "pg-diag-hint";
+      hintEl.textContent = `Hint: ${d.hint}`;
+      row.appendChild(hintEl);
+    }
+    row.addEventListener("click", () => {
+      editorController?.focusPosition(d.line, d.col);
+    });
     container.appendChild(row);
   }
 }
@@ -558,6 +585,7 @@ function applyWorkerResponse(
   switch (res.kind) {
     case "run-ok": {
       setPlaygroundMascot("notes");
+      editorController?.setErrorLines([]);
       status.className = "pg-status-label is-ok";
       status.textContent = "Verified & executed";
       metrics.textContent = `Compile: ${res.compileMs.toFixed(2)} ms · Wasm: ${res.wasmBytes} B · Run: ${res.runMs.toFixed(2)} ms`;
@@ -571,6 +599,7 @@ function applyWorkerResponse(
     }
     case "compile-err": {
       setPlaygroundMascot("writeup");
+      editorController?.setErrorLines(res.diagnostics.map((d) => d.line));
       status.className = "pg-status-label is-err";
       status.textContent = `Rejected (${res.stage})`;
       metrics.textContent = `Check: ${res.compileMs.toFixed(2)} ms · 0 B emitted`;
@@ -583,6 +612,8 @@ function applyWorkerResponse(
     case "format-ok": {
       setPlaygroundMascot("notes");
       editor.value = res.formatted;
+      editorController?.setErrorLines([]);
+      editorController?.sync();
       status.className = "pg-status-label is-ok";
       status.textContent = "Formatted";
       diagBox.textContent = "";
@@ -590,6 +621,7 @@ function applyWorkerResponse(
     }
     case "format-err": {
       setPlaygroundMascot("writeup");
+      editorController?.setErrorLines(res.diagnostics.map((d) => d.line));
       status.className = "pg-status-label is-err";
       const first = res.diagnostics[0];
       status.textContent = first
@@ -715,7 +747,7 @@ async function runPlayground(): Promise<void> {
     status.textContent = "Runtime error";
     output.textContent = err instanceof Error ? err.message : String(err);
   } finally {
-    if (gen === runGeneration && activeCancelFn === null) {
+    if (gen === runGeneration) {
       setRunningUiState(false);
     }
   }
@@ -807,7 +839,7 @@ async function formatPlayground(): Promise<void> {
     status.className = "pg-status-label is-err";
     status.textContent = err instanceof Error ? err.message : "Format failed";
   } finally {
-    if (gen === runGeneration && activeCancelFn === null) {
+    if (gen === runGeneration) {
       setRunningUiState(false);
     }
   }
@@ -833,6 +865,7 @@ function insertAtCursor(editor: HTMLTextAreaElement, token: string): void {
   const caret = start + token.length;
   editor.selectionStart = caret;
   editor.selectionEnd = caret;
+  editorController?.sync();
   editor.focus();
 }
 
@@ -850,16 +883,20 @@ async function copyWithFeedback(btn: HTMLButtonElement, text: string): Promise<v
   }, 1400);
 }
 
+interface TabBarHandle {
+  selectById(id: string): void;
+}
+
 function mountTabs<T extends { readonly id: string; readonly label: string }>(
   barId: string,
   panelId: string,
   items: readonly T[],
   onSelect: (item: T) => void,
-): void {
+): TabBarHandle {
   const bar = document.getElementById(barId);
   const panel = document.getElementById(panelId);
   if (!bar) {
-    return;
+    return { selectById: () => undefined };
   }
   bar.textContent = "";
   const buttons: HTMLButtonElement[] = [];
@@ -904,22 +941,108 @@ function mountTabs<T extends { readonly id: string; readonly label: string }>(
   if (items.length > 0) {
     selectIndex(0);
   }
+  return {
+    selectById(id: string): void {
+      const idx = items.findIndex((item) => item.id === id);
+      if (idx !== -1) {
+        selectIndex(idx);
+      }
+    },
+  };
+}
+
+async function runOneOffSnippet(source: string): Promise<HeroRunResult> {
+  const outcome = await dispatchWorkerAction("run", source);
+  if (outcome.kind === "stopped") {
+    return { kind: "error", message: "Stopped" };
+  }
+  if (outcome.kind === "timeout") {
+    return { kind: "error", message: `Timed out (${outcome.timeoutMs} ms)` };
+  }
+  const res =
+    outcome.kind === "response" ? outcome.response : await runFallbackCompileAndExec(source);
+  switch (res.kind) {
+    case "run-ok":
+      return {
+        kind: "ok",
+        compileMs: res.compileMs,
+        runMs: res.runMs,
+        wasmBytes: res.wasmBytes,
+        lines: res.lines,
+        returnValue: res.returnValue,
+      };
+    case "compile-err":
+      return {
+        kind: "compile-err",
+        stage: res.stage,
+        error: res.error,
+        diagnostics: res.diagnostics.map((d) => ({
+          stage: d.stage,
+          line: d.line,
+          col: d.col,
+          message: d.message,
+        })),
+      };
+    case "runtime-err":
+      return { kind: "error", message: res.error };
+    case "format-ok":
+    case "format-err":
+      return { kind: "error", message: "Unexpected format response" };
+  }
 }
 
 function initSite(): void {
   const editor = document.getElementById("pg-editor") as HTMLTextAreaElement | null;
+  const backdrop = document.getElementById("pg-highlight");
+  const gutter = document.getElementById("pg-gutter");
+  const acPopup = document.getElementById("pg-autocomplete");
   const runBtn = document.getElementById("pg-run-btn") as HTMLButtonElement | null;
   const stopBtn = document.getElementById("pg-stop-btn") as HTMLButtonElement | null;
   const fmtBtn = document.getElementById("pg-fmt-btn") as HTMLButtonElement | null;
+  const shareBtn = document.getElementById("pg-share-btn") as HTMLButtonElement | null;
   const eqBtn = document.getElementById("pg-insert-eq") as HTMLButtonElement | null;
   const neqBtn = document.getElementById("pg-insert-neq") as HTMLButtonElement | null;
 
+  if (editor && backdrop && gutter && acPopup) {
+    editorController = attachHrPlaygroundEditor(editor, backdrop, gutter, acPopup);
+  }
+
+  const sharedSource = decodeSharedSource(window.location.hash);
+  let initialRunPromise: Promise<void> = Promise.resolve();
+  let isFirstTabLoad = true;
   mountTabs("pg-tabs", "pg-panel", EXAMPLES, (ex) => {
     if (editor) {
-      editor.value = ex.source;
+      const useShared = isFirstTabLoad && sharedSource !== null;
+      editor.value = useShared ? sharedSource : ex.source;
+      editorController?.closePopup();
+      editorController?.setErrorLines([]);
+      editorController?.sync();
+      const runPromise = runPlayground();
+      if (isFirstTabLoad) {
+        isFirstTabLoad = false;
+        initialRunPromise = runPromise;
+        if (useShared) {
+          document.getElementById("playground")?.scrollIntoView({ behavior: "auto", block: "start" });
+        }
+      }
+    }
+  });
+
+  const heroRunner = mountHeroSnippetRunner(runOneOffSnippet, (src) => {
+    if (editor) {
+      editor.value = src;
+      editorController?.closePopup();
+      editorController?.setErrorLines([]);
+      editorController?.sync();
+      document.getElementById("playground")?.scrollIntoView({ behavior: "smooth", block: "start" });
       void runPlayground();
     }
   });
+  if (heroRunner) {
+    void initialRunPromise.finally(() => {
+      void heroRunner.run();
+    });
+  }
 
   if (runBtn) {
     runBtn.addEventListener("click", () => {
@@ -932,6 +1055,22 @@ function initSite(): void {
   if (fmtBtn) {
     fmtBtn.addEventListener("click", () => {
       void formatPlayground();
+    });
+  }
+  if (shareBtn && editor) {
+    shareBtn.addEventListener("click", () => {
+      try {
+        const hash = encodeSharedSource(editor.value);
+        const shareUrl = `${window.location.origin}${window.location.pathname}${window.location.search}${hash}`;
+        window.history.replaceState(null, "", hash);
+        void copyWithFeedback(shareBtn, shareUrl);
+      } catch (err: unknown) {
+        console.warn("Playground share link generation failed:", err);
+        shareBtn.textContent = "Too large";
+        window.setTimeout(() => {
+          shareBtn.textContent = "Share";
+        }, 1600);
+      }
     });
   }
   if (eqBtn && editor) {
@@ -951,7 +1090,8 @@ function initSite(): void {
 
   const osImg = document.getElementById("os-slide-img") as HTMLImageElement | null;
   const osCap = document.getElementById("os-slide-caption");
-  mountTabs("os-tabs", "os-panel", OS_SLIDES, (slide) => {
+  let osThumbStrip: OsThumbStripHandle | null = null;
+  const osTabs = mountTabs("os-tabs", "os-panel", OS_SLIDES, (slide) => {
     if (osImg) {
       osImg.src = slide.src;
       osImg.alt = slide.alt;
@@ -959,7 +1099,14 @@ function initSite(): void {
     if (osCap) {
       osCap.textContent = slide.caption;
     }
+    osThumbStrip?.setActiveId(slide.id);
   });
+  osThumbStrip = mountOsThumbnailStrip(OS_SLIDES, OS_FEATURED_SLIDE_IDS, (slideId) => {
+    osTabs.selectById(slideId);
+  });
+  if (OS_SLIDES[0]) {
+    osThumbStrip?.setActiveId(OS_SLIDES[0].id);
+  }
 
   const installCode = document.getElementById("install-code");
   let activeInstallText = INSTALL_SNIPPETS[0]?.code ?? "";

@@ -81,8 +81,6 @@ SKIP_DIRS = frozenset({
     "node_modules",
     "vendor",
     "vendor_libs",
-    "cranelift-control-nostd",
-    "cranelift-frontend-nostd",
 })
 
 CHECKED_EXTENSIONS = (

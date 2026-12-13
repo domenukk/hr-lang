@@ -79,7 +79,7 @@ clippy:
 # Check Rust formatting across HR-Lang workspace and all standalone crates
 [group('hr-lang')]
 fmt-check:
-    cargo fmt --all -- --check
+    cargo fmt -p hr-lang -p hr-runtime -p hrms -p hr-chat -p hr-embed -p hr-macros -p libhr_common -- --check
     cargo fmt --manifest-path crates/hr-gcc/Cargo.toml --all -- --check
     cargo fmt --manifest-path hr-frontend/Cargo.toml -- --check
     cargo fmt --manifest-path hr-codegen-cl/Cargo.toml -- --check
@@ -95,7 +95,7 @@ fmt-check:
 # Format all Rust crates across HR-Lang
 [group('hr-lang')]
 fmt:
-    cargo fmt --all
+    cargo fmt -p hr-lang -p hr-runtime -p hrms -p hr-chat -p hr-embed -p hr-macros -p libhr_common
     cargo fmt --manifest-path crates/hr-gcc/Cargo.toml --all
     cargo fmt --manifest-path hr-frontend/Cargo.toml
     cargo fmt --manifest-path hr-codegen-cl/Cargo.toml

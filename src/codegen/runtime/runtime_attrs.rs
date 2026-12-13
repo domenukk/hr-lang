@@ -1,4 +1,4 @@
-//! Strictly sound LLVM 18 function and parameter optimization attributes for runtime FFI symbols.
+//! Strictly sound LLVM 21 function and parameter optimization attributes for runtime FFI symbols.
 //!
 //! Soundness invariants:
 //! - `hr_oob_panic` and `hr_zero_div_panic` carry `cold` + `noreturn` + `uwtable`, NEVER `nounwind`
@@ -17,9 +17,9 @@ use inkwell::{
 use super::Codegen;
 use crate::codegen::debug_info::attach_uwtable;
 
-/// LLVM 18 `MemoryEffects` bit encoding (`IRMemLocation` x `ModRefInfo`):
-/// 3 locations (`ArgMem = 0`, `InaccessibleMem = 2`, `Other = 4`), 2 bits each (`NoModRef = 0`,
-/// `Ref = 1`, `Mod = 2`, `ModRef = 3`).
+/// LLVM 21 `MemoryEffects` bit encoding (`IRMemLocation` x `ModRefInfo`):
+/// 4 locations (`ArgMem = 0`, `InaccessibleMem = 2`, `ErrnoMem = 4`, `Other = 6`), 2 bits each
+/// (`NoModRef = 0`, `Ref = 1`, `Mod = 2`, `ModRef = 3`).
 const LLVM_MEMORY_NONE: u64 = 0;
 /// `memory(argmem: read)` — reads only through pointer arguments (`Ref = 1` at `ArgMem = 0`).
 const LLVM_MEMORY_ARGMEM_READ: u64 = 0x01;
@@ -67,7 +67,7 @@ fn mark_readonly_ptr_params<'ctx>(
     param_indices: &[u32],
 ) {
     for &idx in param_indices {
-        add_param_flag(ctx, func, idx, "nocapture");
+        add_param_flag(ctx, func, idx, "captures");
         add_param_flag(ctx, func, idx, "readonly");
     }
 }
@@ -189,7 +189,7 @@ pub(super) fn apply_runtime_attributes(cg: &Codegen<'_>) {
     if let Some(f) = cg.module.get_function("hr_str_join_parts") {
         mark_nounwind_willreturn(ctx, f);
         add_return_flag(ctx, f, "noalias");
-        add_param_flag(ctx, f, 0, "nocapture");
+        add_param_flag(ctx, f, 0, "captures");
     }
 
     // 5. Direct TLS slice view: `nounwind willreturn memory(inaccessiblemem: read)`.

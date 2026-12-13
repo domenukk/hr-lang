@@ -188,7 +188,7 @@ impl<'ctx> Codegen<'ctx> {
                 .map_err(|e| codegen_errors(format!("hr_str_dup call failed: {e}")))?;
             let dup_ptr = dup_call
                 .try_as_basic_value()
-                .left()
+                .basic()
                 .map_or(ptr_val, |v| v.into_pointer_value());
             self.builder
                 .build_unconditional_branch(merge_bb)
@@ -221,7 +221,7 @@ impl<'ctx> Codegen<'ctx> {
             .map_err(|e| codegen_errors(format!("hr_str_dup failed: {e}")))?;
         Ok(dup_call
             .try_as_basic_value()
-            .left()
+            .basic()
             .unwrap_or_else(|| ptr_val.into()))
     }
 
@@ -274,7 +274,7 @@ impl<'ctx> Codegen<'ctx> {
                 .map_err(|e| codegen_errors(format!("hr_clone failed: {e}")))?;
             let cloned_iv = cloned_call
                 .try_as_basic_value()
-                .left()
+                .basic()
                 .map_or(handle_iv, |v| v.into_int_value());
             self.builder
                 .build_unconditional_branch(merge_bb)
@@ -302,7 +302,7 @@ impl<'ctx> Codegen<'ctx> {
             .builder
             .build_call(clone_fn, &[handle_iv.into()], "ret_handle_clone")
             .map_err(|e| codegen_errors(format!("hr_clone failed: {e}")))?;
-        Ok(match cloned_call.try_as_basic_value().left() {
+        Ok(match cloned_call.try_as_basic_value().basic() {
             Some(v) => v,
             None => raw_val,
         })

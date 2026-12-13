@@ -171,7 +171,7 @@ def build_site(
     tsc_cmd = [*_resolve_tsc(), "-p", str(SITE_DIR / "tsconfig.json"), "--outDir", str(out_dir)]
     subprocess.run(tsc_cmd, cwd=PROJECT_ROOT, check=True)
 
-    for static_name in ("index.html", "styles.css"):
+    for static_name in ("index.html", "styles.css", "editor.css"):
         shutil.copy2(SITE_DIR / static_name, out_dir / static_name)
 
     assets_src = SITE_DIR / "assets"
@@ -182,7 +182,15 @@ def build_site(
     shutil.copy2(wasm_src, out_dir / "hr_frontend.wasm")
     (out_dir / ".nojekyll").write_text("", encoding="utf-8")
 
-    for text_file in ("index.html", "styles.css", "playground.js", "catalog.js"):
+    for text_file in (
+        "index.html",
+        "styles.css",
+        "editor.css",
+        "playground.js",
+        "catalog.js",
+        "hr_editor.js",
+        "hero_and_gallery.js",
+    ):
         target = out_dir / text_file
         if not target.is_file() or target.stat().st_size == 0:
             raise RuntimeError(f"Missing or empty built site file: {target}")

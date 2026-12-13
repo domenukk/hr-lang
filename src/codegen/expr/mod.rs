@@ -545,7 +545,7 @@ pub(crate) fn compile_concat<'ctx>(
         .builder
         .build_call(concat_fn, &[lhs_ptr.into(), rhs_ptr.into()], "concat")
         .map_err(|e| expr_err(format!("concat call failed: {e}")))?;
-    let val = match result.try_as_basic_value().left() {
+    let val = match result.try_as_basic_value().basic() {
         Some(v) => v,
         None => cg
             .context
@@ -600,7 +600,7 @@ pub(crate) fn compile_str_compare<'ctx>(
         .map_err(|e| expr_err(format!("str_eq call failed: {e}")))?;
     let eq_val = result
         .try_as_basic_value()
-        .left()
+        .basic()
         .unwrap_or_else(|| cg.bool_type().const_int(0, false).into());
     let eq_int = eq_val.into_int_value();
     let zero = eq_int.get_type().const_int(0, false);
@@ -854,7 +854,7 @@ pub(crate) fn compile_int_binop<'ctx>(
                 .map_err(|e| expr_err(format!("pow call failed: {e}")))?;
             let val = call
                 .try_as_basic_value()
-                .left()
+                .basic()
                 .unwrap_or_else(|| cg.i64_type().const_int(0, false).into());
             return Ok(val);
         }
@@ -934,7 +934,7 @@ pub(crate) fn compile_float_binop<'ctx>(
                 .map_err(|e| expr_err(format!("fpow call failed: {e}")))?;
             let val = call
                 .try_as_basic_value()
-                .left()
+                .basic()
                 .unwrap_or_else(|| cg.f64_type().const_float(0.0).into());
             return Ok(val);
         }
@@ -1151,7 +1151,7 @@ pub(crate) fn compile_direct_call_with_values<'ctx>(
         .build_call(target_fn, &coerced_args, &format!("{func_name}_call"))
         .map_err(|e| expr_err(format!("call to '{func_name}' failed: {e}")))?;
 
-    match call.try_as_basic_value().left() {
+    match call.try_as_basic_value().basic() {
         Some(val) => Ok(val),
         None => Ok(cg.i64_type().const_int(0, false).into()),
     }

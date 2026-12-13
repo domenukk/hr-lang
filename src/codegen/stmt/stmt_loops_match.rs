@@ -236,7 +236,7 @@ pub(crate) fn compile_for_iterable<'ctx>(
                 .map_err(|e| stmt_err(format!("hr_str_chars call failed: {e}")))?;
             handle_val = chars_call
                 .try_as_basic_value()
-                .left()
+                .basic()
                 .unwrap_or_else(|| cg.i64_type().const_int(0, false).into());
             loop_var_hr_ty = Some(HrType::Str);
             owns_temp_iter_handle = true;
@@ -253,7 +253,7 @@ pub(crate) fn compile_for_iterable<'ctx>(
             .map_err(|e| stmt_err(format!("hr_hashmap_entries call failed: {e}")))?;
         handle_val = entries_call
             .try_as_basic_value()
-            .left()
+            .basic()
             .unwrap_or_else(|| cg.i64_type().const_int(0, false).into());
         loop_var_hr_ty = Some(HrType::Tuple(vec![
             super::super::expr::resolve_codegen_alias(cg, k_ty).clone(),
@@ -306,7 +306,7 @@ pub(crate) fn compile_for_iterable<'ctx>(
             .build_call(len_fn, &[handle_i64.into()], "arr_len_slow")
             .map_err(|e| stmt_err(format!("hr_array_len failed: {e}")))?
             .try_as_basic_value()
-            .left()
+            .basic()
             .unwrap_or_else(|| cg.i64_type().const_int(0, false).into())
             .into_int_value();
         cg.builder
@@ -336,7 +336,7 @@ pub(crate) fn compile_for_iterable<'ctx>(
                 .build_call(len_fn, &[handle_i64.into()], "arr_len")
                 .map_err(|e| stmt_err(format!("hr_array_len call failed: {e}")))?
                 .try_as_basic_value()
-                .left()
+                .basic()
                 .unwrap_or_else(|| cg.i64_type().const_int(0, false).into())
                 .into_int_value()
         };
@@ -354,7 +354,7 @@ pub(crate) fn compile_for_iterable<'ctx>(
                 .build_call(is_int_fn, &[handle_i64.into()], "is_int_arr")
                 .map_err(|e| stmt_err(format!("hr_array_is_int call failed: {e}")))?
                 .try_as_basic_value()
-                .left()
+                .basic()
                 .unwrap_or_else(|| cg.i64_type().const_int(0, false).into())
                 .into_int_value();
             cg.builder
@@ -504,7 +504,7 @@ pub(crate) fn compile_for_iterable<'ctx>(
             .build_call(get_int_fn, &[handle_i64.into(), cur_idx.into()], "elem_int")
             .map_err(|e| stmt_err(format!("hr_array_get_int failed: {e}")))?
             .try_as_basic_value()
-            .left()
+            .basic()
             .unwrap_or_else(|| cg.i64_type().const_int(0, false).into())
             .into_int_value();
         cg.builder
@@ -530,7 +530,7 @@ pub(crate) fn compile_for_iterable<'ctx>(
             .build_call(get_str_fn, &[handle_i64.into(), cur_idx.into()], "elem_str")
             .map_err(|e| stmt_err(format!("hr_array_get_str call failed: {e}")))?
             .try_as_basic_value()
-            .left()
+            .basic()
             .unwrap_or_else(|| {
                 cg.context
                     .ptr_type(AddressSpace::default())
@@ -558,7 +558,7 @@ pub(crate) fn compile_for_iterable<'ctx>(
             .build_call(get_int_fn, &[handle_i64.into(), cur_idx.into()], "elem_int")
             .map_err(|e| stmt_err(format!("hr_array_get_int call failed: {e}")))?
             .try_as_basic_value()
-            .left()
+            .basic()
             .unwrap_or_else(|| cg.i64_type().const_int(0, false).into())
             .into_int_value();
         let null_str_ptr = cg.context.ptr_type(AddressSpace::default()).const_null();
@@ -576,7 +576,7 @@ pub(crate) fn compile_for_iterable<'ctx>(
             .build_call(get_str_fn, &[handle_i64.into(), cur_idx.into()], "elem_str")
             .map_err(|e| stmt_err(format!("hr_array_get_str call failed: {e}")))?
             .try_as_basic_value()
-            .left()
+            .basic()
             .unwrap_or_else(|| {
                 cg.context
                     .ptr_type(AddressSpace::default())

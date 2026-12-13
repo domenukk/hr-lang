@@ -17,7 +17,7 @@ use inkwell::{
 
 use crate::ast::types::HrType;
 
-/// LLVM 18 `UWTableKind::Async` enum value (required for unwinding across compiled frames).
+/// LLVM 21 `UWTableKind::Async` enum value (required for unwinding across compiled frames).
 const LLVM_UWTABLE_ASYNC: u64 = 2;
 
 /// Attaches `uwtable(async)` to `function` so Rust panics (`hr_oob_panic`, `hr_zero_div_panic`)

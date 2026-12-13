@@ -387,7 +387,7 @@ fn emit_struct_subpattern_cond<'ctx>(
                 .map_err(|e| stmt_err(format!("struct pat str eq: {e}")))?;
             let eq_i64 = call
                 .try_as_basic_value()
-                .left()
+                .basic()
                 .unwrap_or_else(|| cg.i64_type().const_int(0, false).into())
                 .into_int_value();
             let cmp = cg
@@ -467,7 +467,7 @@ fn emit_struct_subpattern_cond<'ctx>(
                     .map_err(|e| stmt_err(format!("hr_tuple_get: {e}")))?;
                 let elem_v = call
                     .try_as_basic_value()
-                    .left()
+                    .basic()
                     .unwrap_or_else(|| cg.i64_type().const_int(0, false).into());
                 if let Some(c) =
                     emit_struct_subpattern_cond(cg, elem_v, elem_tys.get(idx), sub_pat)?
@@ -569,7 +569,7 @@ fn bind_struct_subpattern<'ctx>(
                     .map_err(|e| stmt_err(format!("hr_tuple_get bind: {e}")))?;
                 let elem_v = call
                     .try_as_basic_value()
-                    .left()
+                    .basic()
                     .unwrap_or_else(|| cg.i64_type().const_int(0, false).into());
                 bind_struct_subpattern(cg, elem_v, elem_tys.get(idx), sub_pat, function)?;
             }

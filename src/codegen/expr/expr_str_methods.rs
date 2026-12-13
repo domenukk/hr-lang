@@ -51,7 +51,7 @@ fn call_str_pred<'ctx>(
         .map_err(|e| expr_err(format!("{fn_name} call failed: {e}")))?;
     let raw = call
         .try_as_basic_value()
-        .left()
+        .basic()
         .unwrap_or_else(|| cg.i64_type().const_int(0, false).into())
         .into_int_value();
     let zero = raw.get_type().const_int(0, false);
@@ -80,7 +80,7 @@ pub(crate) fn compile_string_method<'ctx>(
                 .build_call(parse_fn, &[string_ptr.into()], "tmpl_parse")
                 .map_err(|e| expr_err(format!("tmpl_parse call failed: {e}")))?
                 .try_as_basic_value()
-                .left()
+                .basic()
                 .ok_or_else(|| expr_err("hr_template_parse returned void".to_string()))?;
             let blank_fn = cg
                 .module
@@ -91,7 +91,7 @@ pub(crate) fn compile_string_method<'ctx>(
                 .build_call(blank_fn, &[tmpl_handle.into()], "tmpl_blank")
                 .map_err(|e| expr_err(format!("tmpl_blank call failed: {e}")))?
                 .try_as_basic_value()
-                .left()
+                .basic()
                 .ok_or_else(|| expr_err("hr_template_blank returned void".to_string()))?;
             Ok(ctx_handle)
         }
@@ -105,7 +105,7 @@ pub(crate) fn compile_string_method<'ctx>(
                 .build_call(parse_fn, &[string_ptr.into()], "tmpl_parse")
                 .map_err(|e| expr_err(format!("tmpl_parse call failed: {e}")))?
                 .try_as_basic_value()
-                .left()
+                .basic()
                 .ok_or_else(|| expr_err("hr_template_parse returned void".to_string()))?;
             let flex_fn = cg
                 .module
@@ -120,7 +120,7 @@ pub(crate) fn compile_string_method<'ctx>(
                     "tmpl_flex",
                 )
                 .map_err(|e| expr_err(format!("tmpl_flex call failed: {e}")))?;
-            match call.try_as_basic_value().left() {
+            match call.try_as_basic_value().basic() {
                 Some(val) => Ok(val),
                 None => Ok(cg
                     .context
@@ -139,7 +139,7 @@ pub(crate) fn compile_string_method<'ctx>(
                 .build_call(parse_fn, &[string_ptr.into()], "tmpl_parse")
                 .map_err(|e| expr_err(format!("tmpl_parse call failed: {e}")))?
                 .try_as_basic_value()
-                .left()
+                .basic()
                 .ok_or_else(|| expr_err("hr_template_parse returned void".to_string()))?;
             let peek_fn = cg
                 .module
@@ -149,7 +149,7 @@ pub(crate) fn compile_string_method<'ctx>(
                 .builder
                 .build_call(peek_fn, &[tmpl_handle.into()], "tmpl_peek")
                 .map_err(|e| expr_err(format!("tmpl_peek call failed: {e}")))?;
-            match call.try_as_basic_value().left() {
+            match call.try_as_basic_value().basic() {
                 Some(val) => Ok(val),
                 None => Ok(cg
                     .context
@@ -167,7 +167,7 @@ pub(crate) fn compile_string_method<'ctx>(
                 .builder
                 .build_call(len_fn, &[string_ptr.into()], "str_len")
                 .map_err(|e| expr_err(format!("str_len call failed: {e}")))?;
-            match call.try_as_basic_value().left() {
+            match call.try_as_basic_value().basic() {
                 Some(val) => Ok(val),
                 None => Ok(cg.i64_type().const_int(0, false).into()),
             }
@@ -181,7 +181,7 @@ pub(crate) fn compile_string_method<'ctx>(
                 .builder
                 .build_call(trim_fn, &[string_ptr.into()], "str_trim")
                 .map_err(|e| expr_err(format!("str_trim call failed: {e}")))?;
-            match call.try_as_basic_value().left() {
+            match call.try_as_basic_value().basic() {
                 Some(val) => Ok(val),
                 None => Ok(cg
                     .context
@@ -211,7 +211,7 @@ pub(crate) fn compile_string_method<'ctx>(
                 .builder
                 .build_call(chars_fn, &[string_ptr.into()], "str_chars")
                 .map_err(|e| expr_err(format!("str_chars call failed: {e}")))?;
-            match call.try_as_basic_value().left() {
+            match call.try_as_basic_value().basic() {
                 Some(val) => Ok(val),
                 None => Ok(cg.i64_type().const_int(0, false).into()),
             }
@@ -226,7 +226,7 @@ pub(crate) fn compile_string_method<'ctx>(
                 .builder
                 .build_call(code_fn, &[string_ptr.into(), idx.into()], "str_char_code")
                 .map_err(|e| expr_err(format!("str_char_code_at call failed: {e}")))?;
-            match call.try_as_basic_value().left() {
+            match call.try_as_basic_value().basic() {
                 Some(val) => Ok(val),
                 None => Ok(cg.i64_type().const_int(0, false).into()),
             }
@@ -246,7 +246,7 @@ pub(crate) fn compile_string_method<'ctx>(
                     "str_slice",
                 )
                 .map_err(|e| expr_err(format!("str_slice call failed: {e}")))?;
-            match call.try_as_basic_value().left() {
+            match call.try_as_basic_value().basic() {
                 Some(val) => Ok(val),
                 None => Ok(cg
                     .context
@@ -265,7 +265,7 @@ pub(crate) fn compile_string_method<'ctx>(
                 .builder
                 .build_call(index_fn, &[string_ptr.into(), needle.into()], "str_idx")
                 .map_err(|e| expr_err(format!("str_index_of call failed: {e}")))?;
-            match call.try_as_basic_value().left() {
+            match call.try_as_basic_value().basic() {
                 Some(val) => Ok(val),
                 None => Ok(cg.i64_type().const_int(-1_i64 as u64, true).into()),
             }
@@ -280,7 +280,7 @@ pub(crate) fn compile_string_method<'ctx>(
                 .builder
                 .build_call(repeat_fn, &[string_ptr.into(), count.into()], "str_repeat")
                 .map_err(|e| expr_err(format!("str_repeat call failed: {e}")))?;
-            match call.try_as_basic_value().left() {
+            match call.try_as_basic_value().basic() {
                 Some(val) => Ok(val),
                 None => Ok(cg
                     .context
@@ -298,7 +298,7 @@ pub(crate) fn compile_string_method<'ctx>(
                 .builder
                 .build_call(rev_fn, &[string_ptr.into()], "str_reverse")
                 .map_err(|e| expr_err(format!("str_reverse call failed: {e}")))?;
-            match call.try_as_basic_value().left() {
+            match call.try_as_basic_value().basic() {
                 Some(val) => Ok(val),
                 None => Ok(cg
                     .context
@@ -323,7 +323,7 @@ pub(crate) fn compile_string_method<'ctx>(
                     &fn_name,
                 )
                 .map_err(|e| expr_err(format!("{fn_name} call failed: {e}")))?;
-            match call.try_as_basic_value().left() {
+            match call.try_as_basic_value().basic() {
                 Some(val) => Ok(val),
                 None => Ok(cg
                     .context
@@ -342,7 +342,7 @@ pub(crate) fn compile_string_method<'ctx>(
                 .builder
                 .build_call(split_fn, &[string_ptr.into(), delim.into()], "str_split")
                 .map_err(|e| expr_err(format!("str_split call failed: {e}")))?;
-            match call.try_as_basic_value().left() {
+            match call.try_as_basic_value().basic() {
                 Some(val) => Ok(val),
                 None => Ok(cg.i64_type().const_int(0, false).into()),
             }
@@ -356,7 +356,7 @@ pub(crate) fn compile_string_method<'ctx>(
                 .builder
                 .build_call(upper_fn, &[string_ptr.into()], "str_to_upper")
                 .map_err(|e| expr_err(format!("str_to_upper call failed: {e}")))?;
-            match call.try_as_basic_value().left() {
+            match call.try_as_basic_value().basic() {
                 Some(val) => Ok(val),
                 None => Ok(cg
                     .context
@@ -374,7 +374,7 @@ pub(crate) fn compile_string_method<'ctx>(
                 .builder
                 .build_call(lower_fn, &[string_ptr.into()], "str_to_lower")
                 .map_err(|e| expr_err(format!("str_to_lower call failed: {e}")))?;
-            match call.try_as_basic_value().left() {
+            match call.try_as_basic_value().basic() {
                 Some(val) => Ok(val),
                 None => Ok(cg
                     .context
@@ -398,7 +398,7 @@ pub(crate) fn compile_string_method<'ctx>(
                     "str_replace",
                 )
                 .map_err(|e| expr_err(format!("str_replace call failed: {e}")))?;
-            match call.try_as_basic_value().left() {
+            match call.try_as_basic_value().basic() {
                 Some(val) => Ok(val),
                 None => Ok(cg
                     .context
@@ -520,7 +520,7 @@ pub(crate) fn emit_join_str_parts<'ctx>(
             .map_err(|e| expr_err(format!("hr_str_join_parts failed: {e}")))?;
         return Ok(call
             .try_as_basic_value()
-            .left()
+            .basic()
             .unwrap_or_else(|| null.into()));
     }
 
@@ -557,7 +557,7 @@ pub(crate) fn emit_join_str_parts<'ctx>(
         .map_err(|e| expr_err(format!("hr_str_join_parts failed: {e}")))?;
     Ok(call
         .try_as_basic_value()
-        .left()
+        .basic()
         .unwrap_or_else(|| ptr_ty.const_null().into()))
 }
 

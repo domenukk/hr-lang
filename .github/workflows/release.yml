@@ -93,7 +93,7 @@ jobs:
           fi
 
   build-linux-x86_64:
-    name: Build Linux x86_64 (Full LLVM 18 + Standalone)
+    name: Build Linux x86_64 (Full LLVM 21 + Standalone)
     needs: resolve-tag
     runs-on: ubuntu-24.04
     defaults:
@@ -101,7 +101,7 @@ jobs:
         working-directory: hr-lang
     env:
       TAG: ${{ needs.resolve-tag.outputs.tag }}
-      LLVM_SYS_180_PREFIX: /usr/lib/llvm-18
+      LLVM_SYS_211_PREFIX: /usr/lib/llvm-21
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
@@ -112,13 +112,17 @@ jobs:
         with:
           workspaces: |
             hr-lang -> target
-      - name: Install LLVM 18 and libgccjit
+      - name: Install LLVM 21 and libgccjit
         run: |
           sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ca-certificates curl gnupg
+          curl -fsSL https://apt.llvm.org/llvm-snapshot.gpg.key | sudo gpg --dearmor -o /usr/share/keyrings/llvm-archive-keyring.gpg
+          echo "deb [signed-by=/usr/share/keyrings/llvm-archive-keyring.gpg] https://apt.llvm.org/noble/ llvm-toolchain-noble-21 main" | sudo tee /etc/apt/sources.list.d/llvm-21.list >/dev/null
+          sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
-            llvm-18 llvm-18-dev libpolly-18-dev lld-18 libzstd-dev zlib1g-dev \
+            llvm-21 llvm-21-dev libpolly-21-dev lld-21 libzstd-dev zlib1g-dev \
             libgccjit-13-dev
-      - name: Build and smoke-test full Linux x86_64 archive (LLVM 18 + GCC + LSP)
+      - name: Build and smoke-test full Linux x86_64 archive (LLVM 21 + GCC + LSP)
         run: |
           cargo build --release --locked --target x86_64-unknown-linux-gnu --features codegen,lsp --bin hr-lang
           cargo build --release --locked --target x86_64-unknown-linux-gnu -p hr-runtime
@@ -128,8 +132,8 @@ jobs:
           mkdir -p "${STAGE}/${PKG}/docs" dist
           cp target/x86_64-unknown-linux-gnu/release/hr-lang "${STAGE}/${PKG}/"
           cp target/x86_64-unknown-linux-gnu/release/libhr_runtime.a "${STAGE}/${PKG}/"
-          cp README.md LICENSE-MIT LICENSE-APACHE THIRD_PARTY_NOTICES.md CHANGELOG.md "${STAGE}/${PKG}/"
-          cp docs/GETTING_STARTED.md docs/SPEC.md "${STAGE}/${PKG}/docs/"
+          cp README.md LICENSE-MIT LICENSE-APACHE THIRD_PARTY_NOTICES.md "${STAGE}/${PKG}/"
+          cp docs/SPEC.md "${STAGE}/${PKG}/docs/"
           chmod 0755 "${STAGE}/${PKG}/hr-lang"
 
           EXAMPLE_PATH="$PWD/examples/hello.hr"
@@ -165,8 +169,8 @@ jobs:
           mkdir -p "${STAGE}/${PKG}/docs" dist
           cp target/x86_64-unknown-linux-gnu/release/hr-lang "${STAGE}/${PKG}/"
           cp target/x86_64-unknown-linux-gnu/release/libhr_runtime.a "${STAGE}/${PKG}/"
-          cp README.md LICENSE-MIT LICENSE-APACHE THIRD_PARTY_NOTICES.md CHANGELOG.md "${STAGE}/${PKG}/"
-          cp docs/GETTING_STARTED.md docs/SPEC.md "${STAGE}/${PKG}/docs/"
+          cp README.md LICENSE-MIT LICENSE-APACHE THIRD_PARTY_NOTICES.md "${STAGE}/${PKG}/"
+          cp docs/SPEC.md "${STAGE}/${PKG}/docs/"
           chmod 0755 "${STAGE}/${PKG}/hr-lang"
 
           linked_libs="$(ldd "${STAGE}/${PKG}/hr-lang")"
@@ -226,8 +230,8 @@ jobs:
           mkdir -p "${STAGE}/${PKG}/docs" dist
           cp target/aarch64-apple-darwin/release/hr-lang "${STAGE}/${PKG}/"
           cp target/aarch64-apple-darwin/release/libhr_runtime.a "${STAGE}/${PKG}/"
-          cp README.md LICENSE-MIT LICENSE-APACHE THIRD_PARTY_NOTICES.md CHANGELOG.md "${STAGE}/${PKG}/"
-          cp docs/GETTING_STARTED.md docs/SPEC.md "${STAGE}/${PKG}/docs/"
+          cp README.md LICENSE-MIT LICENSE-APACHE THIRD_PARTY_NOTICES.md "${STAGE}/${PKG}/"
+          cp docs/SPEC.md "${STAGE}/${PKG}/docs/"
           chmod 0755 "${STAGE}/${PKG}/hr-lang"
 
           linked_libs="$(otool -L "${STAGE}/${PKG}/hr-lang")"

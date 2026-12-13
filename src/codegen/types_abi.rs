@@ -241,7 +241,7 @@ pub(crate) fn box_struct_value_to_i64<'ctx>(
                 .build_call(malloc_fn, &[size_val.into()], "struct_payload_malloc")
                 .map_err(|e| err(format!("struct malloc failed: {e}")))?;
             call.try_as_basic_value()
-                .left()
+                .basic()
                 .map(|v| v.into_pointer_value())
         } else {
             None
@@ -418,7 +418,7 @@ impl<'ctx> Codegen<'ctx> {
                                         "hr_str_dup for aggregate field failed: {e}"
                                     ))
                                 })?;
-                            if let Some(dup_v) = dup_call.try_as_basic_value().left() {
+                            if let Some(dup_v) = dup_call.try_as_basic_value().basic() {
                                 field_val = dup_v;
                             }
                         }
@@ -482,7 +482,12 @@ pub(crate) fn emit_normalize_sized_int<'ctx>(
     };
     match kind {
         IntKind::I8 | IntKind::I16 | IntKind::I32 => {
-            let narrow_ty = cg.context.custom_width_int_type(kind.bit_width());
+            let narrow_ty = match kind {
+                IntKind::I8 => cg.context.i8_type(),
+                IntKind::I16 => cg.context.i16_type(),
+                IntKind::I32 => cg.context.i32_type(),
+                _ => cg.context.i64_type(),
+            };
             let trunc = cg
                 .builder
                 .build_int_truncate(v64, narrow_ty, "sint_trunc")
@@ -707,7 +712,7 @@ pub(crate) fn compile_sized_int_binop<'ctx>(
                 .build_call(pow_fn, &[l.into(), r.into()], "spow")
                 .map_err(|e| codegen_errors(format!("spow failed: {e}")))?
                 .try_as_basic_value()
-                .left()
+                .basic()
                 .unwrap_or_else(|| i64_ty.const_int(0, false).into())
                 .into_int_value();
             emit_normalize_sized_int(cg, raw, kind)?
@@ -751,7 +756,7 @@ pub(crate) fn compile_cast_to_sized_int<'ctx>(
             .build_call(parse_fn, &[val.into()], "cast_str_to_sint")
             .map_err(|e| codegen_errors(format!("{fn_name} call failed: {e}")))?
             .try_as_basic_value()
-            .left()
+            .basic()
             .unwrap_or_else(|| cg.i64_type().const_int(0, false).into())
             .into_int_value()
     } else {

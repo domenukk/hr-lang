@@ -6,6 +6,24 @@ export const OP_NEQ = "!_=";
 export const MASCOT_NOTES_SRC = "assets/hr_mascot_notes.svg";
 export const MASCOT_WRITEUP_SRC = "assets/hr_mascot_writeup.svg";
 
+export const HERO_SNIPPET: string = [
+  "drip Eng {uwu} d-_-b shipped >_< {owo}",
+  "aura Scorable {uwu} cook score |&me, d-_-b b lowkey 10| ~> d-_-b >_< {owo}",
+  "lock_in Eng's Scorable {uwu}",
+  "    cook score |&me, d-_-b b lowkey 10| ~> d-_-b {uwu}",
+  "        cooked my shipped *_* 5 +_+ b >_< {owo}",
+  "{owo}",
+  "fr e ~> Eng {| shipped: 6 |} >_<",
+  "ngl (e's score //) >_<   ngl (e's score 25 //) >_<   ~//~ 40, 55",
+].join("\n");
+
+export const OS_FEATURED_SLIDE_IDS: readonly string[] = [
+  "doom",
+  "browser",
+  "studio",
+  "acid2",
+];
+
 export interface PlaygroundExample {
   readonly id: string;
   readonly label: string;
@@ -31,7 +49,7 @@ export const EXAMPLES: readonly PlaygroundExample[] = [
     id: "structs",
     label: "Possessives & Traits",
     source: [
-      "~//~ Natural English possessives (`'s`, `my`), `aura` traits, and `lowkey` defaults",
+      "~//~ Possessives ('s, my), aura traits, and lowkey defaults",
       "drip Engineer {uwu}",
       "    d-_-b shipped >_<",
       "{owo}",
@@ -64,7 +82,7 @@ export const EXAMPLES: readonly PlaygroundExample[] = [
     id: "fib",
     label: "Fibonacci",
     source: [
-      "~//~ Recursive Fibonacci compiled to WebAssembly in the browser",
+      "~//~ Recursive Fibonacci compiled to Wasm in the browser",
       "cook fib |d-_-b n| ~> d-_-b {uwu}",
       "    vibe n <=3 1 {uwu}",
       "        cooked n >_<",
@@ -86,7 +104,7 @@ export const EXAMPLES: readonly PlaygroundExample[] = [
     id: "match",
     label: "Enums & Match",
     source: [
-      "~//~ Algebraic enums (mood) and exhaustive pattern matching (vibe_check)",
+      "~//~ Algebraic enums (mood) and exhaustive vibe_check match",
       "mood Packet {uwu}",
       "    Ping(d-_-b),",
       "    Data(d-_-b),",
@@ -148,7 +166,7 @@ export const EXAMPLES: readonly PlaygroundExample[] = [
     id: "loops",
     label: "Loops & Primes",
     source: [
-      "~//~ Count primes up to 100 using mutable bindings (jk) and doomscroll loops",
+      "~//~ Count primes <= 100 with jk bindings and doomscroll",
       "cook is_prime |d-_-b n| ~> d-_-b {uwu}",
       "    vibe n <3 2 {uwu}",
       "        cooked 0 >_<",
@@ -182,8 +200,8 @@ export const EXAMPLES: readonly PlaygroundExample[] = [
     id: "borrow",
     label: "Borrow Checker",
     source: [
-      "~//~ Intentional error: mutating `count` while a shared borrow `&count` is live.",
-      "~//~ Comment out `count ~> 99 >_<` and click Run to watch it compile cleanly.",
+      "~//~ Intentional error: mutating count while &count is live.",
+      "~//~ Comment out `count ~> 99 >_<` and Run to pass borrow check.",
       "cook main || ~> d-_-b {uwu}",
       "    jk d-_-b count ~> 41 >_<",
       "    fr &d-_-b view ~> &count >_<",
@@ -225,11 +243,11 @@ export const OS_SLIDES: readonly OsSlide[] = [
   },
   {
     id: "doom",
-    label: "HR-DOOM (GIF)",
+    label: "DOM (GIF)",
     src: "assets/09_qemu_hr_doom.gif",
-    alt: "Animated capture of HR-DOOM 17.8 KB HR-Lang raycaster running in bare-metal HR-OS",
+    alt: "Animated capture of DOM HR-Lang 2.5D raycaster running in bare-metal HR-OS",
     caption:
-      "Live animated capture of HR-DOOM — a 17.8 KB raycaster written in HR-Lang, compiled to WebAssembly, and running at 14-15 FPS on bare-metal QEMU.",
+      "Live animated capture of DOM — a 320x192 software-rendered 2.5D raycaster written in HR-Lang (textured floors/ceilings, dynamic lights, 3 weapons, 3 levels), compiled to WebAssembly, and running on bare-metal QEMU and Android AVF/pKVM.",
   },
   {
     id: "acid2",
@@ -292,7 +310,7 @@ export const INSTALL_SNIPPETS: readonly InstallSnippet[] = [
       "cd hr-lang-v0.1.0-x86_64-unknown-linux-gnu-standalone",
       "./hr-lang init hello_app && ./hr-lang run hello_app/main.hr",
       "",
-      "# Option B: Full native LLVM 18 archive (requires system libllvm18, e.g. apt install llvm-18)",
+      "# Option B: Full native LLVM 21 archive (requires system libllvm21, e.g. apt install llvm-21)",
       "curl -fLO https://github.com/domenukk/hr-lang/releases/download/v0.1.0/hr-lang-v0.1.0-x86_64-unknown-linux-gnu.tar.gz",
       "tar -xzf hr-lang-v0.1.0-x86_64-unknown-linux-gnu.tar.gz && cd hr-lang-v0.1.0-x86_64-unknown-linux-gnu",
       "./hr-lang init hello_app && ./hr-lang build --backend llvm hello_app/main.hr -o hello && ./hello",
@@ -318,9 +336,9 @@ export const INSTALL_SNIPPETS: readonly InstallSnippet[] = [
       "# Install standalone CLI + LSP from crates.io (stable Rust 1.87+, no LLVM required)",
       "cargo install hr-lang --features lsp",
       "",
-      "# Or build from source with native LLVM 18 codegen",
+      "# Or build from source with native LLVM 21 codegen",
       "git clone https://github.com/domenukk/hr-lang.git && cd hr-lang",
-      "LLVM_SYS_180_PREFIX=/usr/lib/llvm-18 cargo build --release --features codegen,lsp",
+      "LLVM_SYS_211_PREFIX=/usr/lib/llvm-21 cargo build --release --features codegen,lsp",
       "cargo build --release -p hr-runtime",
     ].join("\n"),
   },

@@ -109,7 +109,7 @@ fn record_wasm_structure(bytes: &[u8], cov: &mut SoftwareEdgeRecorder) {
                             match op_res {
                                 Ok(op) => record_wasm_operator(&op, cov),
                                 Err(err) => {
-                                    cov.record_bucket(0x20F0, err.offset() & 0x0F);
+                                    cov.record_bucket(0x20F0, (err.offset() & 0x0F) as usize);
                                     cov.record_loc(0x20FD);
                                     break;
                                 }
@@ -117,7 +117,7 @@ fn record_wasm_structure(bytes: &[u8], cov: &mut SoftwareEdgeRecorder) {
                         }
                     }
                     Err(err) => {
-                        cov.record_bucket(0x20E0, err.offset() & 0x0F);
+                        cov.record_bucket(0x20E0, (err.offset() & 0x0F) as usize);
                     }
                 }
             }
@@ -197,7 +197,7 @@ fn drive_wasm_translate(
     let mut validator = Validator::new_with_features(wasmparser::WasmFeatures::all());
     match validator.validate_all(bytes) {
         Ok(_) => cov.record_loc(0x2301),
-        Err(err) => cov.record_bucket(0x2310, err.offset() & 0x3F),
+        Err(err) => cov.record_bucket(0x2310, (err.offset() & 0x3F) as usize),
     }
     let _guard = global_target_lock()
         .lock()

@@ -99,7 +99,7 @@ pub(crate) fn compile_fmt_format<'ctx>(
         .build_call(fmt_fn, &coerced_args, "fmt_call")
         .map_err(|e| expr_err(format!("fmt::format call failed: {e}")))?;
 
-    let val = match call.try_as_basic_value().left() {
+    let val = match call.try_as_basic_value().basic() {
         Some(v) => v,
         None => cg
             .context
@@ -222,7 +222,7 @@ fn emit_single_join_chunk<'ctx>(
             .map_err(|e| expr_err(format!("hr_str_join_parts call failed: {e}")))?;
         return Ok(call
             .try_as_basic_value()
-            .left()
+            .basic()
             .unwrap_or_else(|| ptr_ty.const_null().into()));
     }
 
@@ -235,7 +235,7 @@ fn emit_single_join_chunk<'ctx>(
                     .builder
                     .build_call(dup_fn, &[acc.into()], "join1_dup")
                     .map_err(|e| expr_err(format!("hr_str_dup failed: {e}")))?;
-                if let Some(v) = c.try_as_basic_value().left() {
+                if let Some(v) = c.try_as_basic_value().basic() {
                     acc = v;
                 }
             }
@@ -346,7 +346,7 @@ pub(crate) fn compile_process_command_call<'ctx>(
             )
             .map_err(|e| expr_err(format!("hr_process_command_argv failed: {e}")))?;
         call.try_as_basic_value()
-            .left()
+            .basic()
             .unwrap_or_else(|| ptr_ty.const_null().into())
     } else {
         super::compile_direct_call_with_values(cg, "hr_process_command", &[prog_ptr])?
@@ -406,7 +406,7 @@ fn concat_c_strings<'ctx>(
         .builder
         .build_call(concat_fn, &[lhs.into(), rhs.into()], name)
         .map_err(|e| expr_err(format!("hr_str_concat failed: {e}")))?;
-    Ok(call.try_as_basic_value().left().unwrap_or_else(|| {
+    Ok(call.try_as_basic_value().basic().unwrap_or_else(|| {
         cg.context
             .ptr_type(AddressSpace::default())
             .const_null()
@@ -595,7 +595,7 @@ pub(crate) fn coerce_typed_to_string_ptr_tracked<'ctx>(
                         .builder
                         .build_call(conv_fn, &[tag.into(), payload.into()], "pair_str")
                         .map_err(|e| expr_err(format!("{fn_name} call failed: {e}")))?;
-                    if let Some(v) = call.try_as_basic_value().left() {
+                    if let Some(v) = call.try_as_basic_value().basic() {
                         return Ok((v, true));
                     }
                 }
@@ -648,7 +648,7 @@ pub(crate) fn call_conversion_fn<'ctx>(
         .builder
         .build_call(conv_fn, &[val.into()], "conv")
         .map_err(|e| expr_err(format!("{fn_name} call failed: {e}")))?;
-    match result.try_as_basic_value().left() {
+    match result.try_as_basic_value().basic() {
         Some(v) => Ok(v),
         None => Ok(cg
             .context
@@ -677,7 +677,7 @@ fn pack_tagged_result_value<'ctx>(
                     .builder
                     .build_call(dup_fn, &[inner.into()], "tagged_str_dup")
                     .map_err(|e| expr_err(format!("hr_str_dup failed: {e}")))?;
-                if let Some(dup_val) = call.try_as_basic_value().left() {
+                if let Some(dup_val) = call.try_as_basic_value().basic() {
                     inner = dup_val;
                 }
             }
@@ -798,7 +798,7 @@ pub(crate) fn emit_fptosi_sat_i64<'ctx>(
         .map_err(|e| expr_err(format!("llvm.fptosi.sat call failed: {e}")))?;
     Ok(call
         .try_as_basic_value()
-        .left()
+        .basic()
         .ok_or_else(|| expr_err("llvm.fptosi.sat returned void".to_string()))?
         .into_int_value())
 }
@@ -820,7 +820,7 @@ fn call_llvm_intrinsic<'ctx>(
         .builder
         .build_call(decl, call_args, label)
         .map_err(|e| expr_err(format!("{name} call failed: {e}")))?;
-    Ok(call.try_as_basic_value().left())
+    Ok(call.try_as_basic_value().basic())
 }
 
 /// Lowers `math::{abs, min, max, sqrt, floor, ceil}` directly to single-instruction LLVM
@@ -1017,7 +1017,7 @@ pub(crate) fn compile_cast<'ctx>(
                     .build_call(str_to_int_fn, &[val.into()], "cast_str_to_int")
                     .map_err(|e| expr_err(format!("hr_str_to_int call failed: {e}")))?
                     .try_as_basic_value()
-                    .left()
+                    .basic()
                     .unwrap_or_else(|| cg.i64_type().const_int(0, false).into());
                 Ok(parsed)
             } else if val.is_pointer_value() {
@@ -1065,7 +1065,7 @@ pub(crate) fn compile_cast<'ctx>(
                     .build_call(str_to_float_fn, &[val.into()], "cast_str_to_float")
                     .map_err(|e| expr_err(format!("hr_str_to_float call failed: {e}")))?
                     .try_as_basic_value()
-                    .left()
+                    .basic()
                     .unwrap_or_else(|| cg.f64_type().const_float(0.0).into());
                 Ok(parsed)
             } else {
@@ -1123,7 +1123,7 @@ fn call_unary_clone<'ctx>(
         .build_call(f, &[val.into()], label)
         .map_err(|e| expr_err(format!("{fn_name} call failed: {e}")))?
         .try_as_basic_value()
-        .left()
+        .basic()
         .ok_or_else(|| expr_err(format!("{fn_name} did not return a value")))
 }
 

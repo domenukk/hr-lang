@@ -140,7 +140,7 @@ pub(crate) fn extract_tag<'ctx>(
             .build_call(str_to_int_fn, &[ptr_val.into()], "parsed_tag")
             .map_err(|e| stmt_err(format!("hr_str_to_int call failed: {e}")))?
             .try_as_basic_value()
-            .left()
+            .basic()
             .ok_or_else(|| stmt_err("hr_str_to_int returned void".to_string()))?
             .into_int_value();
 
@@ -246,7 +246,7 @@ pub(crate) fn compile_pattern_eq<'ctx>(
             .builder
             .build_call(str_eq_fn, &[s_val.into(), p_val.into()], "pat_str_eq")
             .map_err(|e| stmt_err(format!("str_eq call failed: {e}")))?;
-        match result.try_as_basic_value().left() {
+        match result.try_as_basic_value().basic() {
             Some(v) => {
                 let iv = v.into_int_value();
                 // hr_str_eq returns i64; truncate to i1 for branch conditions
@@ -454,7 +454,7 @@ fn prepare_value_expr_result<'ctx>(
                 .builder
                 .build_call(dup_fn, &[val.into()], "val_expr_str_dup")
                 .map_err(|e| stmt_err(format!("hr_str_dup on value expr failed: {e}")))?;
-            if let Some(dup_v) = dup_call.try_as_basic_value().left() {
+            if let Some(dup_v) = dup_call.try_as_basic_value().basic() {
                 return Ok(dup_v);
             }
         }
@@ -742,7 +742,7 @@ pub(crate) fn prepare_returned_value<'ctx>(
                     .builder
                     .build_call(dup_fn, &[ptr_val.into()], "ret_str_dup")
                     .map_err(|e| stmt_err(format!("hr_str_dup on return failed: {e}")))?;
-                if let Some(dup_v) = dup_call.try_as_basic_value().left() {
+                if let Some(dup_v) = dup_call.try_as_basic_value().basic() {
                     val = dup_v;
                 }
             }
@@ -754,7 +754,7 @@ pub(crate) fn prepare_returned_value<'ctx>(
                     .builder
                     .build_call(clone_fn, &[val.into()], "ret_handle_clone")
                     .map_err(|e| stmt_err(format!("hr_clone on return failed: {e}")))?;
-                if let Some(cloned_v) = clone_call.try_as_basic_value().left() {
+                if let Some(cloned_v) = clone_call.try_as_basic_value().basic() {
                     val = cloned_v;
                 }
             }

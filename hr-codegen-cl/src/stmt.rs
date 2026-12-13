@@ -53,7 +53,7 @@ impl<'a, 'b, 'syms> FuncTransCtx<'a, 'b, 'syms> {
                         3,
                     ));
                     let addr = self.builder.ins().stack_addr(I64, slot, 0);
-                    self.builder.ins().store(MemFlags::new(), val, addr, 0);
+                    self.builder.ins().store(MemFlagsData::new(), val, addr, 0);
                     self.local_slots.insert(name.clone(), slot);
                 } else {
                     self.local_slots.remove(name.as_str());
@@ -110,7 +110,7 @@ impl<'a, 'b, 'syms> FuncTransCtx<'a, 'b, 'syms> {
                         3,
                     ));
                     let addr = self.builder.ins().stack_addr(I64, slot, 0);
-                    self.builder.ins().store(MemFlags::new(), val, addr, 0);
+                    self.builder.ins().store(MemFlagsData::new(), val, addr, 0);
                     self.local_slots.insert(name.clone(), slot);
                 } else {
                     self.local_slots.remove(name.as_str());
@@ -290,7 +290,7 @@ impl<'a, 'b, 'syms> FuncTransCtx<'a, 'b, 'syms> {
                 let val = self.translate_expr_with_expected(value, expected_ty.as_ref())?;
                 if let Some(&slot) = self.local_slots.get(name.as_str()) {
                     let addr = self.builder.ins().stack_addr(I64, slot, 0);
-                    self.builder.ins().store(MemFlags::new(), val, addr, 0);
+                    self.builder.ins().store(MemFlagsData::new(), val, addr, 0);
                 }
                 if let Some(&var) = self.locals.get(name.as_str()) {
                     self.builder.def_var(var, val);
@@ -301,20 +301,20 @@ impl<'a, 'b, 'syms> FuncTransCtx<'a, 'b, 'syms> {
                 let base_addr = self.translate_field_base_addr(object)?;
                 let offset = self.lookup_field_offset(object, field)?;
                 let field_addr = if offset != 0 {
-                    self.builder.ins().iadd_imm(base_addr, offset as i64)
+                    self.builder.ins().iadd_imm_s(base_addr, offset as i64)
                 } else {
                     base_addr
                 };
                 self.builder
                     .ins()
-                    .store(MemFlags::new(), val, field_addr, 0);
+                    .store(MemFlagsData::new(), val, field_addr, 0);
             }
             Expr::Deref {
                 value: ptr_expr, ..
             } => {
                 let val = self.translate_expr_with_expected(value, expected_ty.as_ref())?;
                 let ptr = self.translate_expr(ptr_expr)?;
-                self.builder.ins().store(MemFlags::new(), val, ptr, 0);
+                self.builder.ins().store(MemFlagsData::new(), val, ptr, 0);
             }
             Expr::Index { object, index, .. } => {
                 let effective_index = match index.as_ref() {
@@ -589,7 +589,7 @@ impl<'a, 'b, 'syms> FuncTransCtx<'a, 'b, 'syms> {
             let idx_addr_init = self.builder.ins().stack_addr(I64, slot, 0);
             self.builder
                 .ins()
-                .store(MemFlags::new(), start_val, idx_addr_init, 0);
+                .store(MemFlagsData::new(), start_val, idx_addr_init, 0);
             self.local_slots.insert(String::from(variable), slot);
             Some(slot)
         } else {
@@ -621,7 +621,10 @@ impl<'a, 'b, 'syms> FuncTransCtx<'a, 'b, 'syms> {
             self.builder.switch_to_block(body_blk);
             if let Some(slot) = idx_slot {
                 let addr_body = self.builder.ins().stack_addr(I64, slot, 0);
-                let cur_val = self.builder.ins().load(I64, MemFlags::new(), addr_body, 0);
+                let cur_val = self
+                    .builder
+                    .ins()
+                    .load(I64, MemFlagsData::new(), addr_body, 0);
                 self.builder.def_var(loop_var, cur_val);
             }
             let body_res = self.translate_scoped_stmt_list(body, fn_has_return);
@@ -638,7 +641,9 @@ impl<'a, 'b, 'syms> FuncTransCtx<'a, 'b, 'syms> {
             let prev_val = match idx_slot {
                 Some(slot) => {
                     let addr_step = self.builder.ins().stack_addr(I64, slot, 0);
-                    self.builder.ins().load(I64, MemFlags::new(), addr_step, 0)
+                    self.builder
+                        .ins()
+                        .load(I64, MemFlagsData::new(), addr_step, 0)
                 }
                 None => self.builder.use_var(loop_var),
             };
@@ -650,12 +655,12 @@ impl<'a, 'b, 'syms> FuncTransCtx<'a, 'b, 'syms> {
 
             self.builder.switch_to_block(adv_blk);
             self.builder.seal_block(adv_blk);
-            let next_val = self.builder.ins().iadd_imm(prev_val, 1);
+            let next_val = self.builder.ins().iadd_imm_s(prev_val, 1);
             if let Some(slot) = idx_slot {
                 let addr_adv = self.builder.ins().stack_addr(I64, slot, 0);
                 self.builder
                     .ins()
-                    .store(MemFlags::new(), next_val, addr_adv, 0);
+                    .store(MemFlagsData::new(), next_val, addr_adv, 0);
             }
             self.builder.def_var(loop_var, next_val);
             self.builder.ins().jump(body_blk, &[]);
@@ -672,7 +677,10 @@ impl<'a, 'b, 'syms> FuncTransCtx<'a, 'b, 'syms> {
         let cur_val = match idx_slot {
             Some(slot) => {
                 let addr_hdr = self.builder.ins().stack_addr(I64, slot, 0);
-                let v = self.builder.ins().load(I64, MemFlags::new(), addr_hdr, 0);
+                let v = self
+                    .builder
+                    .ins()
+                    .load(I64, MemFlagsData::new(), addr_hdr, 0);
                 self.builder.def_var(loop_var, v);
                 v
             }
@@ -700,16 +708,18 @@ impl<'a, 'b, 'syms> FuncTransCtx<'a, 'b, 'syms> {
         let prev_val = match idx_slot {
             Some(slot) => {
                 let addr_step = self.builder.ins().stack_addr(I64, slot, 0);
-                self.builder.ins().load(I64, MemFlags::new(), addr_step, 0)
+                self.builder
+                    .ins()
+                    .load(I64, MemFlagsData::new(), addr_step, 0)
             }
             None => self.builder.use_var(loop_var),
         };
-        let next_val = self.builder.ins().iadd_imm(prev_val, 1);
+        let next_val = self.builder.ins().iadd_imm_s(prev_val, 1);
         if let Some(slot) = idx_slot {
             let addr_step = self.builder.ins().stack_addr(I64, slot, 0);
             self.builder
                 .ins()
-                .store(MemFlags::new(), next_val, addr_step, 0);
+                .store(MemFlagsData::new(), next_val, addr_step, 0);
         }
         self.builder.def_var(loop_var, next_val);
         self.builder.ins().jump(header_blk, &[]);
@@ -740,7 +750,10 @@ impl<'a, 'b, 'syms> FuncTransCtx<'a, 'b, 'syms> {
             .infer_expr_type(iterable)
             .map(|t| self.compiler.resolve_type_alias(&t).clone());
         while let Some(HrType::Ref(inner, _) | HrType::RefMut(inner, _)) = iter_cur_ty {
-            arr_handle = self.builder.ins().load(I64, MemFlags::new(), arr_handle, 0);
+            arr_handle = self
+                .builder
+                .ins()
+                .load(I64, MemFlagsData::new(), arr_handle, 0);
             iter_cur_ty = Some(self.compiler.resolve_type_alias(&inner).clone());
         }
         let arr_len = self.call_extern_ret("hr_array_len", &[arr_handle])?;
@@ -758,7 +771,7 @@ impl<'a, 'b, 'syms> FuncTransCtx<'a, 'b, 'syms> {
             let e_addr_init = self.builder.ins().stack_addr(I64, slot, 0);
             self.builder
                 .ins()
-                .store(MemFlags::new(), zero, e_addr_init, 0);
+                .store(MemFlagsData::new(), zero, e_addr_init, 0);
             self.local_slots.insert(String::from(variable), slot);
             Some(slot)
         } else {
@@ -800,7 +813,7 @@ impl<'a, 'b, 'syms> FuncTransCtx<'a, 'b, 'syms> {
             let e_addr_body = self.builder.ins().stack_addr(I64, slot, 0);
             self.builder
                 .ins()
-                .store(MemFlags::new(), elem_val, e_addr_body, 0);
+                .store(MemFlagsData::new(), elem_val, e_addr_body, 0);
         }
         self.builder.def_var(elem_var, elem_val);
 
@@ -815,7 +828,7 @@ impl<'a, 'b, 'syms> FuncTransCtx<'a, 'b, 'syms> {
         self.builder.switch_to_block(step_blk);
         self.builder.seal_block(step_blk);
         let prev_idx = self.builder.use_var(cursor_var);
-        let next_idx = self.builder.ins().iadd_imm(prev_idx, 1);
+        let next_idx = self.builder.ins().iadd_imm_s(prev_idx, 1);
         self.builder.def_var(cursor_var, next_idx);
         self.builder.ins().jump(header_blk, &[]);
 

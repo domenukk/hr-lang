@@ -103,7 +103,7 @@ pub(crate) fn try_compile_llvm_str_append_assign<'ctx>(
                     )
                     .map_err(|e| expr_err(format!("hr_str_append_owned call failed: {e}")))?
                     .try_as_basic_value()
-                    .left()
+                    .basic()
                     .unwrap_or_else(|| ptr_ty.const_null().into())
                     .into_pointer_value();
                 cg.builder
@@ -184,7 +184,7 @@ pub(crate) fn emit_bulk_int_array_lit<'ctx>(
                 .map_err(|e| expr_err(format!("hr_array_new_boxed failed: {e}")))?;
             return Ok(call
                 .try_as_basic_value()
-                .left()
+                .basic()
                 .unwrap_or_else(|| i64_ty.const_int(0, false).into()));
         }
         let new_fn = cg
@@ -197,7 +197,7 @@ pub(crate) fn emit_bulk_int_array_lit<'ctx>(
             .map_err(|e| expr_err(format!("hr_array_new_int failed: {e}")))?;
         return Ok(call
             .try_as_basic_value()
-            .left()
+            .basic()
             .unwrap_or_else(|| i64_ty.const_int(0, false).into()));
     }
 
@@ -257,7 +257,7 @@ pub(crate) fn emit_bulk_int_array_lit<'ctx>(
     };
     Ok(call
         .try_as_basic_value()
-        .left()
+        .basic()
         .unwrap_or_else(|| i64_ty.const_int(0, false).into()))
 }
 
@@ -496,7 +496,7 @@ pub(crate) fn emit_fast_int_array_try_pop<'ctx>(
         .map_err(|e| expr_err(format!("hr_array_try_pop_int failed: {e}")))?;
     Ok(call
         .try_as_basic_value()
-        .left()
+        .basic()
         .unwrap_or_else(|| result_type(cg).const_zero().as_basic_value_enum()))
 }
 

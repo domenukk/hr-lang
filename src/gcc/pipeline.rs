@@ -871,8 +871,8 @@ fn is_executable_file(path: &std::path::Path) -> bool {
     std::fs::metadata(path).is_ok_and(|m| m.is_file() && (m.permissions().mode() & 0o111) != 0)
 }
 
-/// Fast zero-subprocess lookup for `ld.lld` on `PATH` or inside LLVM 18's `bin/` directory.
-/// GNU GCC only accepts `-fuse-ld=lld` (never `-fuse-ld=lld-18`), so versioned `lld-18`
+/// Fast zero-subprocess lookup for `ld.lld` on `PATH` or inside LLVM's `bin/` directory.
+/// GNU GCC only accepts `-fuse-ld=lld` (never `-fuse-ld=lld-21`), so versioned `lld`
 /// installations are selected via `-B<dir>` + `-fuse-ld=lld`.
 #[cfg(target_os = "linux")]
 pub(crate) fn linux_lld_linker_flags() -> &'static [String] {
@@ -884,15 +884,18 @@ pub(crate) fn linux_lld_linker_flags() -> &'static [String] {
             }
         }
         let mut fallback_dirs: Vec<PathBuf> = Vec::new();
-        match std::env::var("LLVM_SYS_180_PREFIX") {
-            Ok(prefix) if !prefix.trim().is_empty() => {
-                fallback_dirs.push(PathBuf::from(prefix.trim()).join("bin"));
-            }
-            Ok(_) | Err(std::env::VarError::NotPresent) => {}
-            Err(std::env::VarError::NotUnicode(raw)) => {
-                eprintln!("[hr-gcc] warning: LLVM_SYS_180_PREFIX is not valid UTF-8: {raw:?}");
+        for env_key in ["LLVM_SYS_211_PREFIX", "LLVM_SYS_180_PREFIX"] {
+            match std::env::var(env_key) {
+                Ok(prefix) if !prefix.trim().is_empty() => {
+                    fallback_dirs.push(PathBuf::from(prefix.trim()).join("bin"));
+                }
+                Ok(_) | Err(std::env::VarError::NotPresent) => {}
+                Err(std::env::VarError::NotUnicode(raw)) => {
+                    eprintln!("[hr-gcc] warning: {env_key} is not valid UTF-8: {raw:?}");
+                }
             }
         }
+        fallback_dirs.push(PathBuf::from("/usr/lib/llvm-21/bin"));
         fallback_dirs.push(PathBuf::from("/usr/lib/llvm-18/bin"));
         for dir in fallback_dirs {
             if is_executable_file(&dir.join("ld.lld")) {

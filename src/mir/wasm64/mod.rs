@@ -209,6 +209,10 @@ impl ModuleRequirements {
                                         _ => req.needs_i64_to_str = true,
                                     }
                                 }
+                                HrType::Char => {
+                                    req.needs_char_to_str = true;
+                                }
+                                HrType::Bool => {}
                                 _ if mode == WasmAbiMode::CompatI32 => {
                                     if *ty == HrType::Float {
                                         req.needs_f64_to_str = true;

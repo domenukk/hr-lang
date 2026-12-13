@@ -187,6 +187,12 @@ impl ModuleEmitCtx {
                         self.emit_unpack_str_ptr_len(operand, frame, code)?;
                         emit_u32_op(code, OP_CALL, pidx);
                     }
+                } else if *ty == HrType::Bool || *ty == HrType::Char {
+                    if let Some(pidx) = self.host_imports.print_str_idx {
+                        self.emit_operand(operand, frame, code)?;
+                        self.emit_cast_to_str(ty, code)?;
+                        Self::emit_call_print_packed_str(pidx, scratch, code);
+                    }
                 } else if *ty == HrType::Float {
                     if let Some(pidx) = self.host_imports.print_f64_idx {
                         self.emit_operand(operand, frame, code)?;
@@ -214,16 +220,13 @@ impl ModuleEmitCtx {
                     self.emit_unpack_str_ptr_len(operand, frame, code)?;
                     emit_u32_op(code, OP_CALL, print_str_idx);
                 } else if *ty == HrType::Float
+                    || *ty == HrType::Bool
+                    || *ty == HrType::Char
                     || matches!(ty, HrType::SizedInt(IntKind::U64 | IntKind::Usize))
                 {
                     self.emit_operand(operand, frame, code)?;
                     self.emit_cast_to_str(ty, code)?;
-                    emit_u32_op(code, OP_LOCAL_TEE, scratch.val);
-                    code.push(OP_I32_WRAP_I64);
-                    emit_u32_op(code, OP_LOCAL_GET, scratch.val);
-                    emit_i64_const(code, 32);
-                    code.extend_from_slice(&[OP_I64_SHR_U, OP_I32_WRAP_I64]);
-                    emit_u32_op(code, OP_CALL, print_str_idx);
+                    Self::emit_call_print_packed_str(print_str_idx, scratch, code);
                 } else {
                     self.emit_operand(operand, frame, code)?;
                     if let Some(i64_str_idx) = self.helpers.i64_to_str_idx {

@@ -7,7 +7,6 @@ description = "Standalone GCC frontend and Motorola 68000 cross-compiler for HR-
 publish = false
 default-run = "hr-gcc"
 repository = "https://github.com/domenukk/hr-lang"
-readme = "README.md"
 
 [workspace]
 members = [".", "runtime", "deps/rustc-hash", "deps/colored"]

@@ -4,7 +4,7 @@
 use cranelift_codegen::{
     binemit::Reloc,
     ir::{ExternalName, LibCall},
-    FinalizedMachReloc, FinalizedRelocTarget,
+    MachReloc, RelocTarget,
 };
 
 #[inline]
@@ -221,16 +221,14 @@ pub(super) fn encode_arm64_call_reloc(
 
 pub(super) fn patch_relocations(
     code: &mut [u8],
-    relocs: &[FinalizedMachReloc],
+    relocs: &[MachReloc],
     func_base_addr: u64,
 ) -> Result<(), &'static str> {
     for reloc in relocs {
         let target_addr = match &reloc.target {
-            FinalizedRelocTarget::ExternalName(ExternalName::LibCall(lc)) => {
-                resolve_libcall_addr(*lc)?
-            }
-            FinalizedRelocTarget::Func(off) => func_base_addr
-                .checked_add(*off as u64)
+            RelocTarget::ExternalName(ExternalName::LibCall(lc)) => resolve_libcall_addr(*lc)?,
+            RelocTarget::Label(lbl) if lbl.is_offset() => func_base_addr
+                .checked_add(u64::from(lbl.as_offset()))
                 .ok_or("function relocation target overflow")?,
             _ => return Err("unhandled cranelift relocation target"),
         };

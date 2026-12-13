@@ -83,7 +83,7 @@ fn call_basic_val<'ctx>(
         .build_call(callee, args, name)
         .map_err(|e| ir_err(name, e))?
         .try_as_basic_value()
-        .left()
+        .basic()
         .ok_or_else(|| expr_err(format!("{name} returned void")))
 }
 
@@ -299,11 +299,16 @@ pub(crate) fn compile_thread_spawn<'ctx>(
             &format!("load_field_{i}_ptr"),
         )?;
         let val = emit_load(cg, *ty, field_ptr, &format!("load_field_{i}"))?;
-        let expected_ty = expected_param_types.get(i).copied().ok_or_else(|| {
+        let expected_meta = expected_param_types.get(i).copied().ok_or_else(|| {
             expr_err(format!(
                 "thread::spawn passed {} args, target '{target_func_name}' expects {}",
                 field_types.len(),
                 expected_param_types.len()
+            ))
+        })?;
+        let expected_ty = inkwell::types::BasicTypeEnum::try_from(expected_meta).map_err(|()| {
+            expr_err(format!(
+                "thread::spawn param {i} of '{target_func_name}' has non-basic LLVM metadata type"
             ))
         })?;
         let coerced_val: BasicValueEnum<'ctx> = if val.get_type() == expected_ty {
@@ -660,7 +665,7 @@ fn compile_side_quest_trampoline<'ctx>(
         .builder
         .build_call(worker_fn, &[arg_ptr.into()], "sq_worker_call")
         .map_err(|e| ir_err("side_quest worker call", e))?;
-    let ret_ptr = match worker_call.try_as_basic_value().left() {
+    let ret_ptr = match worker_call.try_as_basic_value().basic() {
         Some(val) => pack_value_to_thread_ptr(cg, val, ret_hr_ty, tramp_fn)?,
         None => ptr_ty.const_null(),
     };

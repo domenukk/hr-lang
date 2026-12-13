@@ -257,6 +257,7 @@ class PlaygroundEndToEndTest(unittest.TestCase):
         self.addCleanup(self.cdp.close)
         self.cdp.call("Runtime.enable")
         self.cdp.call("Log.enable")
+        self.cdp.call("Network.enable")
 
     def _wait_for_page_ws(self, cdp_port: int) -> str:
         deadline = time.monotonic() + 10.0
@@ -334,6 +335,65 @@ class PlaygroundEndToEndTest(unittest.TestCase):
         self.assertEqual(
             self.cdp.eval_js("document.getElementById('pg-mascot')?.getAttribute('src') ?? ''"),
             "assets/hr_mascot_notes.svg",
+        )
+
+        # 1b. Syntax highlighting backdrop & line gutter are rendered and CSP-clean
+        hl_stats = self.cdp.eval_js(
+            """(() => ({
+                kw: document.querySelectorAll('#pg-highlight .tok-kw').length,
+                ty: document.querySelectorAll('#pg-highlight .tok-type').length,
+                str: document.querySelectorAll('#pg-highlight .tok-str').length,
+                cmt: document.querySelectorAll('#pg-highlight .tok-cmt').length,
+                gutter: document.querySelectorAll('#pg-gutter .pg-gutter-line').length,
+                inlineStyles: document.querySelectorAll('#pg-highlight [style]').length,
+            }))()"""
+        )
+        self.assertIsInstance(hl_stats, dict)
+        self.assertGreater(int(hl_stats["kw"]), 5)
+        self.assertGreater(int(hl_stats["ty"]), 3)
+        self.assertGreater(int(hl_stats["str"]), 0)
+        self.assertGreater(int(hl_stats["cmt"]), 0)
+        self.assertGreaterEqual(int(hl_stats["gutter"]), 20)
+        self.assertEqual(int(hl_stats["inlineStyles"]), 0)
+
+        # 1c. Autocomplete popup opens on typing prefix and completes on Enter, plus Ctrl+Space
+        ac_res = self.cdp.eval_js(
+            """(() => {
+                const ed = document.getElementById('pg-editor');
+                const pop = document.getElementById('pg-autocomplete');
+                const orig = ed.value;
+                ed.focus();
+                ed.value = 'doom';
+                ed.selectionStart = 4;
+                ed.selectionEnd = 4;
+                ed.dispatchEvent(new Event('input', { bubbles: true }));
+                const openOnType = !pop.hidden;
+                const firstLabel = pop.querySelector('.pg-ac-label')?.textContent ?? '';
+                ed.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+                const afterEnter = ed.value;
+                const closedAfter = pop.hidden;
+                ed.value = '';
+                ed.selectionStart = 0;
+                ed.selectionEnd = 0;
+                ed.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', ctrlKey: true, bubbles: true }));
+                const openOnCtrlSpace = !pop.hidden && pop.querySelectorAll('.pg-ac-item').length >= 5;
+                ed.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+                const closedOnEsc = pop.hidden;
+                ed.value = orig;
+                ed.dispatchEvent(new Event('input', { bubbles: true }));
+                return { openOnType, firstLabel, afterEnter, closedAfter, openOnCtrlSpace, closedOnEsc };
+            })()"""
+        )
+        self.assertEqual(
+            ac_res,
+            {
+                "openOnType": True,
+                "firstLabel": "doomscroll",
+                "afterEnter": "doomscroll ",
+                "closedAfter": True,
+                "openOnCtrlSpace": True,
+                "closedOnEsc": True,
+            },
         )
 
         # 2. Every other preset tab compiles/executes cleanly
@@ -429,13 +489,262 @@ class PlaygroundEndToEndTest(unittest.TestCase):
         recovered = self._wait_for_status("Verified & executed")
         self.assertIn("exit: 95", str(recovered["output"]))
 
-        # 9. Showcase & Install tabs switch cleanly, and zero console/page errors fired
-        self._click("os-tabs-doom")
+        # 9. Hero quick-try snippet is syntax-highlighted, editable, and runnable
+        deadline = time.monotonic() + 10.0
+        hero_state = {}
+        while time.monotonic() < deadline:
+            hero_state = self.cdp.eval_js(
+                """(() => {
+                    const ed = document.getElementById('hero-editor');
+                    return {
+                        status: document.getElementById('hero-status')?.textContent ?? '',
+                        ok: document.getElementById('hero-status')?.classList.contains('is-ok') ?? false,
+                        output: document.getElementById('hero-output')?.textContent ?? '',
+                        kwCount: document.querySelectorAll('#hero-highlight .tok-kw').length,
+                        possCount: document.querySelectorAll('#hero-highlight .tok-poss').length,
+                        inlineStyles: document.querySelectorAll('#hero-highlight [style]').length,
+                        scrollH: ed?.scrollHeight ?? 0,
+                        clientH: ed?.clientHeight ?? 0,
+                    };
+                })()"""
+            )
+            if isinstance(hero_state, dict) and hero_state.get("ok") is True:
+                break
+            time.sleep(0.05)
+        self.assertTrue(hero_state.get("ok"), f"Hero snippet did not auto-run cleanly: {hero_state}")
+        self.assertIn("40", str(hero_state.get("output")))
+        self.assertIn("55", str(hero_state.get("output")))
+        self.assertGreaterEqual(int(hero_state.get("kwCount", 0)), 8)
+        self.assertGreaterEqual(int(hero_state.get("possCount", 0)), 3)
+        self.assertEqual(int(hero_state.get("inlineStyles", -1)), 0)
+        self.assertLessEqual(
+            int(hero_state.get("scrollH", 999)),
+            int(hero_state.get("clientH", 0)),
+            f"Default hero snippet should not overflow vertically: {hero_state}",
+        )
+
+        self.cdp.eval_js(
+            """(() => {
+                const ed = document.getElementById('hero-editor');
+                ed.value = ed.value.replace('shipped: 6', 'shipped: 10');
+                ed.dispatchEvent(new Event('input', { bubbles: true }));
+                document.getElementById('hero-run-btn').click();
+            })()"""
+        )
+        deadline = time.monotonic() + 10.0
+        edited_out = ""
+        while time.monotonic() < deadline:
+            edited_out = str(self.cdp.eval_js("document.getElementById('hero-output')?.textContent ?? ''"))
+            if "60" in edited_out and "75" in edited_out:
+                break
+            time.sleep(0.05)
+        self.assertIn("60", edited_out)
+        self.assertIn("75", edited_out)
+
+        # 9b. Hero Ctrl+Space autocomplete stays unclipped inside hero pane, accepts Tab, and closes on Escape
+        hero_ac = self.cdp.eval_js(
+            """(() => {
+                const ed = document.getElementById('hero-editor');
+                const pane = ed.closest('.hero-editor-pane');
+                const popup = document.getElementById('hero-autocomplete');
+                const orig = ed.value;
+                ed.focus();
+                ed.value = orig + '\\n';
+                ed.selectionStart = ed.value.length;
+                ed.selectionEnd = ed.value.length;
+                ed.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', ctrlKey: true, bubbles: true }));
+                const pr = pane.getBoundingClientRect();
+                const full = popup.getBoundingClientRect();
+                const fullCount = popup.querySelectorAll('.pg-ac-item').length;
+                const fullFits = !popup.hidden && full.bottom <= pr.bottom + 0.5 && full.right <= pr.right + 0.5;
+                ed.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+                const closedOnEsc = popup.hidden;
+                ed.value = orig + '\\ndr';
+                ed.selectionStart = ed.value.length;
+                ed.selectionEnd = ed.value.length;
+                ed.dispatchEvent(new KeyboardEvent('keydown', { key: ' ', ctrlKey: true, bubbles: true }));
+                ed.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true }));
+                const accepted = ed.value.endsWith('\\ndrip ');
+                const closedOnTab = popup.hidden;
+                ed.value = orig;
+                ed.dispatchEvent(new Event('input', { bubbles: true }));
+                return { fullCount, fullFits, closedOnEsc, accepted, closedOnTab };
+            })()"""
+        )
+        self.assertEqual(
+            hero_ac,
+            {"fullCount": 10, "fullFits": True, "closedOnEsc": True, "accepted": True, "closedOnTab": True},
+        )
+
+        # 9c. Hero compile error sets error-line marker in #hero-gutter, and Ctrl+Enter clears it
+        self.cdp.eval_js(
+            """(() => {
+                const ed = document.getElementById('hero-editor');
+                ed.value = 'fr d-_-b a ~> 1 >_<\\nfr &d-_-b r ~> &a >_<\\na ~> 2 >_<\\nngl *r >_<';
+                ed.dispatchEvent(new Event('input', { bubbles: true }));
+                document.getElementById('hero-run-btn').click();
+            })()"""
+        )
+        deadline = time.monotonic() + 10.0
+        hero_err: dict[str, object] = {}
+        while time.monotonic() < deadline:
+            snap = self.cdp.eval_js(
+                """(() => ({
+                    isErr: document.getElementById('hero-status')?.classList.contains('is-err') ?? false,
+                    errLines: Array.from(document.querySelectorAll('#hero-gutter .pg-gutter-line.is-err')).map(e => e.textContent),
+                }))()"""
+            )
+            if isinstance(snap, dict) and snap.get("isErr") is True:
+                hero_err = snap
+                break
+            time.sleep(0.05)
+        self.assertEqual(hero_err, {"isErr": True, "errLines": ["3"]})
+
+        # 9d. Hero Ctrl+Enter executes edited code and Full Playground » hands it off cleanly
+        self.cdp.eval_js(
+            """(() => {
+                const ed = document.getElementById('hero-editor');
+                ed.value = 'cook main || ~> d-_-b {uwu}\\n    ngl 12345 >_<\\n    cooked 77 >_<\\n{owo}\\nmain // >_<';
+                ed.dispatchEvent(new Event('input', { bubbles: true }));
+                ed.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', ctrlKey: true, bubbles: true }));
+            })()"""
+        )
+        deadline = time.monotonic() + 10.0
+        hero_ctrl_out = ""
+        while time.monotonic() < deadline:
+            hero_ctrl_out = str(self.cdp.eval_js("document.getElementById('hero-output')?.textContent ?? ''"))
+            if "12345" in hero_ctrl_out:
+                break
+            time.sleep(0.05)
+        self.assertIn("12345", hero_ctrl_out)
+        self.assertEqual(
+            self.cdp.eval_js("document.querySelectorAll('#hero-gutter .pg-gutter-line.is-err').length"),
+            0,
+        )
+
+        self._click("hero-open-pg-btn")
+        handoff_snap = self._wait_for_status("Verified & executed")
+        self.assertIn("ngl 12345 >_<", str(handoff_snap["editor"]))
+        self.assertIn("12345", str(handoff_snap["output"]))
+        self.assertIn("exit: 77", str(handoff_snap["output"]))
+
+        # 9e. Triggering hero Run during an in-flight playground loop does not leave pg-run-btn disabled
+        self.cdp.eval_js(
+            """(() => {
+                const ed = document.getElementById('pg-editor');
+                ed.value = 'cook main || ~> d-_-b {uwu} doomscroll love {uwu} {owo} cooked 0 >_< {owo} main // >_<';
+            })()"""
+        )
+        self._click("pg-run-btn")
+        deadline = time.monotonic() + 3.0
+        while time.monotonic() < deadline:
+            if self.cdp.eval_js("document.getElementById('pg-stop-btn')?.hidden ?? true") is False:
+                break
+            time.sleep(0.03)
+        self._click("hero-run-btn")
+        deadline = time.monotonic() + 10.0
+        ui_state: dict[str, object] = {}
+        while time.monotonic() < deadline:
+            snap = self.cdp.eval_js(
+                """(() => ({
+                    pgRunDisabled: document.getElementById('pg-run-btn')?.disabled ?? true,
+                    pgStopHidden: document.getElementById('pg-stop-btn')?.hidden ?? false,
+                    heroOk: document.getElementById('hero-status')?.classList.contains('is-ok') ?? false,
+                    heroRunDisabled: document.getElementById('hero-run-btn')?.disabled ?? true,
+                }))()"""
+            )
+            if (
+                isinstance(snap, dict)
+                and snap.get("heroOk") is True
+                and snap.get("heroRunDisabled") is False
+                and snap.get("pgRunDisabled") is False
+                and snap.get("pgStopHidden") is True
+            ):
+                ui_state = snap
+                break
+            time.sleep(0.05)
+        self.assertEqual(
+            ui_state,
+            {"pgRunDisabled": False, "pgStopHidden": True, "heroOk": True, "heroRunDisabled": False},
+        )
+
+        # 10. Visible HR-OS thumbnail strip + sidebar thumbnails + Showcase & Install tabs
+        thumb_info = self.cdp.eval_js(
+            """(() => {
+                const imgs = Array.from(document.querySelectorAll('#os-thumb-grid img, .side-os-thumbs img'));
+                return {
+                    count: imgs.length,
+                    loaded: imgs.filter((im) => im.complete && im.naturalWidth > 0).length,
+                };
+            })()"""
+        )
+        self.assertEqual(thumb_info, {"count": 6, "loaded": 6})
+        self.cdp.eval_js("document.querySelector('#os-thumb-grid [data-slide-id=\"doom\"]')?.click()")
         doom_src = self.cdp.eval_js("document.getElementById('os-slide-img')?.getAttribute('src') ?? ''")
         self.assertEqual(doom_src, "assets/09_qemu_hr_doom.gif")
         self._click("install-tabs-cargo")
         cargo_snip = self.cdp.eval_js("document.getElementById('install-code')?.textContent ?? ''")
         self.assertIn("cargo install hr-lang", str(cargo_snip))
+
+        # 11. Shareable #code= permalink, Wasm bool/char printing, and clickable diagnostics with hints
+        bool_src = "cook main || {uwu}\n    ngl love >_<\n    ngl nah >_<\n    ngl 'A' >_<\n{owo}\nmain // >_<\n"
+        self.cdp.eval_js(
+            f"""(() => {{
+                const ed = document.getElementById('pg-editor');
+                ed.value = {json.dumps(bool_src)};
+                ed.dispatchEvent(new Event('input'));
+            }})()"""
+        )
+        self._click("pg-run-btn")
+        bool_snap = self._wait_for_status("Verified & executed")
+        bool_out = str(bool_snap["output"])
+        self.assertIn("love\nnah\nA", bool_out)
+
+        self._click("pg-share-btn")
+        share_hash = str(self.cdp.eval_js("window.location.hash"))
+        self.assertTrue(share_hash.startswith("#code="), f"Expected #code= hash, got {share_hash!r}")
+
+        bad_hint_src = "cook main || {uwu}\n    fr d-_-b x ~> 1\n{owo}\n"
+        self.cdp.eval_js(
+            f"""(() => {{
+                const ed = document.getElementById('pg-editor');
+                ed.value = {json.dumps(bad_hint_src)};
+                ed.dispatchEvent(new Event('input'));
+            }})()"""
+        )
+        self._click("pg-run-btn")
+        self._wait_for_status("Rejected (parser)")
+        diag_hint = str(self.cdp.eval_js("document.querySelector('#pg-diagnostics .pg-diag-hint')?.textContent ?? ''"))
+        self.assertTrue(diag_hint.startswith("Hint:"), f"Expected compiler hint in diagnostic, got {diag_hint!r}")
+        self.cdp.eval_js("document.querySelector('#pg-diagnostics .pg-diag-item')?.click()")
+        caret_pos = int(self.cdp.eval_js("document.getElementById('pg-editor')?.selectionStart ?? 0"))
+        self.assertGreater(caret_pos, 0, "Clicking diagnostic should jump editor caret to error line")
+
+        # 12. Responsive layout & zero horizontal overflow at desktop (1200x630) and mobile (390x844)
+        for width, height, mobile, exp_os_cols, exp_pg_cols in (
+            (1200, 630, False, 4, 2),
+            (390, 844, True, 2, 1),
+        ):
+            self.cdp.call(
+                "Emulation.setDeviceMetricsOverride",
+                {"width": width, "height": height, "deviceScaleFactor": 1, "mobile": mobile},
+            )
+            layout = self.cdp.eval_js(
+                """(() => ({
+                    scrollW: document.documentElement.scrollWidth,
+                    clientW: document.documentElement.clientWidth,
+                    osCols: getComputedStyle(document.getElementById('os-thumb-grid')).gridTemplateColumns.split(' ').filter(Boolean).length,
+                    pgCols: getComputedStyle(document.querySelector('.pg-grid')).gridTemplateColumns.split(' ').filter(Boolean).length,
+                }))()"""
+            )
+            self.assertIsInstance(layout, dict)
+            self.assertLessEqual(
+                int(layout["scrollW"]),
+                int(layout["clientW"]),
+                f"Horizontal overflow at {width}x{height}: {layout}",
+            )
+            self.assertEqual(layout["osCols"], exp_os_cols, f"os-thumb-grid cols at {width}x{height}")
+            self.assertEqual(layout["pgCols"], exp_pg_cols, f"pg-grid cols at {width}x{height}")
 
         bad_events = [
             ev
@@ -452,8 +761,15 @@ class PlaygroundEndToEndTest(unittest.TestCase):
                 and isinstance(ev["params"].get("entry"), dict)
                 and ev["params"]["entry"].get("level") == "error"
             )
+            or (
+                ev.get("method") == "Network.responseReceived"
+                and isinstance(ev.get("params"), dict)
+                and isinstance(ev["params"].get("response"), dict)
+                and int(ev["params"]["response"].get("status", 200)) >= 400
+            )
+            or ev.get("method") == "Network.loadingFailed"
         ]
-        self.assertEqual(bad_events, [], f"Browser emitted console/page errors: {bad_events}")
+        self.assertEqual(bad_events, [], f"Browser emitted console/page/network errors: {bad_events}")
 
 
 if __name__ == "__main__":

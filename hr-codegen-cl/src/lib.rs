@@ -20,7 +20,7 @@ use cranelift_codegen::{
     ir::{
         condcodes::IntCC,
         types::{I64, I8},
-        AbiParam, Block, BlockArg, ExternalName, Function, InstBuilder, MemFlags, Signature,
+        AbiParam, Block, BlockArg, ExternalName, Function, InstBuilder, MemFlagsData, Signature,
         StackSlot, StackSlotData, StackSlotKind, UserExternalName, UserFuncName,
     },
     isa::{CallConv, OwnedTargetIsa},
@@ -654,7 +654,7 @@ impl<'syms> Compiler<'syms> {
                     3,
                 ));
                 let addr = fctx.builder.ins().stack_addr(I64, slot, 0);
-                fctx.builder.ins().store(MemFlags::new(), val, addr, 0);
+                fctx.builder.ins().store(MemFlagsData::new(), val, addr, 0);
                 fctx.local_slots.insert(param.name.clone(), slot);
             }
             fctx.local_types
@@ -692,7 +692,7 @@ impl<'syms> Compiler<'syms> {
             }
         }
 
-        builder.finalize();
+        builder.finalize(self.isa.frontend_config());
 
         let mut ctx = Context::for_function(func);
         ctx.verify_if(&*self.isa).map_err(|e| {
@@ -702,27 +702,14 @@ impl<'syms> Compiler<'syms> {
                 None,
             )]
         })?;
-        ctx.optimize(&*self.isa, &mut Default::default())
-            .map_err(|e| {
-                vec![HrError::new(
-                    hr_frontend::error::ErrorKind::Runtime,
-                    format!("optimize error in '{}': {:?}", fd.name, e),
-                    None,
-                )]
-            })?;
-
-        let result = self
-            .isa
-            .compile_function(&ctx.func, &ctx.domtree, false, &mut Default::default())
-            .map_err(|e| {
-                vec![HrError::new(
-                    hr_frontend::error::ErrorKind::Runtime,
-                    format!("Cranelift compile error in '{}': {:?}", fd.name, e),
-                    None,
-                )]
-            })?;
-
-        let code = result.apply_params(&ctx.func.params);
+        let mut ctrl = Default::default();
+        let code = ctx.compile(&*self.isa, &mut ctrl).map_err(|e| {
+            vec![HrError::new(
+                hr_frontend::error::ErrorKind::Runtime,
+                format!("Cranelift compile error in '{}': {:?}", fd.name, e),
+                None,
+            )]
+        })?;
         let bytes = code.code_buffer().to_vec();
         self.compiled_functions.push((fd.name.clone(), bytes));
 
@@ -789,9 +776,13 @@ impl<'a, 'b, 'syms> FuncTransCtx<'a, 'b, 'syms> {
 
     #[inline]
     pub(crate) fn is_current_block_filled(&self) -> bool {
-        self.builder
-            .current_block()
-            .is_some_and(|b| self.builder.is_filled(b))
+        self.builder.current_block().is_some_and(|b| {
+            self.builder
+                .func
+                .layout
+                .last_inst(b)
+                .is_some_and(|inst| self.builder.func.dfg.insts[inst].opcode().is_terminator())
+        })
     }
 }
 

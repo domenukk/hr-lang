@@ -45,7 +45,7 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends shellcheck
       - name: Check Rust formatting across workspace and standalone crates
         run: |
-          cargo fmt --all -- --check
+          cargo fmt -p hr-lang -p hr-runtime -p hrms -p hr-chat -p hr-embed -p hr-macros -p libhr_common -- --check
           cargo fmt --manifest-path crates/hr-gcc/Cargo.toml --all -- --check
           for manifest in \
             hr-frontend/Cargo.toml \
@@ -76,8 +76,12 @@ jobs:
           ./editors/vscode/node_modules/.bin/tsc --noEmit -p site/tsconfig.json
           python3 -B site/build_site.py --out-dir dist/site
           test -s dist/site/index.html
+          test -s dist/site/styles.css
+          test -s dist/site/editor.css
           test -s dist/site/playground.js
           test -s dist/site/catalog.js
+          test -s dist/site/hr_editor.js
+          test -s dist/site/hero_and_gallery.js
           test -s dist/site/hr_frontend.wasm
           HR_PG_USE_HTTP=1 python3 -B site/test_playground_e2e.py -v
 
@@ -155,10 +159,10 @@ jobs:
           cargo test --manifest-path fuzz/Cargo.toml --lib -- --test-threads=2
 
   hr-lang-llvm-and-wasi:
-    name: HR-Lang LLVM 18, GCC, Docs & WASI
+    name: HR-Lang LLVM 21, GCC, Docs & WASI
     runs-on: ubuntu-24.04
     env:
-      LLVM_SYS_180_PREFIX: /usr/lib/llvm-18
+      LLVM_SYS_211_PREFIX: /usr/lib/llvm-21
       HR_REQUIRE_GCCJIT: "1"
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
@@ -176,11 +180,15 @@ jobs:
         with:
           workspaces: |
             hr-lang -> target
-      - name: Install LLVM 18 and libgccjit
+      - name: Install LLVM 21 and libgccjit
         run: |
           sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ca-certificates curl gnupg
+          curl -fsSL https://apt.llvm.org/llvm-snapshot.gpg.key | sudo gpg --dearmor -o /usr/share/keyrings/llvm-archive-keyring.gpg
+          echo "deb [signed-by=/usr/share/keyrings/llvm-archive-keyring.gpg] https://apt.llvm.org/noble/ llvm-toolchain-noble-21 main" | sudo tee /etc/apt/sources.list.d/llvm-21.list >/dev/null
+          sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
-            llvm-18 llvm-18-dev libpolly-18-dev lld-18 libzstd-dev zlib1g-dev \
+            llvm-21 llvm-21-dev libpolly-21-dev lld-21 libzstd-dev zlib1g-dev \
             libgccjit-13-dev
       - name: Clippy, Rustdoc, Doctests & Crate Packaging
         run: |

@@ -194,7 +194,7 @@ impl<'ctx> Codegen<'ctx> {
                     .builder
                     .build_call(user_main, &[], "main_call")
                     .map_err(|e| codegen_errors(format!("Failed to call main: {e}")))?;
-                let ret_val = match call.try_as_basic_value().left() {
+                let ret_val = match call.try_as_basic_value().basic() {
                     Some(v) if v.is_int_value() => coerce_to_i64(self, v)?,
                     _ => self.i64_type().const_int(0, false),
                 };
@@ -291,7 +291,7 @@ impl<'ctx> Codegen<'ctx> {
             .map_err(|e| codegen_errors(format!("__hr_main call failed: {e}")))?;
         let ret_val = call
             .try_as_basic_value()
-            .left()
+            .basic()
             .unwrap_or_else(|| self.i64_type().const_int(0, false).into());
 
         let ret_i32 = self

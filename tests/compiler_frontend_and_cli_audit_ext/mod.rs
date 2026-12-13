@@ -288,8 +288,9 @@ fn test_m1_cli_unknown_backend_broken_pipe_doc_line1_init_test_and_bench() {
         Err(1)
     );
 
-    // 2. Without `codegen`, `jit` and `run --jit` return `Err(1)` instead of silently interpreting
-    #[cfg(not(feature = "codegen"))]
+    // 2. Without `codegen` or `cit-jit`, `jit` and `run --jit` return `Err(1)` instead of
+    //    silently interpreting; with `cit-jit`, both execute cleanly via CIT Cranelift W^X.
+    #[cfg(not(any(feature = "codegen", feature = "cit-jit")))]
     {
         assert_eq!(
             cli::run_cli(Cli::parse_from(["hr-lang", "jit", ok_str])),
@@ -298,6 +299,17 @@ fn test_m1_cli_unknown_backend_broken_pipe_doc_line1_init_test_and_bench() {
         assert_eq!(
             cli::run_cli(Cli::parse_from(["hr-lang", "run", "--jit", ok_str])),
             Err(1)
+        );
+    }
+    #[cfg(all(not(feature = "codegen"), feature = "cit-jit"))]
+    {
+        assert_eq!(
+            cli::run_cli(Cli::parse_from(["hr-lang", "jit", ok_str])),
+            Ok(())
+        );
+        assert_eq!(
+            cli::run_cli(Cli::parse_from(["hr-lang", "run", "--jit", ok_str])),
+            Ok(())
         );
     }
 

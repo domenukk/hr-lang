@@ -4,14 +4,13 @@ version = "0.1.0"
 edition = "2021"
 license = "MIT OR Apache-2.0"
 description = "HR-Chat: Real-time HTTP and WebSocket chat server scripted in HR-Lang"
-readme = "README.md"
 publish = false
 repository = "https://github.com/domenukk/hr-lang"
 
 [dependencies]
 hr-lang = { path = "../.." }
 libhr_common = { path = "../../crates/libhr_common" }
-rustc-hash = "2.1.2"
+rustc-hash = "2.1.4"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 sha1_smol = "1.0"

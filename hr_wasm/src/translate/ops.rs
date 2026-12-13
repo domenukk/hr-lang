@@ -2,7 +2,7 @@
 
 use cranelift_codegen::ir::{
     condcodes::{FloatCC, IntCC},
-    types, InstBuilder, MemFlags, Value,
+    types, InstBuilder, MemFlagsData, Value,
 };
 use cranelift_frontend::FunctionBuilder;
 use wasmparser::Operator;
@@ -53,10 +53,10 @@ pub(super) fn lower_non_control_op(
         Operator::I32DivS => {
             let b = value_stack.pop()?;
             let a = value_stack.pop()?;
-            let is_zero = builder.ins().icmp_imm(IntCC::Equal, b, 0);
+            let is_zero = builder.ins().icmp_imm_s(IntCC::Equal, b, 0);
             builder.ins().trapnz(is_zero, TRAP_INTEGER_DIV_BY_ZERO);
-            let is_min = builder.ins().icmp_imm(IntCC::Equal, a, i32::MIN as i64);
-            let is_neg1 = builder.ins().icmp_imm(IntCC::Equal, b, -1i64);
+            let is_min = builder.ins().icmp_imm_s(IntCC::Equal, a, i32::MIN as i64);
+            let is_neg1 = builder.ins().icmp_imm_s(IntCC::Equal, b, -1i64);
             let is_overflow = builder.ins().band(is_min, is_neg1);
             builder.ins().trapnz(is_overflow, TRAP_INTEGER_OVERFLOW);
             value_stack.push(builder.ins().sdiv(a, b));
@@ -64,21 +64,21 @@ pub(super) fn lower_non_control_op(
         Operator::I32DivU => {
             let b = value_stack.pop()?;
             let a = value_stack.pop()?;
-            let is_zero = builder.ins().icmp_imm(IntCC::Equal, b, 0);
+            let is_zero = builder.ins().icmp_imm_s(IntCC::Equal, b, 0);
             builder.ins().trapnz(is_zero, TRAP_INTEGER_DIV_BY_ZERO);
             value_stack.push(builder.ins().udiv(a, b));
         }
         Operator::I32RemS => {
             let b = value_stack.pop()?;
             let a = value_stack.pop()?;
-            let is_zero = builder.ins().icmp_imm(IntCC::Equal, b, 0);
+            let is_zero = builder.ins().icmp_imm_s(IntCC::Equal, b, 0);
             builder.ins().trapnz(is_zero, TRAP_INTEGER_DIV_BY_ZERO);
             value_stack.push(builder.ins().srem(a, b));
         }
         Operator::I32RemU => {
             let b = value_stack.pop()?;
             let a = value_stack.pop()?;
-            let is_zero = builder.ins().icmp_imm(IntCC::Equal, b, 0);
+            let is_zero = builder.ins().icmp_imm_s(IntCC::Equal, b, 0);
             builder.ins().trapnz(is_zero, TRAP_INTEGER_DIV_BY_ZERO);
             value_stack.push(builder.ins().urem(a, b));
         }
@@ -138,7 +138,7 @@ pub(super) fn lower_non_control_op(
         // ── I32 comparisons ─────────────────────────────────────────
         Operator::I32Eqz => {
             let a = value_stack.pop()?;
-            let cmp = builder.ins().icmp_imm(IntCC::Equal, a, 0);
+            let cmp = builder.ins().icmp_imm_s(IntCC::Equal, a, 0);
             value_stack.push(builder.ins().uextend(types::I32, cmp));
         }
         Operator::I32Eq => push_icmp(builder, value_stack, IntCC::Equal)?,
@@ -171,10 +171,10 @@ pub(super) fn lower_non_control_op(
         Operator::I64DivS => {
             let b = value_stack.pop()?;
             let a = value_stack.pop()?;
-            let is_zero = builder.ins().icmp_imm(IntCC::Equal, b, 0);
+            let is_zero = builder.ins().icmp_imm_s(IntCC::Equal, b, 0);
             builder.ins().trapnz(is_zero, TRAP_INTEGER_DIV_BY_ZERO);
-            let is_min = builder.ins().icmp_imm(IntCC::Equal, a, i64::MIN);
-            let is_neg1 = builder.ins().icmp_imm(IntCC::Equal, b, -1);
+            let is_min = builder.ins().icmp_imm_s(IntCC::Equal, a, i64::MIN);
+            let is_neg1 = builder.ins().icmp_imm_s(IntCC::Equal, b, -1);
             let is_overflow = builder.ins().band(is_min, is_neg1);
             builder.ins().trapnz(is_overflow, TRAP_INTEGER_OVERFLOW);
             value_stack.push(builder.ins().sdiv(a, b));
@@ -182,21 +182,21 @@ pub(super) fn lower_non_control_op(
         Operator::I64DivU => {
             let b = value_stack.pop()?;
             let a = value_stack.pop()?;
-            let is_zero = builder.ins().icmp_imm(IntCC::Equal, b, 0);
+            let is_zero = builder.ins().icmp_imm_s(IntCC::Equal, b, 0);
             builder.ins().trapnz(is_zero, TRAP_INTEGER_DIV_BY_ZERO);
             value_stack.push(builder.ins().udiv(a, b));
         }
         Operator::I64RemS => {
             let b = value_stack.pop()?;
             let a = value_stack.pop()?;
-            let is_zero = builder.ins().icmp_imm(IntCC::Equal, b, 0);
+            let is_zero = builder.ins().icmp_imm_s(IntCC::Equal, b, 0);
             builder.ins().trapnz(is_zero, TRAP_INTEGER_DIV_BY_ZERO);
             value_stack.push(builder.ins().srem(a, b));
         }
         Operator::I64RemU => {
             let b = value_stack.pop()?;
             let a = value_stack.pop()?;
-            let is_zero = builder.ins().icmp_imm(IntCC::Equal, b, 0);
+            let is_zero = builder.ins().icmp_imm_s(IntCC::Equal, b, 0);
             builder.ins().trapnz(is_zero, TRAP_INTEGER_DIV_BY_ZERO);
             value_stack.push(builder.ins().urem(a, b));
         }
@@ -256,7 +256,7 @@ pub(super) fn lower_non_control_op(
         // ── I64 comparisons ─────────────────────────────────────────
         Operator::I64Eqz => {
             let a = value_stack.pop()?;
-            let cmp = builder.ins().icmp_imm(IntCC::Equal, a, 0);
+            let cmp = builder.ins().icmp_imm_s(IntCC::Equal, a, 0);
             value_stack.push(builder.ins().uextend(types::I32, cmp));
         }
         Operator::I64Eq => push_icmp(builder, value_stack, IntCC::Equal)?,
@@ -427,19 +427,19 @@ pub(super) fn lower_non_control_op(
         }
         Operator::I32ReinterpretF32 => {
             let a = value_stack.pop()?;
-            value_stack.push(builder.ins().bitcast(types::I32, MemFlags::new(), a));
+            value_stack.push(builder.ins().bitcast(types::I32, MemFlagsData::new(), a));
         }
         Operator::I64ReinterpretF64 => {
             let a = value_stack.pop()?;
-            value_stack.push(builder.ins().bitcast(types::I64, MemFlags::new(), a));
+            value_stack.push(builder.ins().bitcast(types::I64, MemFlagsData::new(), a));
         }
         Operator::F32ReinterpretI32 => {
             let a = value_stack.pop()?;
-            value_stack.push(builder.ins().bitcast(types::F32, MemFlags::new(), a));
+            value_stack.push(builder.ins().bitcast(types::F32, MemFlagsData::new(), a));
         }
         Operator::F64ReinterpretI64 => {
             let a = value_stack.pop()?;
-            value_stack.push(builder.ins().bitcast(types::F64, MemFlags::new(), a));
+            value_stack.push(builder.ins().bitcast(types::F64, MemFlagsData::new(), a));
         }
         Operator::I32TruncSatF32S | Operator::I32TruncSatF64S => {
             let a = value_stack.pop()?;
@@ -462,81 +462,81 @@ pub(super) fn lower_non_control_op(
         Operator::I32Load { memarg } => {
             let offset = value_stack.pop()?;
             let addr = compute_mem_addr(builder, offset, memarg.offset, memory_base, 4)?;
-            value_stack.push(builder.ins().load(types::I32, MemFlags::new(), addr, 0));
+            value_stack.push(builder.ins().load(types::I32, MemFlagsData::new(), addr, 0));
         }
         Operator::I64Load { memarg } => {
             let offset = value_stack.pop()?;
             let addr = compute_mem_addr(builder, offset, memarg.offset, memory_base, 8)?;
-            value_stack.push(builder.ins().load(types::I64, MemFlags::new(), addr, 0));
+            value_stack.push(builder.ins().load(types::I64, MemFlagsData::new(), addr, 0));
         }
         Operator::F32Load { memarg } => {
             let offset = value_stack.pop()?;
             let addr = compute_mem_addr(builder, offset, memarg.offset, memory_base, 4)?;
-            value_stack.push(builder.ins().load(types::F32, MemFlags::new(), addr, 0));
+            value_stack.push(builder.ins().load(types::F32, MemFlagsData::new(), addr, 0));
         }
         Operator::F64Load { memarg } => {
             let offset = value_stack.pop()?;
             let addr = compute_mem_addr(builder, offset, memarg.offset, memory_base, 8)?;
-            value_stack.push(builder.ins().load(types::F64, MemFlags::new(), addr, 0));
+            value_stack.push(builder.ins().load(types::F64, MemFlagsData::new(), addr, 0));
         }
         Operator::I32Load8S { memarg } => {
             let offset = value_stack.pop()?;
             let addr = compute_mem_addr(builder, offset, memarg.offset, memory_base, 1)?;
-            let val = builder.ins().load(types::I8, MemFlags::new(), addr, 0);
+            let val = builder.ins().load(types::I8, MemFlagsData::new(), addr, 0);
             value_stack.push(builder.ins().sextend(types::I32, val));
         }
         Operator::I32Load8U { memarg } => {
             let offset = value_stack.pop()?;
             let addr = compute_mem_addr(builder, offset, memarg.offset, memory_base, 1)?;
-            let val = builder.ins().load(types::I8, MemFlags::new(), addr, 0);
+            let val = builder.ins().load(types::I8, MemFlagsData::new(), addr, 0);
             value_stack.push(builder.ins().uextend(types::I32, val));
         }
         Operator::I32Load16S { memarg } => {
             let offset = value_stack.pop()?;
             let addr = compute_mem_addr(builder, offset, memarg.offset, memory_base, 2)?;
-            let val = builder.ins().load(types::I16, MemFlags::new(), addr, 0);
+            let val = builder.ins().load(types::I16, MemFlagsData::new(), addr, 0);
             value_stack.push(builder.ins().sextend(types::I32, val));
         }
         Operator::I32Load16U { memarg } => {
             let offset = value_stack.pop()?;
             let addr = compute_mem_addr(builder, offset, memarg.offset, memory_base, 2)?;
-            let val = builder.ins().load(types::I16, MemFlags::new(), addr, 0);
+            let val = builder.ins().load(types::I16, MemFlagsData::new(), addr, 0);
             value_stack.push(builder.ins().uextend(types::I32, val));
         }
         Operator::I64Load8S { memarg } => {
             let offset = value_stack.pop()?;
             let addr = compute_mem_addr(builder, offset, memarg.offset, memory_base, 1)?;
-            let val = builder.ins().load(types::I8, MemFlags::new(), addr, 0);
+            let val = builder.ins().load(types::I8, MemFlagsData::new(), addr, 0);
             value_stack.push(builder.ins().sextend(types::I64, val));
         }
         Operator::I64Load8U { memarg } => {
             let offset = value_stack.pop()?;
             let addr = compute_mem_addr(builder, offset, memarg.offset, memory_base, 1)?;
-            let val = builder.ins().load(types::I8, MemFlags::new(), addr, 0);
+            let val = builder.ins().load(types::I8, MemFlagsData::new(), addr, 0);
             value_stack.push(builder.ins().uextend(types::I64, val));
         }
         Operator::I64Load16S { memarg } => {
             let offset = value_stack.pop()?;
             let addr = compute_mem_addr(builder, offset, memarg.offset, memory_base, 2)?;
-            let val = builder.ins().load(types::I16, MemFlags::new(), addr, 0);
+            let val = builder.ins().load(types::I16, MemFlagsData::new(), addr, 0);
             value_stack.push(builder.ins().sextend(types::I64, val));
         }
         Operator::I64Load16U { memarg } => {
             let offset = value_stack.pop()?;
             let addr = compute_mem_addr(builder, offset, memarg.offset, memory_base, 2)?;
-            let val = builder.ins().load(types::I16, MemFlags::new(), addr, 0);
+            let val = builder.ins().load(types::I16, MemFlagsData::new(), addr, 0);
             value_stack.push(builder.ins().uextend(types::I64, val));
         }
         Operator::I64Load32S { memarg } => {
             let offset = value_stack.pop()?;
             let addr = compute_mem_addr(builder, offset, memarg.offset, memory_base, 4)?;
-            let val = builder.ins().load(types::I32, MemFlags::new(), addr, 0);
+            let val = builder.ins().load(types::I32, MemFlagsData::new(), addr, 0);
             value_stack.push(builder.ins().sextend(types::I64, val));
         }
         Operator::I64Load32U { memarg } => {
             let offset = value_stack.pop()?;
             let addr = compute_mem_addr(builder, offset, memarg.offset, memory_base, 4)?;
-            let val = builder.ins().load(types::I32, MemFlags::new(), addr, 0);
+            let val = builder.ins().load(types::I32, MemFlagsData::new(), addr, 0);
             value_stack.push(builder.ins().uextend(types::I64, val));
         }
         Operator::I32Store { memarg }
@@ -550,28 +550,28 @@ pub(super) fn lower_non_control_op(
             let val = value_stack.pop()?;
             let offset = value_stack.pop()?;
             let addr = compute_mem_addr(builder, offset, memarg.offset, memory_base, width)?;
-            builder.ins().store(MemFlags::new(), val, addr, 0);
+            builder.ins().store(MemFlagsData::new(), val, addr, 0);
         }
         Operator::I32Store8 { memarg } | Operator::I64Store8 { memarg } => {
             let val = value_stack.pop()?;
             let offset = value_stack.pop()?;
             let addr = compute_mem_addr(builder, offset, memarg.offset, memory_base, 1)?;
             let narrow = builder.ins().ireduce(types::I8, val);
-            builder.ins().store(MemFlags::new(), narrow, addr, 0);
+            builder.ins().store(MemFlagsData::new(), narrow, addr, 0);
         }
         Operator::I32Store16 { memarg } | Operator::I64Store16 { memarg } => {
             let val = value_stack.pop()?;
             let offset = value_stack.pop()?;
             let addr = compute_mem_addr(builder, offset, memarg.offset, memory_base, 2)?;
             let narrow = builder.ins().ireduce(types::I16, val);
-            builder.ins().store(MemFlags::new(), narrow, addr, 0);
+            builder.ins().store(MemFlagsData::new(), narrow, addr, 0);
         }
         Operator::I64Store32 { memarg } => {
             let val = value_stack.pop()?;
             let offset = value_stack.pop()?;
             let addr = compute_mem_addr(builder, offset, memarg.offset, memory_base, 4)?;
             let narrow = builder.ins().ireduce(types::I32, val);
-            builder.ins().store(MemFlags::new(), narrow, addr, 0);
+            builder.ins().store(MemFlagsData::new(), narrow, addr, 0);
         }
 
         unhandled => {
@@ -614,9 +614,9 @@ pub(super) fn compute_active_mem_bytes(builder: &mut FunctionBuilder<'_>) -> Val
     );
     let pages_32 = builder
         .ins()
-        .load(types::I32, MemFlags::new(), pages_ptr, 0);
+        .load(types::I32, MemFlagsData::new(), pages_ptr, 0);
     let pages_64 = builder.ins().uextend(types::I64, pages_32);
-    builder.ins().imul_imm(pages_64, WASM_PAGE_BYTES as i64)
+    builder.ins().imul_imm_s(pages_64, WASM_PAGE_BYTES as i64)
 }
 
 /// Compute an effective wasm32 memory address `memory_base + (wasm_offset as u64) + static_offset`
@@ -637,7 +637,7 @@ pub(super) fn compute_mem_addr(
         .ok_or("wasm32 memarg offset + access width overflow")?;
     let offset_64 = builder.ins().uextend(types::I64, wasm_offset);
     let mem_size = compute_active_mem_bytes(builder);
-    let total_end = builder.ins().iadd_imm(offset_64, span as i64);
+    let total_end = builder.ins().iadd_imm_s(offset_64, span as i64);
     let is_oob = builder
         .ins()
         .icmp(IntCC::UnsignedGreaterThan, total_end, mem_size);

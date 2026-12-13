@@ -346,7 +346,7 @@ impl<'ctx> Codegen<'ctx> {
             Some(inst) => self.alloca_builder.position_before(&inst),
             None => self.alloca_builder.position_at_end(entry),
         }
-        // LLVM 18's `SetInsertPoint(Instruction*)` copies `inst`'s `!dbg` DILocation onto
+        // LLVM's `SetInsertPoint(Instruction*)` copies `inst`'s `!dbg` DILocation onto
         // `alloca_builder`, while a subsequent `SetInsertPoint(BasicBlock*)` leaves that stale
         // location intact across functions. Clearing it prevents cross-subprogram `!dbg` errors.
         self.alloca_builder.unset_current_debug_location();
@@ -883,7 +883,7 @@ impl<'ctx> Codegen<'ctx> {
 
         let ret_i64 = call
             .try_as_basic_value()
-            .left()
+            .basic()
             .ok_or_else(|| codegen_errors("hr_rust_bridge_call returned void".to_string()))?
             .into_int_value();
 

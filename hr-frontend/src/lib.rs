@@ -235,15 +235,20 @@ fn build_error_report_json(source: &str, stage: &str, errs: &[error::HrError]) -
             let (l, c, ulen) = span_to_utf16_col_and_len(source, s);
             (l, c, ulen, s.col.max(1))
         });
+        let hint_field = match err.hint.as_deref() {
+            Some(h) if !h.trim().is_empty() => format!(",\"hint\":\"{}\"", escape_json_str(h)),
+            _ => String::new(),
+        };
         diag_entries.push(format!(
-            "{{\"stage\":\"{}\",\"line\":{},\"col\":{},\"utf16_col\":{},\"byte_col\":{},\"len\":{},\"message\":\"{}\"}}",
+            "{{\"stage\":\"{}\",\"line\":{},\"col\":{},\"utf16_col\":{},\"byte_col\":{},\"len\":{},\"message\":\"{}\"{}}}",
             escape_json_str(stage),
             ln,
             utf16_col,
             utf16_col,
             byte_col,
             utf16_len,
-            escape_json_str(&err.message)
+            escape_json_str(&err.message),
+            hint_field
         ));
     }
 
@@ -1038,5 +1043,20 @@ mod tests {
         let (cok, crep, wasm) = compile_source_isolated(compile_src.as_bytes());
         assert_eq!(cok, 1, "hr-frontend compile failed: {crep}");
         assert!(wasm.starts_with(b"\0asm\x01\x00\x00\x00"));
+    }
+
+    #[test]
+    fn test_error_report_preserves_compiler_hints() {
+        let bad_parse = r#"
+cook main || {uwu}
+    fr d-_-b x ~> 1
+{owo}
+"#;
+        let (ok, rep, _) = compile_source_isolated(bad_parse.as_bytes());
+        assert_eq!(ok, 0, "expected parse error: {rep}");
+        assert!(
+            rep.contains("\"hint\":\""),
+            "expected compiler hint in hr-frontend JSON report: {rep}"
+        );
     }
 }

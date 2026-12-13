@@ -248,7 +248,7 @@ pub(crate) fn compile_handle_method<'ctx>(
                 .map_err(|e| expr_err(format!("hashmap get call failed: {e}")))?;
             Ok(call
                 .try_as_basic_value()
-                .left()
+                .basic()
                 .unwrap_or_else(|| cg.i64_type().const_int(0, false).into()))
         }
         "insert" => {
@@ -380,7 +380,7 @@ pub(crate) fn compile_handle_method<'ctx>(
             };
             let raw_int = raw_res
                 .try_as_basic_value()
-                .left()
+                .basic()
                 .unwrap_or_else(|| cg.i64_type().const_int(0, false).into())
                 .into_int_value();
             let cmp = cg
@@ -416,7 +416,7 @@ pub(crate) fn compile_handle_method<'ctx>(
                 .builder
                 .build_call(len_fn, &[handle.into()], "handle_len")
                 .map_err(|e| expr_err(format!("len call failed: {e}")))?;
-            match call.try_as_basic_value().left() {
+            match call.try_as_basic_value().basic() {
                 Some(val) => Ok(val),
                 None => Ok(cg.i64_type().const_int(0, false).into()),
             }
@@ -436,7 +436,7 @@ pub(crate) fn compile_handle_method<'ctx>(
                         .build_call(len_fn, &[handle.into()], "handle_is_empty_len")
                         .map_err(|e| expr_err(format!("is_empty len call failed: {e}")))?
                         .try_as_basic_value()
-                        .left()
+                        .basic()
                         .unwrap_or_else(|| cg.i64_type().const_int(0, false).into())
                         .into_int_value()
                 }
@@ -449,7 +449,7 @@ pub(crate) fn compile_handle_method<'ctx>(
                     .build_call(len_fn, &[handle.into()], "handle_is_empty_len")
                     .map_err(|e| expr_err(format!("is_empty len call failed: {e}")))?
                     .try_as_basic_value()
-                    .left()
+                    .basic()
                     .unwrap_or_else(|| cg.i64_type().const_int(0, false).into())
                     .into_int_value()
             };
@@ -479,7 +479,7 @@ pub(crate) fn compile_handle_method<'ctx>(
                 .map_err(|e| expr_err(format!("hashmap keys call failed: {e}")))?;
             Ok(call
                 .try_as_basic_value()
-                .left()
+                .basic()
                 .unwrap_or_else(|| cg.i64_type().const_int(0, false).into()))
         }
         "values" => {
@@ -498,7 +498,7 @@ pub(crate) fn compile_handle_method<'ctx>(
                 .map_err(|e| expr_err(format!("hashmap values call failed: {e}")))?;
             Ok(call
                 .try_as_basic_value()
-                .left()
+                .basic()
                 .unwrap_or_else(|| cg.i64_type().const_int(0, false).into()))
         }
         "join" => {
@@ -511,7 +511,7 @@ pub(crate) fn compile_handle_method<'ctx>(
                 .builder
                 .build_call(join_fn, &[handle.into(), sep.into()], "arr_join")
                 .map_err(|e| expr_err(format!("array join call failed: {e}")))?;
-            match call.try_as_basic_value().left() {
+            match call.try_as_basic_value().basic() {
                 Some(val) => Ok(val),
                 None => Ok(cg
                     .context
@@ -529,7 +529,7 @@ pub(crate) fn compile_handle_method<'ctx>(
                 .builder
                 .build_call(rev_fn, &[handle.into()], "arr_rev")
                 .map_err(|e| expr_err(format!("array reverse call failed: {e}")))?;
-            match call.try_as_basic_value().left() {
+            match call.try_as_basic_value().basic() {
                 Some(val) => Ok(val),
                 None => Ok(cg.i64_type().const_int(0, false).into()),
             }
@@ -547,7 +547,7 @@ pub(crate) fn compile_handle_method<'ctx>(
                 .builder
                 .build_call(map_fn, &[handle.into(), closure_ptr.into()], "arr_map")
                 .map_err(|e| expr_err(format!("array map call failed: {e}")))?;
-            match call.try_as_basic_value().left() {
+            match call.try_as_basic_value().basic() {
                 Some(val) => Ok(val),
                 None => Ok(cg.i64_type().const_int(0, false).into()),
             }
@@ -569,7 +569,7 @@ pub(crate) fn compile_handle_method<'ctx>(
                     "arr_filter",
                 )
                 .map_err(|e| expr_err(format!("array filter call failed: {e}")))?;
-            match call.try_as_basic_value().left() {
+            match call.try_as_basic_value().basic() {
                 Some(val) => Ok(val),
                 None => Ok(cg.i64_type().const_int(0, false).into()),
             }
@@ -614,7 +614,7 @@ pub(crate) fn compile_handle_method<'ctx>(
                     "hm_get_field",
                 )
                 .map_err(|e| expr_err(format!("hashmap get field call failed: {e}")))?;
-            match call.try_as_basic_value().left() {
+            match call.try_as_basic_value().basic() {
                 Some(val) => Ok(val),
                 None => Ok(cg.i64_type().const_int(0, false).into()),
             }
@@ -666,7 +666,7 @@ pub(crate) fn compile_length<'ctx>(
             .builder
             .build_call(str_len_fn, &[val.into()], "str_len_call")
             .map_err(|e| expr_err(format!("str len call failed: {e}")))?;
-        return match call.try_as_basic_value().left() {
+        return match call.try_as_basic_value().basic() {
             Some(v) => Ok(v),
             None => Ok(cg.i64_type().const_int(0, false).into()),
         };
@@ -691,7 +691,7 @@ pub(crate) fn compile_length<'ctx>(
                 .map_err(|e| expr_err(format!("hashmap len call failed: {e}")))?;
             return Ok(call
                 .try_as_basic_value()
-                .left()
+                .basic()
                 .unwrap_or_else(|| cg.i64_type().const_int(0, false).into()));
         }
     }
@@ -708,7 +708,7 @@ pub(crate) fn compile_length<'ctx>(
         .builder
         .build_call(len_fn, &[handle_val.into()], "len_call")
         .map_err(|e| expr_err(format!("array len call failed: {e}")))?;
-    match call.try_as_basic_value().left() {
+    match call.try_as_basic_value().basic() {
         Some(v) => Ok(v),
         None => Ok(cg.i64_type().const_int(0, false).into()),
     }
@@ -788,7 +788,7 @@ pub(crate) fn compile_yeet<'ctx>(
         .map_err(|e| expr_err(format!("array_is_int call failed: {e}")))?;
     let is_int = is_int_call
         .try_as_basic_value()
-        .left()
+        .basic()
         .unwrap_or_else(|| cg.i64_type().const_int(0, false).into());
     let is_int_bool = cg
         .builder
@@ -887,7 +887,7 @@ pub(crate) fn compile_withdraw_handle<'ctx>(
         .map_err(|e| expr_err(format!("array_len call failed: {e}")))?;
     let len_val = len_call
         .try_as_basic_value()
-        .left()
+        .basic()
         .unwrap_or_else(|| cg.i64_type().const_int(0, false).into())
         .into_int_value();
     let has_elem = cg
@@ -928,7 +928,7 @@ pub(crate) fn compile_withdraw_handle<'ctx>(
         .map_err(|e| expr_err(format!("array_is_int call failed: {e}")))?;
     let is_int = is_int_call
         .try_as_basic_value()
-        .left()
+        .basic()
         .unwrap_or_else(|| cg.i64_type().const_int(0, false).into());
     let is_int_bool = cg
         .builder
@@ -955,7 +955,7 @@ pub(crate) fn compile_withdraw_handle<'ctx>(
         .map_err(|e| expr_err(format!("pop_int call failed: {e}")))?;
     let int_val = int_result
         .try_as_basic_value()
-        .left()
+        .basic()
         .unwrap_or_else(|| cg.i64_type().const_int(0, false).into())
         .into_int_value();
     cg.builder
@@ -974,7 +974,7 @@ pub(crate) fn compile_withdraw_handle<'ctx>(
         .map_err(|e| expr_err(format!("pop_str call failed: {e}")))?;
     let str_val = str_result
         .try_as_basic_value()
-        .left()
+        .basic()
         .unwrap_or_else(|| cg.i64_type().const_int(0, false).into());
     let str_as_int = super::coerce_to_i64(cg, str_val)?;
     cg.builder
@@ -1073,7 +1073,7 @@ pub(crate) fn compile_struct_lit<'ctx>(
         .build_call(struct_new_fn, &[], "struct_handle")
         .map_err(|e| expr_err(format!("hr_struct_new call failed: {e}")))?
         .try_as_basic_value()
-        .left()
+        .basic()
         .ok_or_else(|| expr_err("hr_struct_new returned void".to_string()))?;
 
     // 2. Set each field

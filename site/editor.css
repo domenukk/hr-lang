@@ -1,0 +1,595 @@
+/* HR-Lang Playground & Hero Editor — Classic 2002 Light IDE Theme */
+
+.playground-shell {
+  border: 1px solid var(--box-border);
+  border-top: none;
+  background: #ffffff;
+}
+
+.pg-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 5px 8px;
+  background: #d8e0ea;
+  border-top: 1px solid #ffffff;
+  border-bottom: 1px solid var(--box-border);
+}
+
+.pg-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+
+.pg-toolbar .btn-quiet,
+.pg-toolbar .pg-run-btn,
+.pg-toolbar .pg-stop-btn {
+  font-size: 11.5px;
+  padding: 3px 9px;
+}
+
+.pg-metrics {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: #162638;
+  background: #ffffff;
+  border: 2px solid;
+  border-color: #6b7d92 #ffffff #ffffff #6b7d92;
+  padding: 2px 7px;
+  font-variant-numeric: tabular-nums;
+  min-width: 240px;
+  text-align: right;
+}
+
+.pg-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.72fr) minmax(0, 1fr);
+  min-height: 320px;
+}
+
+.pg-editor-wrap {
+  display: flex;
+  flex-direction: column;
+  border-right: 1px solid var(--box-border);
+  min-width: 0;
+}
+
+.pg-output-wrap {
+  background: var(--surface-alt);
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.pg-status-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 5px;
+  border-bottom: 1px solid #c3d0e0;
+  font-size: 11.5px;
+  color: var(--ink-muted);
+}
+
+.pg-status-label {
+  font-weight: 700;
+  color: var(--navy);
+}
+
+.pg-status-label.is-ok {
+  color: var(--ok);
+}
+
+.pg-status-label.is-err {
+  color: var(--err);
+}
+
+.pg-pane-tag {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+}
+
+#pg-output {
+  margin: 0;
+  flex: 1;
+  background: #ffffff;
+  border: 2px solid;
+  border-color: #6b7d92 #ffffff #ffffff #6b7d92;
+  padding: 8px;
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #111111;
+  min-height: 240px;
+  overflow: auto;
+}
+
+.pg-diag-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.pg-diag-list:empty {
+  display: none;
+}
+
+.pg-diag-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 100%;
+  text-align: left;
+  background: #fff2f0;
+  color: #8a0000;
+  border: 1px solid #cc6666;
+  padding: 5px 7px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.4;
+  cursor: pointer;
+}
+
+.pg-diag-item:hover {
+  background: #ffe4df;
+  border-color: #aa3333;
+}
+
+.pg-diag-hint {
+  color: #4a3a00;
+  font-size: 10.5px;
+}
+
+.mini-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.mini-run-btn,
+.mini-open-btn {
+  display: inline-flex;
+  align-items: center;
+  font-family: var(--font-sans);
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 1.1;
+  padding: 2px 7px;
+  border-radius: 0;
+  border: 2px solid;
+  cursor: pointer;
+}
+
+.mini-run-btn {
+  background: var(--orange);
+  color: #ffffff;
+  border-color: var(--orange-hi) var(--orange-lo) var(--orange-lo) var(--orange-hi);
+}
+
+.mini-run-btn:hover {
+  background: #b03d09;
+}
+
+.mini-run-btn:active {
+  border-color: var(--orange-lo) var(--orange-hi) var(--orange-hi) var(--orange-lo);
+}
+
+.mini-run-btn:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.mini-open-btn {
+  background: var(--btn-face);
+  color: #112233;
+  border-color: #ffffff #5a6c80 #5a6c80 #ffffff;
+}
+
+.mini-open-btn:hover {
+  background: #e6ecf4;
+  color: #000000;
+}
+
+.mini-open-btn:active {
+  border-color: #5a6c80 #ffffff #ffffff #5a6c80;
+}
+
+.pg-editor-pane {
+  display: flex;
+  flex: 1;
+  min-height: 320px;
+  max-height: 520px;
+  background: #ffffff;
+  border: 2px solid;
+  border-color: #6b7d92 #ffffff #ffffff #6b7d92;
+  margin: 6px;
+  overflow: hidden;
+  position: relative;
+}
+
+.pg-gutter {
+  width: 40px;
+  flex-shrink: 0;
+  background: #e6ebf2;
+  border-right: 1px solid #9db0c7;
+  padding: 10px 5px 10px 4px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.5;
+  color: #4f6278;
+  text-align: right;
+  user-select: none;
+  overflow: hidden;
+  font-variant-numeric: tabular-nums;
+}
+
+.pg-gutter-line {
+  height: 18px;
+  line-height: 18px;
+  padding-right: 3px;
+}
+
+.pg-gutter-line.is-active {
+  color: #003366;
+  font-weight: 700;
+  background: #cedbe9;
+}
+
+.pg-gutter-line.is-err {
+  color: #ffffff;
+  font-weight: 700;
+  background: #bb1111;
+}
+
+.pg-editor-stage {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  background: #ffffff;
+}
+
+/* Shared pixel-locked font metrics between backdrop highlight and textarea */
+.pg-highlight,
+#pg-editor {
+  margin: 0;
+  padding: 10px 12px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 18px;
+  letter-spacing: 0;
+  word-spacing: 0;
+  tab-size: 4;
+  white-space: pre;
+  overflow-wrap: normal;
+  word-break: normal;
+}
+
+.pg-highlight {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  color: #111111;
+  background: transparent;
+}
+
+#pg-editor {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 316px;
+  border: none;
+  outline: none;
+  resize: none;
+  overflow: auto;
+  background: transparent;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  caret-color: #000000;
+}
+
+#pg-editor::selection {
+  background: #b5d5ff;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+
+/* Classic 2002 IDE syntax palette (light background, high contrast) */
+.tok-kw {
+  color: #0000bb;
+  font-weight: 700;
+}
+
+.tok-type {
+  color: #006666;
+  font-weight: 700;
+}
+
+.tok-str {
+  color: #990000;
+}
+
+.tok-num {
+  color: #005599;
+}
+
+.tok-cmt {
+  color: #007700;
+  font-style: italic;
+}
+
+.tok-op {
+  color: #880077;
+  font-weight: 700;
+}
+
+.tok-poss {
+  color: #994400;
+  font-weight: 700;
+}
+
+.tok-fn {
+  color: #224488;
+}
+
+.tok-brace {
+  color: #445566;
+  font-weight: 700;
+}
+
+.tok-punct {
+  color: #556677;
+}
+
+/* Classic 2002 IDE Autocomplete Popup */
+.pg-autocomplete {
+  position: absolute;
+  left: 10px;
+  top: 28px;
+  z-index: 20;
+  min-width: min(240px, calc(100% - 12px));
+  max-width: min(340px, calc(100% - 12px));
+  max-height: 210px;
+  overflow-y: auto;
+  background: #ffffe8;
+  border: 1px solid #000000;
+  box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.28);
+  font-family: var(--font-sans);
+  font-size: 11.5px;
+}
+
+.pg-autocomplete[hidden] {
+  display: none;
+}
+
+.pg-ac-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  padding: 3px 7px;
+  border: none;
+  border-bottom: 1px dotted #dcd7b8;
+  background: transparent;
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+  color: #111111;
+}
+
+.pg-ac-item:last-child {
+  border-bottom: none;
+}
+
+.pg-ac-item:hover {
+  background: #eef2dc;
+}
+
+.pg-ac-item.is-active {
+  background: #003366;
+  color: #ffffff;
+}
+
+.pg-ac-item.is-active .pg-ac-detail {
+  color: #d6e4f5;
+}
+
+.pg-ac-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  padding: 0 3px;
+  height: 15px;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 700;
+  border: 1px solid #556677;
+  flex-shrink: 0;
+  text-transform: uppercase;
+}
+
+.pg-ac-kw {
+  background: #dbe6ff;
+  color: #000099;
+}
+
+.pg-ac-type {
+  background: #d8f0ee;
+  color: #005555;
+}
+
+.pg-ac-op {
+  background: #f4ddf2;
+  color: #770066;
+}
+
+.pg-ac-sym {
+  background: #e6ecf4;
+  color: #1d3a5c;
+}
+
+.pg-ac-snip {
+  background: #fce4d6;
+  color: #882d00;
+}
+
+.pg-ac-label {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.pg-ac-detail {
+  margin-left: auto;
+  font-size: 10.5px;
+  color: #4f5e6e;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (max-width: 780px) {
+  .pg-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .pg-editor-wrap {
+    border-right: none;
+    border-bottom: 1px solid var(--box-border);
+  }
+
+  .pg-metrics {
+    min-width: 0;
+    width: 100%;
+    text-align: left;
+  }
+
+  .pg-editor-pane {
+    min-height: 240px;
+  }
+
+  #pg-editor {
+    min-height: 236px;
+  }
+}
+
+/* Compact editable & runnable Hero quick-try snippet */
+.hero-editor-pane {
+  display: flex;
+  height: 141px;
+  background: #ffffff;
+  border-bottom: 1px solid #a4b5c9;
+  overflow: hidden;
+  position: relative;
+}
+
+.hero-editor-pane .pg-autocomplete {
+  max-height: 126px;
+}
+
+.hero-gutter {
+  width: 30px;
+  padding: 6px 4px 6px 2px;
+  font-size: 11px;
+  line-height: 16px;
+}
+
+.hero-gutter .pg-gutter-line {
+  height: 16px;
+  line-height: 16px;
+}
+
+.hero-highlight,
+.hero-editor {
+  margin: 0;
+  padding: 6px 8px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 16px;
+  letter-spacing: 0;
+  word-spacing: 0;
+  tab-size: 4;
+  white-space: pre;
+  overflow-wrap: normal;
+  word-break: normal;
+}
+
+.hero-editor {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: none;
+  outline: none;
+  resize: none;
+  overflow: auto;
+  background: transparent;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  caret-color: #000000;
+}
+
+.hero-editor::selection {
+  background: #b5d5ff;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+
+.hero-output-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 8px;
+  background: #eef2f8;
+  font-size: 11px;
+}
+
+.hero-status {
+  font-weight: 700;
+  color: #003366;
+  white-space: nowrap;
+}
+
+.hero-status.is-ok {
+  color: #006600;
+}
+
+.hero-status.is-err {
+  color: #aa0000;
+}
+
+.hero-output {
+  flex: 1;
+  min-width: 0;
+  background: #ffffff;
+  border: 2px solid;
+  border-color: #6b7d92 #ffffff #ffffff #6b7d92;
+  padding: 1px 6px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: #111111;
+  overflow-x: auto;
+  white-space: nowrap;
+}
+
+.hero-metrics {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: #4a5869;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}

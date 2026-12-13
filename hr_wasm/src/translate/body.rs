@@ -5,7 +5,7 @@ use alloc::vec::Vec;
 use cranelift_codegen::{
     ir::{
         condcodes::IntCC, types, AbiParam, BlockCall, Function, InstBuilder, JumpTableData,
-        MemFlags, Signature, UserFuncName,
+        MemFlagsData, Signature, UserFuncName,
     },
     isa::CallConv,
     Context,
@@ -291,9 +291,9 @@ fn emit_call_depth_leave(builder: &mut FunctionBuilder<'_>, depth_ptr: u64, dept
         return;
     }
     let addr = builder.ins().iconst(types::I64, depth_ptr as i64);
-    let cur = builder.ins().load(types::I32, MemFlags::new(), addr, 0);
-    let next = builder.ins().iadd_imm(cur, -depth_step);
-    builder.ins().store(MemFlags::new(), next, addr, 0);
+    let cur = builder.ins().load(types::I32, MemFlagsData::new(), addr, 0);
+    let next = builder.ins().iadd_imm_s(cur, -depth_step);
+    builder.ins().store(MemFlagsData::new(), next, addr, 0);
 }
 
 /// Module-wide type and import metadata passed to [`compile_function_body`].
@@ -389,11 +389,11 @@ pub(super) fn compile_function_body(
         let depth_addr = builder.ins().iconst(types::I64, depth_ptr as i64);
         let cur_depth = builder
             .ins()
-            .load(types::I32, MemFlags::new(), depth_addr, 0);
+            .load(types::I32, MemFlagsData::new(), depth_addr, 0);
         let is_stack_overflow =
             builder
                 .ins()
-                .icmp_imm(IntCC::UnsignedGreaterThanOrEqual, cur_depth, depth_limit);
+                .icmp_imm_s(IntCC::UnsignedGreaterThanOrEqual, cur_depth, depth_limit);
         let stack_trap_block = builder.create_block();
         let body_start_block = builder.create_block();
         builder.set_cold_block(stack_trap_block);
@@ -416,10 +416,10 @@ pub(super) fn compile_function_body(
 
         builder.seal_block(body_start_block);
         builder.switch_to_block(body_start_block);
-        let inc_depth = builder.ins().iadd_imm(cur_depth, depth_step);
+        let inc_depth = builder.ins().iadd_imm_s(cur_depth, depth_step);
         builder
             .ins()
-            .store(MemFlags::new(), inc_depth, depth_addr, 0);
+            .store(MemFlagsData::new(), inc_depth, depth_addr, 0);
     }
 
     let mut value_stack = ValueStack::new();
@@ -515,7 +515,9 @@ pub(super) fn compile_function_body(
                     3 => types::F64,
                     _ => types::I64,
                 };
-                let val = builder.ins().load(load_ty, MemFlags::new(), addr_val, 0);
+                let val = builder
+                    .ins()
+                    .load(load_ty, MemFlagsData::new(), addr_val, 0);
                 value_stack.push(val);
             }
             Operator::GlobalSet { global_index } => {
@@ -526,7 +528,7 @@ pub(super) fn compile_function_body(
                 let val = value_stack.pop()?;
                 let addr = core::ptr::addr_of!(WASM_GLOBALS) as u64 + (gidx as u64) * 8;
                 let addr_val = builder.ins().iconst(types::I64, addr as i64);
-                builder.ins().store(MemFlags::new(), val, addr_val, 0);
+                builder.ins().store(MemFlagsData::new(), val, addr_val, 0);
             }
 
             // ── Memory size/grow & bulk memory ──────────────────────────
@@ -762,8 +764,10 @@ pub(super) fn compile_function_body(
                 let table_base_val = builder.ins().iconst(ptr_ty, table_base as i64);
                 let offset_val = builder.ins().iconst(ptr_ty, slot_offset);
                 let slot_addr = builder.ins().iadd(table_base_val, offset_val);
-                let addr_val = builder.ins().load(ptr_ty, MemFlags::new(), slot_addr, 0);
-                let is_null = builder.ins().icmp_imm(IntCC::Equal, addr_val, 0);
+                let addr_val = builder
+                    .ins()
+                    .load(ptr_ty, MemFlagsData::new(), slot_addr, 0);
+                let is_null = builder.ins().icmp_imm_s(IntCC::Equal, addr_val, 0);
                 builder.ins().trapnz(is_null, TRAP_INDIRECT_CALL_TO_NULL);
                 let sigref = builder.import_signature(call_sig);
                 let call = builder.ins().call_indirect(sigref, addr_val, &args);
@@ -795,24 +799,25 @@ pub(super) fn compile_function_body(
                 builder.ins().trapnz(is_oob, TRAP_TABLE_OUT_OF_BOUNDS);
 
                 let table_addr = core::ptr::addr_of!(WASM_TABLE) as u64;
-                let slot_offset = builder.ins().imul_imm(slot_idx_i64, 8);
+                let slot_offset = builder.ins().imul_imm_s(slot_idx_i64, 8);
                 let table_base_val = builder.ins().iconst(types::I64, table_addr as i64);
                 let target_ptr_addr = builder.ins().iadd(table_base_val, slot_offset);
                 let target_fn_addr =
                     builder
                         .ins()
-                        .load(types::I64, MemFlags::new(), target_ptr_addr, 0);
+                        .load(types::I64, MemFlagsData::new(), target_ptr_addr, 0);
 
-                let is_null = builder.ins().icmp_imm(IntCC::Equal, target_fn_addr, 0);
+                let is_null = builder.ins().icmp_imm_s(IntCC::Equal, target_fn_addr, 0);
                 builder.ins().trapnz(is_null, TRAP_INDIRECT_CALL_TO_NULL);
 
                 let types_table_addr = core::ptr::addr_of!(WASM_TABLE_TYPES) as u64;
-                let types_slot_offset = builder.ins().imul_imm(slot_idx_i64, 4);
+                let types_slot_offset = builder.ins().imul_imm_s(slot_idx_i64, 4);
                 let types_base_val = builder.ins().iconst(types::I64, types_table_addr as i64);
                 let types_ptr_addr = builder.ins().iadd(types_base_val, types_slot_offset);
-                let actual_sig = builder
-                    .ins()
-                    .load(types::I32, MemFlags::new(), types_ptr_addr, 0);
+                let actual_sig =
+                    builder
+                        .ins()
+                        .load(types::I32, MemFlagsData::new(), types_ptr_addr, 0);
                 let expected_sig = builder.ins().iconst(types::I32, canon_expected_sig as i64);
                 let sig_mismatch = builder
                     .ins()
@@ -852,7 +857,7 @@ pub(super) fn compile_function_body(
     }
 
     builder.seal_all_blocks();
-    builder.finalize();
+    builder.finalize(isa.frontend_config());
 
     let mut ctx = Context::for_function(func);
 
@@ -862,29 +867,13 @@ pub(super) fn compile_function_body(
         return Err("cranelift verify failed");
     }
 
-    if let Err(err) = ctx.optimize(
-        isa,
-        &mut cranelift_codegen::control::ControlPlane::default(),
-    ) {
-        let msg = alloc::format!("[CC] optimize_err: {:?}\n", err);
+    let mut ctrl = cranelift_codegen::control::ControlPlane::default();
+    let compiled = ctx.compile(isa, &mut ctrl).map_err(|err| {
+        let msg = alloc::format!("[CC] compile_err: {:?}\n", err);
         crate::platform::debug(msg.as_bytes());
-        return Err("cranelift optimize failed");
-    }
+        "cranelift compile_function failed"
+    })?;
 
-    let stencil = isa
-        .compile_function(
-            &ctx.func,
-            &ctx.domtree,
-            false,
-            &mut cranelift_codegen::control::ControlPlane::default(),
-        )
-        .map_err(|err| {
-            let msg = alloc::format!("[CC] lower_err: {:?}\n", err);
-            crate::platform::debug(msg.as_bytes());
-            "cranelift compile_function failed"
-        })?;
-
-    let compiled = stencil.apply_params(&ctx.func.params);
     let mut code_bytes = compiled.code_buffer().to_vec();
     super::libcalls::patch_relocations(&mut code_bytes, compiled.buffer.relocs(), func_base_addr)?;
     Ok(code_bytes)

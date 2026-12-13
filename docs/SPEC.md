@@ -695,9 +695,9 @@ HR-Lang compiles a shared typed, consent-checked middle-end AST and `#![no_std]`
 
 | Tier / Target | Invocation | Backend |
 | :--- | :--- | :--- |
-| **Tier 1: Interpreter & Adaptive JIT** | `hr-lang run <file.hr>` (or `--jit` for checked hot-fn promotion) | Tree-walking evaluator with contiguous slot scopes (`MAX_INTERP_CALL_DEPTH = 256`) + two-tier checked adaptive JIT (`cit` + Cranelift `0.138` Tier 1, LLVM 18 Tier 2) |
-| **Tier 2: Native JIT** | `hr-lang jit [--tier auto\|cit\|llvm] <file.hr>` | `cit` + Cranelift `0.138` W^X MIR Tier-1 JIT (`--features cit-jit`, default under `auto` with LLVM fallback) and in-memory LLVM 18 `-O3` MCJIT (`--features codegen`) |
-| **Tier 3: LLVM Native / AArch64 AOT** | `hr-lang build --backend llvm [--target native\|aarch64] [--target-cpu <cpu>] <file.hr> -o <out>` | LLVM 18 (`default<O3>`, auto-`lld` on Linux) binary, `.o` (`--emit-obj`), `.s` (`--emit-asm`), or `.ll` (`--emit-llvm`) |
+| **Tier 1: Interpreter & Adaptive JIT** | `hr-lang run <file.hr>` (or `--jit` for checked hot-fn promotion) | Tree-walking evaluator with contiguous slot scopes (`MAX_INTERP_CALL_DEPTH = 256`) + two-tier checked adaptive JIT (`cit` + Cranelift `0.138` Tier 1, LLVM 21 Tier 2) |
+| **Tier 2: Native JIT** | `hr-lang jit [--tier auto\|cit\|llvm] <file.hr>` | `cit` + Cranelift `0.138` W^X MIR Tier-1 JIT (`--features cit-jit`, default under `auto` with LLVM fallback) and in-memory LLVM 21 `-O3` MCJIT (`--features codegen`) |
+| **Tier 3: LLVM Native / AArch64 AOT** | `hr-lang build --backend llvm [--target native\|aarch64] [--target-cpu <cpu>] <file.hr> -o <out>` | LLVM 21 (`default<O3>`, auto-`lld` on Linux) binary, `.o` (`--emit-obj`), `.s` (`--emit-asm`), or `.ll` (`--emit-llvm`) |
 | **Tier 4: GCC Native / M68k AOT** | `hr-lang build --backend gcc [--target native\|m68k] [--target-cpu <cpu>] <file.hr> -o <out>` | `libgccjit` (`-O3` native binary, auto-`lld` on Linux), `.o` (`--emit-obj`), `.s` (`--emit-asm`), or Motorola 68000 ELF |
 | **Tier 5: WebAssembly (`wasm32` / `wasm64`)** | `hr-lang build --emit-wasm <file.hr> -o <out.wasm>` (or `--emit-wasm64` / `--target wasm64`) | Unified `#![no_std]` MIR WebAssembly 1.0 emitter (`src/mir/wasm64/`, standard 32-bit linear memory with `CompatI32` or 64-bit `StandardI64` ABI) and `slob(N)` step-budget checks |
 | **Bare-Metal `x86_64` / `AArch64`** | `hr-codegen-cl` / [`domenukk/hr-os`](https://github.com/domenukk/hr-os) | `#![no_std]` Cranelift JIT/AOT and freestanding HR-OS microkernel |
@@ -708,7 +708,7 @@ HR-Lang compiles a shared typed, consent-checked middle-end AST and `#![no_std]`
 | :--- | :--- |
 | `build <file.hr> [-o <out>] [--backend llvm\|gcc\|wasm] [--target native\|aarch64\|m68k\|wasm\|wasm64] [--target-cpu <cpu>] [--emit-llvm\|--emit-mir\|--emit-asm\|--emit-obj\|--emit-wasm\|--emit-wasm64]` | Compile `.hr` source to a native binary, object file, assembly, LLVM IR, typed CFG MIR, `.wasm` (`CompatI32`), or 64-bit `i64`-ABI `.wasm` (`StandardI64`) module |
 | `run <file.hr> [--jit]` | Execute `.hr` source in the interpreter (with optional checked adaptive JIT on hot functions) |
-| `jit [--tier auto\|cit\|llvm] <file.hr>` | Compile and execute `.hr` source in-memory via Tier-1 `cit` Cranelift W^X MIR JIT (`auto` with LLVM fallback) or Tier-2 LLVM 18 MCJIT |
+| `jit [--tier auto\|cit\|llvm] <file.hr>` | Compile and execute `.hr` source in-memory via Tier-1 `cit` Cranelift W^X MIR JIT (`auto` with LLVM fallback) or Tier-2 LLVM 21 MCJIT |
 | `check <file.hr>` | Run lexing, parsing, module resolution, type checking, consent checking, and CFG borrow checking |
 | `fmt [--check] <file.hr>` | Format a `.hr` file in-place (or verify formatting without modifying when `--check` is passed) while preserving comments and `@include` directives |
 | `lint <file.hr>` | Check a `.hr` file for style and code-quality warnings |

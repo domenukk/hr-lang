@@ -291,11 +291,7 @@ pub(crate) fn get_or_create_bool_fn_thunk<'ctx>(
         return Ok(existing);
     }
     let orig_ty = fn_val.get_type();
-    let param_metas: Vec<inkwell::types::BasicMetadataTypeEnum<'ctx>> = orig_ty
-        .get_param_types()
-        .into_iter()
-        .map(Into::into)
-        .collect();
+    let param_metas = orig_ty.get_param_types();
     let thunk_ty = cg.i64_type().fn_type(&param_metas, orig_ty.is_var_arg());
     let thunk_fn = cg
         .module
@@ -312,7 +308,7 @@ pub(crate) fn get_or_create_bool_fn_thunk<'ctx>(
         .map_err(|e| expr_err(format!("bool thunk call failed: {e}")))?;
     let i1_val = call
         .try_as_basic_value()
-        .left()
+        .basic()
         .unwrap_or_else(|| cg.bool_type().const_int(0, false).into())
         .into_int_value();
     let zext = tb
@@ -340,7 +336,7 @@ pub(crate) fn emit_int_array_slice_call<'ctx>(
         .map_err(|e| expr_err(format!("hr_int_array_slice call failed: {e}")))?;
     let sv = call
         .try_as_basic_value()
-        .left()
+        .basic()
         .ok_or_else(|| expr_err("hr_int_array_slice returned void".to_string()))?
         .into_struct_value();
     let ptr = cg
@@ -415,7 +411,7 @@ fn emit_int_array_len_with_slice<'ctx>(
         .build_call(len_fn, &[handle.into()], "arr_len_fallback")
         .map_err(|e| expr_err(format!("hr_array_len failed: {e}")))?
         .try_as_basic_value()
-        .left()
+        .basic()
         .unwrap_or_else(|| cg.i64_type().const_int(0, false).into())
         .into_int_value();
     cg.builder
@@ -520,7 +516,7 @@ fn emit_int_array_get_with_slice<'ctx>(
         .build_call(get_fn, &[handle.into(), idx.into()], "arr_get_fallback")
         .map_err(|e| expr_err(format!("hr_array_get_int failed: {e}")))?
         .try_as_basic_value()
-        .left()
+        .basic()
         .unwrap_or_else(|| i64_ty.const_int(0, false).into())
         .into_int_value();
     cg.builder

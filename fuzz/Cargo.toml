@@ -3,7 +3,6 @@ name = "hr-fuzz"
 version = "0.1.0"
 edition = "2021"
 license = "MIT OR Apache-2.0"
-readme = "README.md"
 description = "Coverage-guided LibAFL grammar, differential, and binary fuzzing suite for HR-Lang and hr_wasm."
 repository = "https://github.com/domenukk/hr-lang"
 publish = false
@@ -18,13 +17,10 @@ path = "src/bin/fuzz_hr_pipeline.rs"
 name = "fuzz_wasm_translate"
 path = "src/bin/fuzz_wasm_translate.rs"
 
-[patch.crates-io]
-cranelift-control = { path = "../cranelift-control-nostd" }
-
 [dependencies]
 hr-lang = { path = ".." }
 hr_wasm = { path = "../hr_wasm" }
 libafl = { version = "0.16.1", default-features = false, features = ["std", "derive", "serdeany_autoreg", "rand_trait", "nautilus"] }
 libafl_bolts = { version = "0.16.1", default-features = false, features = ["std", "alloc", "derive", "serdeany_autoreg", "rand_trait"] }
 serde = { version = "1", features = ["derive"] }
-wasmparser = { version = "0.239", default-features = false, features = ["validate", "features"] }
+wasmparser = { version = "0.264", default-features = false, features = ["validate", "features"] }

@@ -162,7 +162,7 @@ pub(crate) fn try_emit_checked_i64_binop<'ctx>(
         .build_call(intr, &[l.into(), r.into()], &format!("chk_{label}"))
         .map_err(|e| expr_err(format!("checked {label} call failed: {e}")))?
         .try_as_basic_value()
-        .left()
+        .basic()
         .ok_or_else(|| expr_err(format!("checked {label} returned void")))?
         .into_struct_value();
     let val = cg

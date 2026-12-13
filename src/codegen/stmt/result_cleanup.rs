@@ -181,7 +181,7 @@ fn emit_clone_result_str_field<'ctx>(
         .builder
         .build_call(target.rt_fn, &[ptr_val.into()], &format!("{label}_call"))
         .map_err(|e| stmt_err(format!("result clone hr_str_dup failed: {e}")))?;
-    let updated_sv = match dup_call.try_as_basic_value().left() {
+    let updated_sv = match dup_call.try_as_basic_value().basic() {
         Some(dup_ptr) => {
             let packed = coerce_value_to_type(cg, dup_ptr, orig_field.get_type())?;
             cg.builder

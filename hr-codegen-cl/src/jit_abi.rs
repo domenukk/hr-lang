@@ -35,6 +35,45 @@ impl JitAbiState {
 static JIT_ABI_STATE: SpinLock<JitAbiState> = SpinLock::new(JitAbiState::new());
 static MPROTECT_LOCK: SpinLock<()> = SpinLock::new(());
 
+/// Returns a snapshot of the runtime symbols registered via [`hr_jit_register_symbol`].
+pub fn snapshot_registered_symbols() -> SymbolTable {
+    JIT_ABI_STATE.lock().symbols.clone()
+}
+
+fn host_bare_metal_triple() -> Result<Triple, HrError> {
+    #[cfg(target_arch = "x86_64")]
+    let triple_str: Option<&str> = Some("x86_64-unknown-none");
+    #[cfg(target_arch = "aarch64")]
+    let triple_str: Option<&str> = Some("aarch64-unknown-none");
+    #[cfg(not(any(target_arch = "x86_64", target_arch = "aarch64")))]
+    let triple_str: Option<&str> = None;
+
+    let Some(raw) = triple_str else {
+        return Err(HrError::new(
+            hr_frontend::error::ErrorKind::Runtime,
+            alloc::string::String::from(
+                "Cranelift host JIT requires target_arch = x86_64 or aarch64",
+            ),
+            None,
+        ));
+    };
+    raw.parse::<Triple>().map_err(|err| {
+        HrError::new(
+            hr_frontend::error::ErrorKind::Runtime,
+            alloc::format!("unsupported host target triple {raw:?} for Cranelift JIT: {err}"),
+            None,
+        )
+    })
+}
+
+/// Compiles HR-Lang `source` for the active host architecture (`x86_64-unknown-none` or
+/// `aarch64-unknown-none`) using the registered runtime symbol table and target base address.
+pub fn compile_jit_for_host_at(source: &str, code_buf_base: u64) -> HrResult<Vec<u8>> {
+    let triple = host_bare_metal_triple().map_err(|err| alloc::vec![err])?;
+    let symbols = snapshot_registered_symbols();
+    compile_jit_at(source, triple, &symbols, code_buf_base)
+}
+
 #[cfg(unix)]
 #[inline]
 fn host_page_size() -> usize {
@@ -240,12 +279,7 @@ pub unsafe extern "C" fn hr_jit_compile(
         return -1;
     };
 
-    #[cfg(target_arch = "x86_64")]
-    let Ok(triple) = "x86_64-unknown-none".parse::<Triple>() else {
-        return -1;
-    };
-    #[cfg(target_arch = "aarch64")]
-    let Ok(triple) = "aarch64-unknown-none".parse::<Triple>() else {
+    let Ok(triple) = host_bare_metal_triple() else {
         return -1;
     };
 

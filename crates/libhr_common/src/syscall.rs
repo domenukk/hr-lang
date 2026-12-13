@@ -191,6 +191,10 @@ pub const HROS_SYS_DRV_INFO: i64 = 0x1012;
 pub const HROS_SYS_DEV_MAP: i64 = 0x1013;
 /// Allocate a physically contiguous pinned DMA buffer for an IOMMU-isolated driver (`HROS_SYS_DMA_ALLOC`).
 pub const HROS_SYS_DMA_ALLOC: i64 = 0x1014;
+/// Map an owned `HOST3D` VirtIO-GPU blob resource into a Ring-3 `PTE_USER` VMA (`HROS_SYS_GPU_MAP_BLOB`).
+pub const HROS_SYS_GPU_MAP_BLOB: i64 = 0x1015;
+/// Unmap an owned `HOST3D` VirtIO-GPU blob resource from the Ring-3 VMA and PCI SHM BAR (`HROS_SYS_GPU_UNMAP_BLOB`).
+pub const HROS_SYS_GPU_UNMAP_BLOB: i64 = 0x1016;
 
 /// Device kind selector for PCI `virtio-blk` in [`HROS_SYS_DEV_MAP`].
 pub const DEV_KIND_VIRTIO_BLK: i64 = 1;

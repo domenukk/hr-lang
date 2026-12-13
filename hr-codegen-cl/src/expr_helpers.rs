@@ -419,12 +419,12 @@ impl<'a, 'b, 'syms> FuncTransCtx<'a, 'b, 'syms> {
         use hr_frontend::ast::types::IntKind;
         match kind {
             IntKind::U8 | IntKind::U16 | IntKind::U32 => {
-                self.builder.ins().band_imm(val, kind.mask_u64() as i64)
+                self.builder.ins().band_imm_s(val, kind.mask_u64() as i64)
             }
             IntKind::I8 | IntKind::I16 | IntKind::I32 => {
                 let sh = i64::from(64 - kind.bit_width());
-                let hi = self.builder.ins().ishl_imm(val, sh);
-                self.builder.ins().sshr_imm(hi, sh)
+                let hi = self.builder.ins().ishl_imm_s(val, sh);
+                self.builder.ins().sshr_imm_s(hi, sh)
             }
             IntKind::U64 | IntKind::Usize => val,
         }
@@ -442,7 +442,7 @@ impl<'a, 'b, 'syms> FuncTransCtx<'a, 'b, 'syms> {
         let r = if matches!(op, BinOp::Shl | BinOp::Shr) {
             self.builder
                 .ins()
-                .band_imm(rhs_raw, i64::from(kind.bit_width() - 1))
+                .band_imm_s(rhs_raw, i64::from(kind.bit_width() - 1))
         } else {
             self.normalize_cl_sized_int(rhs_raw, kind)
         };
