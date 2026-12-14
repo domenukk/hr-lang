@@ -271,13 +271,17 @@ jobs:
         with:
           node-version: "22"
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - name: Install Binaryen wasm-opt
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends binaryen
       - name: Build and smoke-test standalone no_std hr-frontend.wasm
         run: |
           mkdir -p dist
           CARGO_TARGET_DIR=hr-frontend/target cargo rustc --locked --lib --crate-type cdylib \
             --manifest-path hr-frontend/Cargo.toml --target wasm32-unknown-unknown --release
           WASM_OUT="dist/hr-frontend-${TAG}-wasm32.wasm"
-          cp hr-frontend/target/wasm32-unknown-unknown/release/hr_frontend.wasm "$WASM_OUT"
+          wasm-opt -Oz --enable-bulk-memory --enable-sign-ext --enable-mutable-globals \
+            --enable-nontrapping-float-to-int \
+            hr-frontend/target/wasm32-unknown-unknown/release/hr_frontend.wasm -o "$WASM_OUT"
           node -e '
             const fs = require("fs");
             const wasm = fs.readFileSync(process.argv[1]);

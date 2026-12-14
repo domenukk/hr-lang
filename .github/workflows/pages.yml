@@ -35,6 +35,8 @@ jobs:
         with:
           workspaces: |
             hr-frontend -> target
+      - name: Install Binaryen wasm-opt
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends binaryen
       - name: Build hr_frontend.wasm and static site
         run: |
           (cd editors/vscode && npm ci --ignore-scripts --no-audit --no-fund)

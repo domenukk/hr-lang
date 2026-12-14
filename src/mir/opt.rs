@@ -16,7 +16,7 @@ use super::{
         eliminate_local_cse, fold_binary_const, fold_unary_const, is_scalar_copy_ty,
         rvalue_is_pure_for_dce, simplify_binary_algebraic,
     },
-    opt_inline::{inline_small_pure_functions, optimize_self_recursion},
+    opt_inline::{inline_small_pure_functions_pass, optimize_self_recursion, MAX_INLINE_PASSES},
     BasicBlock, BlockId, LocalId, MirConst, MirFunction, MirOperand, MirOverflowMode, MirPlace,
     MirProgram, MirProjection, MirRvalue, MirStmt, MirTerminator,
 };
@@ -54,7 +54,16 @@ pub fn optimize_mir_program(program: &mut MirProgram) {
         run_scalar_opt_fixpoint(func, mode);
     }
 
-    if inline_small_pure_functions(program) {
+    let mut growth_per_caller = vec![0usize; program.functions.len()];
+    let mut block_growth_per_caller = vec![0usize; program.functions.len()];
+    for _ in 0..MAX_INLINE_PASSES {
+        if !inline_small_pure_functions_pass(
+            program,
+            &mut growth_per_caller,
+            &mut block_growth_per_caller,
+        ) {
+            break;
+        }
         for func in &mut program.functions {
             run_scalar_opt_fixpoint(func, mode);
         }
@@ -64,6 +73,7 @@ pub fn optimize_mir_program(program: &mut MirProgram) {
         if optimize_self_recursion(func, mode) {
             run_scalar_opt_fixpoint(func, mode);
         }
+        compact_unused_locals(func);
     }
 }
 
@@ -907,4 +917,182 @@ fn prune_unreachable_blocks(func: &mut MirFunction) -> bool {
     }
     func.blocks = new_blocks;
     true
+}
+
+fn mark_place_used(place: &MirPlace, used: &mut [bool]) {
+    if place.local.0 < used.len() {
+        used[place.local.0] = true;
+    }
+    for proj in &place.projections {
+        if let MirProjection::Index(idx_loc) = proj {
+            if idx_loc.0 < used.len() {
+                used[idx_loc.0] = true;
+            }
+        }
+    }
+}
+
+fn mark_operand_used(op: &MirOperand, used: &mut [bool]) {
+    if let MirOperand::Copy(p) | MirOperand::Move(p) = op {
+        mark_place_used(p, used);
+    }
+}
+
+fn remap_place_in_place(place: &mut MirPlace, remap: &[LocalId]) {
+    place.local = remap[place.local.0];
+    for proj in &mut place.projections {
+        if let MirProjection::Index(idx_loc) = proj {
+            *idx_loc = remap[idx_loc.0];
+        }
+    }
+}
+
+fn remap_operand_in_place(op: &mut MirOperand, remap: &[LocalId]) {
+    if let MirOperand::Copy(p) | MirOperand::Move(p) = op {
+        remap_place_in_place(p, remap);
+    }
+}
+
+fn compact_unused_locals(func: &mut MirFunction) {
+    let n = func.locals.len();
+    let keep_prefix = (func.param_count + 1).min(n);
+    if n <= keep_prefix {
+        return;
+    }
+    let mut used = vec![false; n];
+    for (idx, loc) in func.locals.iter().enumerate() {
+        if idx < keep_prefix || loc.drop_fn.is_some() {
+            used[idx] = true;
+        }
+    }
+    for bb in &func.blocks {
+        for stmt in &bb.stmts {
+            match stmt {
+                MirStmt::Assign { place, rvalue } => {
+                    mark_place_used(place, &mut used);
+                    match rvalue {
+                        MirRvalue::Use(op)
+                        | MirRvalue::UnaryOp { operand: op, .. }
+                        | MirRvalue::Cast { operand: op, .. }
+                        | MirRvalue::Len(op)
+                        | MirRvalue::Discriminant(op)
+                        | MirRvalue::MemReadU16(op) => mark_operand_used(op, &mut used),
+                        MirRvalue::BinaryOp { lhs, rhs, .. } => {
+                            mark_operand_used(lhs, &mut used);
+                            mark_operand_used(rhs, &mut used);
+                        }
+                        MirRvalue::Ref { place: rplace, .. } => mark_place_used(rplace, &mut used),
+                        MirRvalue::Aggregate { operands, .. } => {
+                            for op in operands {
+                                mark_operand_used(op, &mut used);
+                            }
+                        }
+                    }
+                }
+                MirStmt::Drop { local, .. } => {
+                    if local.0 < n {
+                        used[local.0] = true;
+                    }
+                }
+                MirStmt::Print { operand, .. } => mark_operand_used(operand, &mut used),
+                MirStmt::MemWriteU16 { addr, value } => {
+                    mark_operand_used(addr, &mut used);
+                    mark_operand_used(value, &mut used);
+                }
+                MirStmt::StorageLive(_)
+                | MirStmt::StorageDead(_)
+                | MirStmt::SlobStep { .. }
+                | MirStmt::Nop => {}
+            }
+        }
+        match &bb.terminator {
+            MirTerminator::SwitchInt { discr, .. } => mark_operand_used(discr, &mut used),
+            MirTerminator::Call {
+                callee, args, dest, ..
+            } => {
+                mark_operand_used(callee, &mut used);
+                for arg in args {
+                    mark_operand_used(arg, &mut used);
+                }
+                mark_place_used(dest, &mut used);
+            }
+            MirTerminator::Goto(_) | MirTerminator::Return | MirTerminator::Unreachable => {}
+        }
+    }
+
+    for bb in &mut func.blocks {
+        bb.stmts.retain(|stmt| match stmt {
+            MirStmt::Nop => false,
+            MirStmt::StorageLive(l) | MirStmt::StorageDead(l) => l.0 < n && used[l.0],
+            _ => true,
+        });
+    }
+
+    if used.iter().all(|&u| u) {
+        return;
+    }
+
+    let mut remap = vec![LocalId(0); n];
+    let old_locals = core::mem::take(&mut func.locals);
+    let mut new_locals = Vec::with_capacity(old_locals.len());
+    for (old_idx, mut loc) in old_locals.into_iter().enumerate() {
+        if used[old_idx] {
+            let new_id = LocalId(new_locals.len());
+            remap[old_idx] = new_id;
+            loc.id = new_id;
+            new_locals.push(loc);
+        }
+    }
+    func.locals = new_locals;
+
+    for bb in &mut func.blocks {
+        for stmt in &mut bb.stmts {
+            match stmt {
+                MirStmt::StorageLive(l) | MirStmt::StorageDead(l) => *l = remap[l.0],
+                MirStmt::Assign { place, rvalue } => {
+                    remap_place_in_place(place, &remap);
+                    match rvalue {
+                        MirRvalue::Use(op)
+                        | MirRvalue::UnaryOp { operand: op, .. }
+                        | MirRvalue::Cast { operand: op, .. }
+                        | MirRvalue::Len(op)
+                        | MirRvalue::Discriminant(op)
+                        | MirRvalue::MemReadU16(op) => remap_operand_in_place(op, &remap),
+                        MirRvalue::BinaryOp { lhs, rhs, .. } => {
+                            remap_operand_in_place(lhs, &remap);
+                            remap_operand_in_place(rhs, &remap);
+                        }
+                        MirRvalue::Ref { place: rplace, .. } => {
+                            remap_place_in_place(rplace, &remap);
+                        }
+                        MirRvalue::Aggregate { operands, .. } => {
+                            for op in operands {
+                                remap_operand_in_place(op, &remap);
+                            }
+                        }
+                    }
+                }
+                MirStmt::Drop { local, .. } => *local = remap[local.0],
+                MirStmt::Print { operand, .. } => remap_operand_in_place(operand, &remap),
+                MirStmt::MemWriteU16 { addr, value } => {
+                    remap_operand_in_place(addr, &remap);
+                    remap_operand_in_place(value, &remap);
+                }
+                MirStmt::SlobStep { .. } | MirStmt::Nop => {}
+            }
+        }
+        match &mut bb.terminator {
+            MirTerminator::SwitchInt { discr, .. } => remap_operand_in_place(discr, &remap),
+            MirTerminator::Call {
+                callee, args, dest, ..
+            } => {
+                remap_operand_in_place(callee, &remap);
+                for arg in args {
+                    remap_operand_in_place(arg, &remap);
+                }
+                remap_place_in_place(dest, &remap);
+            }
+            MirTerminator::Goto(_) | MirTerminator::Return | MirTerminator::Unreachable => {}
+        }
+    }
 }

@@ -10,6 +10,7 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
 import xml.etree.ElementTree as ET
 
 sys.dont_write_bytecode = True
@@ -121,6 +122,43 @@ def _resolve_wasm_toolchain() -> str | None:
     return None
 
 
+def _optimize_wasm_file(wasm_path: pathlib.Path, level: str = "-Oz") -> tuple[int, int]:
+    """Optimize `wasm_path` in place with `wasm-opt` when installed, preserving raw output if absent."""
+    before = wasm_path.stat().st_size
+    wasm_opt = shutil.which("wasm-opt")
+    if not wasm_opt:
+        return before, before
+    with tempfile.NamedTemporaryFile(suffix=".wasm", dir=str(wasm_path.parent), delete=False) as tf:
+        tmp_out = pathlib.Path(tf.name)
+    try:
+        res = subprocess.run(
+            [
+                wasm_opt,
+                level,
+                "--enable-bulk-memory",
+                "--enable-sign-ext",
+                "--enable-mutable-globals",
+                "--enable-nontrapping-float-to-int",
+                str(wasm_path),
+                "-o",
+                str(tmp_out),
+            ],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        if res.returncode == 0 and tmp_out.is_file():
+            data = tmp_out.read_bytes()
+            if len(data) >= 8 and data[:8] == b"\x00asm\x01\x00\x00\x00" and len(data) <= before:
+                tmp_out.replace(wasm_path)
+                os.chmod(wasm_path, 0o644)
+                return before, len(data)
+    finally:
+        if tmp_out.exists():
+            tmp_out.unlink()
+    return before, before
+
+
 def ensure_hr_frontend_wasm(skip_rebuild: bool = False) -> pathlib.Path:
     wasm_path = (
         PROJECT_ROOT / "hr-frontend/target/wasm32-unknown-unknown/release/hr_frontend.wasm"
@@ -179,7 +217,9 @@ def build_site(
         shutil.copytree(assets_src, out_dir / "assets")
 
     wasm_src = ensure_hr_frontend_wasm(skip_rebuild=skip_wasm_rebuild)
-    shutil.copy2(wasm_src, out_dir / "hr_frontend.wasm")
+    out_wasm = out_dir / "hr_frontend.wasm"
+    shutil.copy2(wasm_src, out_wasm)
+    wasm_before, wasm_after = _optimize_wasm_file(out_wasm, "-Oz")
     (out_dir / ".nojekyll").write_text("", encoding="utf-8")
 
     for text_file in (
@@ -213,9 +253,14 @@ def build_site(
             svg_summary.append(f"{asset_path.name}: {before_b:,}->{after_b:,} B")
 
     svg_note = f", {', '.join(svg_summary)}" if svg_summary else ""
+    wasm_note = (
+        f"{wasm_after:,} B hr_frontend.wasm (wasm-opt {wasm_before:,}->{wasm_after:,} B)"
+        if wasm_after < wasm_before
+        else f"{wasm_after:,} B hr_frontend.wasm"
+    )
     print(
         f"Built verified HR-Lang site bundle in {out_dir} "
-        f"({wasm_src.stat().st_size:,} B hr_frontend.wasm, {len(asset_refs)} verified assets{svg_note})"
+        f"({wasm_note}, {len(asset_refs)} verified assets{svg_note})"
     )
 
 

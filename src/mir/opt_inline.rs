@@ -6,10 +6,11 @@
 //! - Self-TCO and associative accumulator rewrites run strictly in [`MirOverflowMode::Wrapping`]
 //!   on functions with `slob_limit.is_none()`, zero `MirStmt::Drop`s, and zero address-taken locals,
 //!   preserving checked overflow/shift/recursion-depth traps and deterministic `Crashout` drop order.
-//! - Small pure-function inlining targets compact, acyclic, scalar leaf helpers (`<= 12` MIR
-//!   statements, `<= 3` blocks) under a strict per-caller growth budget (`<= 64` added statements).
+//! - Small pure-function inlining targets compact, acyclic, scalar leaf helpers (`<= 16` MIR
+//!   statements, `<= 6` blocks, including single-branch `iabs`/`is_eq`/`safe_div`) under strict
+//!   per-caller statement (`<= 72`) and CFG block (`<= 24`) growth budgets.
 
-use alloc::{collections::BTreeMap, string::String, vec, vec::Vec};
+use alloc::{collections::BTreeMap, string::String, vec::Vec};
 
 use super::{
     opt_fold::{is_scalar_copy_ty, operand_is_pure},
@@ -18,10 +19,11 @@ use super::{
 };
 use crate::ast::{types::HrType, BinOp};
 
-const MAX_INLINE_STMTS: usize = 12;
-const MAX_INLINE_BLOCKS: usize = 3;
-const MAX_INLINE_GROWTH_PER_CALLER: usize = 64;
-const MAX_INLINE_PASSES: usize = 2;
+const MAX_INLINE_STMTS: usize = 16;
+const MAX_INLINE_BLOCKS: usize = 6;
+const MAX_INLINE_GROWTH_PER_CALLER: usize = 72;
+const MAX_INLINE_BLOCK_GROWTH_PER_CALLER: usize = 24;
+pub(super) const MAX_INLINE_PASSES: usize = 3;
 const MAX_TRAMPOLINE_HOPS: usize = 16;
 const SYNTHETIC_FN_PREFIX: &str = "__hr_";
 
@@ -793,64 +795,63 @@ fn inline_call_site(caller: &mut MirFunction, call_bb_idx: usize, callee: &MirFu
     }
 }
 
-/// Inlines compact, acyclic, pure scalar leaf functions across `program` under a bounded
-/// per-caller statement budget.
-pub(super) fn inline_small_pure_functions(program: &mut MirProgram) -> bool {
-    let mut any_changed = false;
-    let mut growth_per_caller = vec![0usize; program.functions.len()];
-
-    for _ in 0..MAX_INLINE_PASSES {
-        let mut candidates: BTreeMap<String, InlineCandidate> = BTreeMap::new();
-        for func in &program.functions {
-            if let Some(stmt_count) = inline_candidate_stmt_count(func) {
-                candidates.insert(
-                    func.name.clone(),
-                    InlineCandidate {
-                        func: func.clone(),
-                        stmt_count,
-                    },
-                );
-            }
+/// Runs one interprocedural pass of compact, acyclic, pure scalar leaf-function inlining across
+/// `program` under `growth_per_caller`'s bounded per-caller statement budget.
+pub(super) fn inline_small_pure_functions_pass(
+    program: &mut MirProgram,
+    growth_per_caller: &mut [usize],
+    block_growth_per_caller: &mut [usize],
+) -> bool {
+    let mut candidates: BTreeMap<String, InlineCandidate> = BTreeMap::new();
+    for func in &program.functions {
+        if let Some(stmt_count) = inline_candidate_stmt_count(func) {
+            candidates.insert(
+                func.name.clone(),
+                InlineCandidate {
+                    func: func.clone(),
+                    stmt_count,
+                },
+            );
         }
-        if candidates.is_empty() {
-            break;
-        }
+    }
+    if candidates.is_empty() {
+        return false;
+    }
 
-        let mut pass_changed = false;
-        for (fn_idx, caller) in program.functions.iter_mut().enumerate() {
-            let orig_blocks = caller.blocks.len();
-            for bb_idx in 0..orig_blocks {
-                let callee_key = match &caller.blocks[bb_idx].terminator {
-                    MirTerminator::Call {
-                        callee: MirOperand::Const(MirConst::FnRef(name)),
-                        args,
-                        is_indirect: false,
-                        ..
-                    } if name != &caller.name => candidates
-                        .get(name)
-                        .filter(|cand| {
-                            cand.func.param_count == args.len()
-                                && growth_per_caller[fn_idx] + cand.stmt_count
-                                    <= MAX_INLINE_GROWTH_PER_CALLER
-                        })
-                        .map(|_| name.clone()),
-                    _ => None,
-                };
-                if let Some(key) = callee_key {
-                    if let Some(cand) = candidates.get(&key) {
-                        growth_per_caller[fn_idx] += cand.stmt_count;
-                        inline_call_site(caller, bb_idx, &cand.func);
-                        pass_changed = true;
-                        any_changed = true;
-                    }
+    let mut pass_changed = false;
+    for (fn_idx, caller) in program.functions.iter_mut().enumerate() {
+        let orig_blocks = caller.blocks.len();
+        for bb_idx in 0..orig_blocks {
+            let callee_key = match &caller.blocks[bb_idx].terminator {
+                MirTerminator::Call {
+                    callee: MirOperand::Const(MirConst::FnRef(name)),
+                    args,
+                    is_indirect: false,
+                    ..
+                } if name != &caller.name => candidates
+                    .get(name)
+                    .filter(|cand| {
+                        let added_blocks = cand.func.blocks.len().saturating_sub(1);
+                        cand.func.param_count == args.len()
+                            && growth_per_caller[fn_idx] + cand.stmt_count
+                                <= MAX_INLINE_GROWTH_PER_CALLER
+                            && block_growth_per_caller[fn_idx] + added_blocks
+                                <= MAX_INLINE_BLOCK_GROWTH_PER_CALLER
+                    })
+                    .map(|_| name.clone()),
+                _ => None,
+            };
+            if let Some(key) = callee_key {
+                if let Some(cand) = candidates.get(&key) {
+                    growth_per_caller[fn_idx] += cand.stmt_count;
+                    block_growth_per_caller[fn_idx] += cand.func.blocks.len().saturating_sub(1);
+                    inline_call_site(caller, bb_idx, &cand.func);
+                    pass_changed = true;
                 }
             }
         }
-        if !pass_changed {
-            break;
-        }
     }
-    any_changed
+    pass_changed
 }
 
 #[cfg(test)]
@@ -1037,6 +1038,45 @@ cook driver |d-_-b n| ~> d-_-b {uwu}
         assert_eq!(
             mul_count, 1,
             "per-block local CSE must deduplicate repeated pure (x * 3) + i expression"
+        );
+    }
+
+    #[test]
+    fn test_multiblock_branch_helpers_inline_fold_and_compact_locals() {
+        let src = r#"
+cook is_zero |d-_-b v| ~> d-_-b {uwu}
+    vibe v =_= 0 {uwu} cooked 1 >_< {owo}
+    cooked 0 >_<
+{owo}
+
+cook safe_div |d-_-b a, d-_-b b| ~> d-_-b {uwu}
+    vibe (is_zero b //) </3 0 {uwu} cooked 0 >_< {owo}
+    cooked a /_/ b >_<
+{owo}
+
+cook iabs_val |d-_-b v| ~> d-_-b {uwu}
+    vibe v <3 0 {uwu} cooked 0 -_- v >_< {owo}
+    cooked v >_<
+{owo}
+
+cook kernel |d-_-b x| ~> d-_-b {uwu}
+    fr d-_-b q ~> safe_div x / 320 // >_<
+    cooked iabs_val q // >_<
+{owo}
+"#;
+        let mir = compile_mir(src, MirOverflowMode::Wrapping);
+        let kernel = mir
+            .functions
+            .iter()
+            .find(|f| f.name == "kernel")
+            .expect("kernel present");
+        assert_eq!(count_direct_calls(kernel, "safe_div"), 0);
+        assert_eq!(count_direct_calls(kernel, "iabs_val"), 0);
+        assert_eq!(count_direct_calls(kernel, "is_zero"), 0);
+        assert!(
+            kernel.locals.len() <= 8,
+            "dead temporaries must be compacted out of kernel locals (got {})",
+            kernel.locals.len()
         );
     }
 }
