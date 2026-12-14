@@ -657,6 +657,13 @@ pub fn jit_run_owned_with_options(
 
 struct JitCleanupGuard;
 
+impl JitCleanupGuard {
+    fn enter() -> Self {
+        runtime::jit_enter();
+        Self
+    }
+}
+
 impl Drop for JitCleanupGuard {
     fn drop(&mut self) {
         runtime::jit_cleanup();
@@ -689,7 +696,7 @@ fn finish_jit_run(cg: &Codegen<'_>, machine: &TargetMachine) -> HrResult<i64> {
 
     runtime::register_jit_symbols(&engine, &cg.module);
     slob::hr_slob_reset();
-    let jit_cleanup = JitCleanupGuard;
+    let jit_cleanup = JitCleanupGuard::enter();
 
     let addr = engine
         .get_function_address("__hr_main")
@@ -723,7 +730,7 @@ pub fn jit_call(program: &Program, func_name: &str, args: &[i64]) -> HrResult<i6
 
     runtime::register_jit_symbols(&engine, &cg.module);
     slob::hr_slob_reset();
-    let jit_cleanup = JitCleanupGuard;
+    let jit_cleanup = JitCleanupGuard::enter();
 
     let addr = engine
         .get_function_address(func_name)

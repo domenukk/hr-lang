@@ -679,7 +679,33 @@ pub(crate) fn compile_assignment<'ctx>(
                 }
             }
         }
-        Expr::Index { object, index, .. } => {
+        Expr::Index {
+            object,
+            index,
+            span,
+        } => {
+            let obj_hr_ty =
+                super::expr::infer_hr_type(cg, object).map(|t| super::expr::unwrap_ref_type(cg, t));
+            if matches!(obj_hr_ty, Some(HrType::Tuple(_))) {
+                let effective_index = match index.as_ref() {
+                    Expr::ArrayLit { elements, .. } if elements.len() == 1 => &elements[0],
+                    other => other,
+                };
+                if let Some(k) = Codegen::eval_const_int(effective_index).filter(|&k| k >= 0) {
+                    let synth_target = Expr::FieldAccess {
+                        object: object.clone(),
+                        field: k.to_string(),
+                        span: *span,
+                    };
+                    let place = super::expr::resolve_place(cg, &synth_target, function)?;
+                    let prepared = cg.prepare_aggregate_field_value(value, val, None, function)?;
+                    let val_to_store = coerce_value_to_type(cg, prepared, place.llvm_ty)?;
+                    cg.builder
+                        .build_store(place.ptr, val_to_store)
+                        .map_err(|e| stmt_err(format!("tuple index store failed: {e}")))?;
+                    return Ok(prepared);
+                }
+            }
             if let Some(name) = crate::middle::peel_deref_ident(object) {
                 if let Some(&cached) = cg.cached_int_slices.get(name) {
                     let effective_index = match index.as_ref() {

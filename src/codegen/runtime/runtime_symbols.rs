@@ -635,8 +635,24 @@ pub extern "C-unwind" fn jit_unresolved_symbol_trap() -> ! {
     panic!("JIT invoked an unresolved external runtime symbol!");
 }
 
+static JIT_LIFECYCLE_LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
+static ACTIVE_INPROCESS_JITS: std::sync::atomic::AtomicUsize =
+    std::sync::atomic::AtomicUsize::new(0);
+
+/// Records entry into an in-process JIT execution so concurrent `jit_run` / `jit_call`
+/// threads never wipe live global handle registries while a sibling thread is mid-execution.
+pub(crate) fn jit_enter() {
+    let _guard = JIT_LIFECYCLE_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+    ACTIVE_INPROCESS_JITS.fetch_add(1, std::sync::atomic::Ordering::AcqRel);
+}
+
+/// Releases an in-process JIT execution lease, draining global handle registries once the
+/// last active in-process JIT invocation completes (including on caught `C-unwind` panics).
 pub(crate) fn jit_cleanup() {
-    hr_runtime::hr_runtime_cleanup();
+    let _guard = JIT_LIFECYCLE_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+    if ACTIVE_INPROCESS_JITS.fetch_sub(1, std::sync::atomic::Ordering::AcqRel) == 1 {
+        hr_runtime::hr_runtime_cleanup();
+    }
 }
 
 /// Smart printer for i64 values in JIT mode.

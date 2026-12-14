@@ -521,6 +521,11 @@ impl<'a> FnLower<'a> {
         let op = coerce_const_to_ty(op, &exp_resolved);
 
         let (exp_inner, exp_is_ref, exp_is_mut) = peel_ref_type(self.meta, &exp_resolved);
+        let op = if !exp_is_ref {
+            self.materialize_copy_aggregate(op, &act_resolved)
+        } else {
+            op
+        };
         let Some(trait_name) = extract_named_base(&exp_inner) else {
             return op;
         };

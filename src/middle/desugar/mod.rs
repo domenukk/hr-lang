@@ -19,7 +19,74 @@ const MAX_TEMPLATE_INTERP_DEPTH: usize = 32;
 /// while lowering `Expr::TemplateLit` (`{{{ ... {{expr}} ... }}}`) into `Expr::StringInterpolation`.
 pub fn desugar_templates_and_normalize_types(items: &mut [Item]) {
     desugar_items_templates_and_types(items);
+    propagate_trait_default_params(items);
     infer_program_tagged_return_types(items);
+}
+
+fn collect_trait_method_defaults(
+    items: &[Item],
+    out: &mut alloc::collections::BTreeMap<
+        (alloc::string::String, alloc::string::String),
+        Vec<Option<Expr>>,
+    >,
+) {
+    for item in items {
+        match item {
+            Item::Trait(tr) => {
+                for m in &tr.methods {
+                    if m.params.iter().any(|p| p.default_value.is_some()) {
+                        out.insert(
+                            (tr.name.clone(), m.name.clone()),
+                            m.params
+                                .iter()
+                                .map(|p| p.default_value.as_deref().cloned())
+                                .collect(),
+                        );
+                    }
+                }
+            }
+            Item::Module(m) => collect_trait_method_defaults(&m.items, out),
+            _ => {}
+        }
+    }
+}
+
+fn apply_trait_method_defaults(
+    items: &mut [Item],
+    defaults: &alloc::collections::BTreeMap<
+        (alloc::string::String, alloc::string::String),
+        Vec<Option<Expr>>,
+    >,
+) {
+    for item in items {
+        match item {
+            Item::Impl(imp) => {
+                if let Some(ref tr_name) = imp.trait_name {
+                    for m in &mut imp.methods {
+                        if let Some(tr_defs) = defaults.get(&(tr_name.clone(), m.name.clone())) {
+                            for (p, def_opt) in m.params.iter_mut().zip(tr_defs.iter()) {
+                                if p.default_value.is_none() {
+                                    if let Some(def_expr) = def_opt {
+                                        p.default_value = Some(Box::new(def_expr.clone()));
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            Item::Module(m) => apply_trait_method_defaults(&mut m.items, defaults),
+            _ => {}
+        }
+    }
+}
+
+fn propagate_trait_default_params(items: &mut [Item]) {
+    let mut defaults = alloc::collections::BTreeMap::new();
+    collect_trait_method_defaults(items, &mut defaults);
+    if !defaults.is_empty() {
+        apply_trait_method_defaults(items, &defaults);
+    }
 }
 
 fn desugar_items_templates_and_types(items: &mut [Item]) {

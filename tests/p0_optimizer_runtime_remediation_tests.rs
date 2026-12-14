@@ -637,3 +637,37 @@ fn test_p1_lsp_rename_is_lexical_scope_aware() {
         "renaming inner x must leave outer x and RHS x untouched:\n{renamed_inner}"
     );
 }
+
+#[cfg(feature = "codegen")]
+#[test]
+fn test_concurrent_jit_call_handle_registry_isolation_no_cross_thread_wipe() {
+    // Undeclared struct `DynamicBox` intentionally lowers through `STRUCT_REGISTRY` (`hr_struct_new`
+    // + `hr_clone` + `hr_struct_set` + `hr_struct_get`), reproducing the exact multi-threaded race
+    // where an early `JitCleanupGuard` drop previously wiped a sibling thread's live handles.
+    let src = r#"
+cook check_concurrent_rebound || ~> d-_-b {uwu}
+    jk DynamicBox p1 ~> DynamicBox {| x: {{hello}} |} >_<
+    jk DynamicBox p2 ~> rebound p1 >_<
+    p2's x ~> {{mutated}} >_<
+    cooked ((p1's x =_= {{hello}}) &&> (p2's x =_= {{mutated}})) ~~~> d-_-b >_<
+{owo}
+"#;
+    let prog = std::sync::Arc::new(parse_src(src));
+    let barrier = std::sync::Arc::new(std::sync::Barrier::new(4));
+    let mut handles = Vec::with_capacity(4);
+    for _ in 0..4 {
+        let p = std::sync::Arc::clone(&prog);
+        let b = std::sync::Arc::clone(&barrier);
+        handles.push(std::thread::spawn(move || {
+            b.wait();
+            for iter in 0..8 {
+                let res = hr_lang::codegen::jit_call(&p, "check_concurrent_rebound", &[])
+                    .expect("concurrent jit_call failed");
+                assert_eq!(res, 1, "cross-thread handle wipe detected at iter {iter}");
+            }
+        }));
+    }
+    for h in handles {
+        h.join().expect("worker thread panicked");
+    }
+}

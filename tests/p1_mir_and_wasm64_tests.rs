@@ -507,3 +507,92 @@ cook alloc_many_and_check || ~> d-_-b {{uwu}}
         .expect("single 320 KiB allocation must grow exact pages cleanly");
     assert!(big_res.contains(r#""out":"40000""#), "got: {big_res}");
 }
+
+#[test]
+fn test_wasm64_rebound_and_plot_armor_struct_tuple_deep_clone_independence() {
+    let src = r#"
+drip Inner {uwu}
+    d-_-b x >_<
+{owo}
+
+drip Outer {uwu}
+    Inner inner >_<
+    [d-_-b] arr >_<
+    $_$ tag >_<
+{owo}
+
+drip Vec2 {uwu}
+    d-_-b x >_<
+    d-_-b y >_<
+{owo}
+
+lock_in Vec2's PlotArmor {uwu}
+{owo}
+
+cook mutate_vec_by_val |jk Vec2 v| ~> d-_-b {uwu}
+    v's x ~> 777 >_<
+    cooked v's x >_<
+{owo}
+
+cook check_rebound_and_plot_armor || ~> d-_-b {uwu}
+    jk Outer orig ~> Outer {| inner: Inner {| x: 10 |}, arr: [7, 8], tag: {{hello}} |} >_<
+    jk Outer cloned ~> rebound orig >_<
+    cloned's inner's x ~> 99 >_<
+    cloned's arr @ 0 ~> 55 >_<
+    cloned's tag ~> {{mutated}} >_<
+
+    jk Vec2 a ~> Vec2 {| x: 11, y: 22 |} >_<
+    jk Vec2 b ~> a >_<
+    b's x ~> 88 >_<
+    fr d-_-b called ~> mutate_vec_by_val a // >_<
+
+    jk (d-_-b, d-_-b) t1 ~> (3, 4) >_<
+    jk (d-_-b, d-_-b) t2 ~> t1 >_<
+    t2's 0 ~> 66 >_<
+
+    jk (d-_-b, [d-_-b]) tp1 ~> (5, [12, 13]) >_<
+    jk (d-_-b, [d-_-b]) tp2 ~> rebound tp1 >_<
+    tp2's 0 ~> 44 >_<
+    tp2's 1 @ 0 ~> 91 >_<
+
+    vibe (orig's inner's x =_= 10)
+        &&> (orig's arr @ 0 =_= 7)
+        &&> (orig's tag =_= {{hello}})
+        &&> (cloned's inner's x =_= 99)
+        &&> (cloned's arr @ 0 =_= 55)
+        &&> (cloned's tag =_= {{mutated}})
+        &&> (a's x =_= 11)
+        &&> (b's x =_= 88)
+        &&> (called =_= 777)
+        &&> (t1's 0 =_= 3)
+        &&> (t2's 0 =_= 66)
+        &&> (tp1's 0 =_= 5)
+        &&> (tp1's 1 @ 0 =_= 12)
+        &&> (tp2's 0 =_= 44)
+        &&> (tp2's 1 @ 0 =_= 91) {uwu}
+        cooked 42 >_<
+    {owo}
+    cooked 0 >_<
+{owo}
+"#;
+    let prog = parse(tokenize(src).expect("lex")).expect("parse");
+    types::check(&prog).expect("types");
+    consent::check_consent(&prog).expect("consent");
+    borrow_checker::check_program(&prog).expect("borrow");
+
+    let wasm = compile_source_to_wasm64(src).expect("wasm64 compile failed");
+    let res = run_wasm64_node(&wasm, "inst.exports.check_rebound_and_plot_armor()")
+        .expect("node wasm64 execution failed");
+    assert!(
+        res.contains(r#""out":"42""#),
+        "expected deep rebound + PlotArmor copy independence (42), got: {res}"
+    );
+
+    // Also assert AST interpreter parity (`Value::deep_clone` on nested Struct/Tuple/Array).
+    let interp_src = format!("{src}\nngl (check_rebound_and_plot_armor //) >_<\n");
+    let interp_prog = parse(tokenize(&interp_src).expect("lex")).expect("parse");
+    let mut env = hr_lang::interpreter::env::Env::new();
+    hr_lang::interpreter::interpret_with_env(&interp_prog, &mut env)
+        .expect("interpreter execution failed");
+    assert_eq!(env.get_output(), &["42"]);
+}

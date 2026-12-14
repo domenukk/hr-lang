@@ -689,14 +689,20 @@ pub(crate) fn compile_field_access(
                 )));
             }
 
+            let obj_raw_ty = infer_hr_type(cg, object);
+            let obj = if matches!(obj.kind, GccValKind::Ptr(None)) {
+                deref_gcc_refs(cg, obj, obj_raw_ty.clone())
+            } else {
+                obj
+            };
             if obj.kind == GccValKind::Int {
                 let handle_i64 = cg.coerce_to_i64(obj);
                 return match field.parse::<i64>() {
                     Ok(tuple_idx) => {
                         let elem =
                             cg.emit_call("hr_tuple_get", &[handle_i64, cg.const_i64(tuple_idx)])?;
-                        let obj_ty = infer_hr_type(cg, object)
-                            .map(|t| crate::gcc::expr_stdlib::unwrap_gcc_hr_type(cg, t));
+                        let obj_ty =
+                            obj_raw_ty.map(|t| crate::gcc::expr_stdlib::unwrap_gcc_hr_type(cg, t));
                         let idx_lit = Expr::IntLit {
                             value: tuple_idx,
                             span: object.span(),

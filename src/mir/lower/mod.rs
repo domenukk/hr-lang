@@ -1,7 +1,9 @@
 //! AST -> Typed CFG MIR lowering (`#![no_std]` + `alloc`).
 
 mod expr;
+mod expr_ops;
 mod idents;
+mod match_arms;
 mod stmt;
 #[cfg(test)]
 mod tests;
@@ -27,7 +29,7 @@ use super::{
 };
 use crate::{
     ast::{types::HrType, Expr, FunctionDecl, Item, Param, Program, Stmt, UnaryOp},
-    lexer::token::{METHOD_ON_CRASHOUT, TRAIT_CRASHOUT},
+    lexer::token::{METHOD_ON_CRASHOUT, TRAIT_CRASHOUT, TRAIT_PLOT_ARMOR},
     span::Span,
 };
 
@@ -69,6 +71,47 @@ impl ModuleMeta {
         match self.resolve_alias(ty.clone()) {
             HrType::Named(n) | HrType::Generic(n, _) => self.struct_drops.get(&n).cloned(),
             _ => None,
+        }
+    }
+
+    pub(super) fn is_plot_armor_type(&self, type_name: &str) -> bool {
+        self.trait_impl_types
+            .get(TRAIT_PLOT_ARMOR)
+            .is_some_and(|impls| impls.iter().any(|t| t == type_name))
+    }
+
+    pub(super) fn is_copy_aggregate_type(&self, raw_ty: &HrType, depth: usize) -> bool {
+        if depth >= 32 {
+            return false;
+        }
+        match self.resolve_alias(raw_ty.clone()) {
+            HrType::Named(sname) | HrType::Generic(sname, _) => {
+                self.structs.contains_key(&sname) && self.is_plot_armor_type(&sname)
+            }
+            HrType::Tuple(elems) => elems.iter().all(|e| self.is_copy_value_type(e, depth + 1)),
+            _ => false,
+        }
+    }
+
+    fn is_copy_value_type(&self, raw_ty: &HrType, depth: usize) -> bool {
+        if depth >= 32 {
+            return false;
+        }
+        match self.resolve_alias(raw_ty.clone()) {
+            HrType::Int
+            | HrType::SizedInt(_)
+            | HrType::Float
+            | HrType::Bool
+            | HrType::Char
+            | HrType::Void
+            | HrType::Function(..)
+            | HrType::Ref(..) => true,
+            HrType::Named(sname) | HrType::Generic(sname, _) => {
+                (self.structs.contains_key(&sname) || self.enums.contains_key(&sname))
+                    && self.is_plot_armor_type(&sname)
+            }
+            HrType::Tuple(elems) => elems.iter().all(|e| self.is_copy_value_type(e, depth + 1)),
+            _ => false,
         }
     }
 

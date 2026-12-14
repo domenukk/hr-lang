@@ -229,6 +229,19 @@ pub(crate) fn eval_index_assign(
             map.lock().unwrap().insert(key, val);
             Ok(Value::Void)
         }
+        Value::Tuple(_) => {
+            let idx_val = expect_int(&idx, span)?;
+            if idx_val < 0 {
+                return Err(runtime_err_eval(
+                    "💥 Negative tuple index is NOT it bestie! Keep it positive! 🚧",
+                    span,
+                ));
+            }
+            let base_target = eval_to_ref_target(env, object)?;
+            let elem_target = base_target.project_index(idx_val as usize);
+            resolve_target_write(env, &elem_target, val, span)?;
+            Ok(Value::Void)
+        }
         _ => Err(runtime_err_eval(
             "💥 Can't index-assign into this. Not indexable! 📇",
             span,

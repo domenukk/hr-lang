@@ -138,15 +138,9 @@ pub(crate) fn compile_expr<'ctx>(
             };
             compile_ident(cg, self_key)
         }
-        Expr::Range { span, .. } | Expr::RangeInclusive { span, .. } => {
-            // Range expressions used in for-loop headers are destructured by
-            // compile_for directly. Standalone range values are not yet
-            // supported in compiled mode.
-            Err(vec![HrError::new(
-                ErrorKind::Io,
-                "range expressions are only supported inside for-loop headers in compiled mode",
-                Some(*span),
-            )])
+        Expr::Range { start, end, .. } => compile_llvm_range_array(cg, start, end, false, function),
+        Expr::RangeInclusive { start, end, .. } => {
+            compile_llvm_range_array(cg, start, end, true, function)
         }
         Expr::TryPropagate { value, span } => compile_try_propagate(cg, value, *span, function),
         Expr::Closure { params, body, span } => {
@@ -1182,3 +1176,9 @@ pub(crate) use expr_closures::*;
 
 pub(crate) mod expr_threads;
 pub(crate) use expr_threads::*;
+
+mod places;
+pub(crate) use places::*;
+
+mod rebound_and_range;
+pub(crate) use rebound_and_range::*;

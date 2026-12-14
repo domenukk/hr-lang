@@ -157,6 +157,8 @@ jobs:
           cargo test --manifest-path examples/hr-crate/Cargo.toml -- --test-threads=2
           cargo clippy --manifest-path fuzz/Cargo.toml --all-targets -- -D warnings
           cargo test --manifest-path fuzz/Cargo.toml --lib -- --test-threads=2
+          FUZZ_ITERS=250 cargo run --manifest-path fuzz/Cargo.toml --bin fuzz_hr_pipeline
+          FUZZ_ITERS=250 cargo run --manifest-path fuzz/Cargo.toml --bin fuzz_wasm_translate
 
   hr-lang-llvm-and-wasi:
     name: HR-Lang LLVM 21, GCC, Docs & WASI
@@ -192,10 +194,10 @@ jobs:
             libgccjit-13-dev
       - name: Clippy, Rustdoc, Doctests & Crate Packaging
         run: |
-          cargo clippy --locked --workspace --all-targets --features codegen,lsp -- -D warnings
+          cargo clippy --locked --workspace --all-targets --features codegen,lsp,cit-jit -- -D warnings
           cargo clippy --manifest-path crates/hr-gcc/Cargo.toml --all-targets -- -D warnings
-          RUSTDOCFLAGS="-D warnings" cargo doc --locked --workspace --no-deps --features codegen,lsp
-          cargo test --locked --doc --workspace --features codegen,lsp
+          RUSTDOCFLAGS="-D warnings" cargo doc --locked --workspace --no-deps --features codegen,lsp,cit-jit
+          cargo test --locked --doc --workspace --features codegen,lsp,cit-jit
           for pkg in hr-lang hr-runtime hr-embed hr-macros libhr_common; do
             pkg_files="$(cargo package --list -p "$pkg")"
             printf '%s\n' "$pkg_files" | grep -qx "LICENSE-MIT"
@@ -210,10 +212,10 @@ jobs:
       - name: Run cross-target parity, spec parity, hr-gcc, codegen, and workspace integration suites
         run: |
           cargo build --locked -p hr-runtime
-          cargo test --locked --workspace --lib --bins --features codegen,lsp -- --test-threads=2
+          cargo test --locked --workspace --lib --bins --features codegen,lsp,cit-jit -- --test-threads=2
           cargo test --manifest-path crates/hr-gcc/Cargo.toml -- --test-threads=2
-          cargo test --locked --tests --features codegen,lsp -- --skip e2e_compiled --test-threads=2
-          cargo test --locked --features codegen --test e2e_compiled_test -- --test-threads=1
+          cargo test --locked --tests --features codegen,lsp,cit-jit -- --skip e2e_compiled --test-threads=2
+          cargo test --locked --features codegen,lsp,cit-jit --test e2e_compiled_test -- --test-threads=1
       - name: Test hr_wasm Cranelift JIT & WASI loopback suite
         run: |
           cargo build --manifest-path wasm_test_bin/Cargo.toml --release --target wasm32-wasip1

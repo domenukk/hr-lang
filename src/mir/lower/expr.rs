@@ -178,6 +178,7 @@ impl<'a> FnLower<'a> {
             }
             Expr::Some { value, .. } => {
                 let (op, ty) = self.lower_expr(value);
+                let op = self.materialize_copy_aggregate(op, &ty);
                 let opt_ty = HrType::Option(Box::new(ty));
                 let tmp = self.alloc_temp(opt_ty.clone());
                 self.emit(MirStmt::Assign {
@@ -191,6 +192,7 @@ impl<'a> FnLower<'a> {
             }
             Expr::Ok { value, .. } => {
                 let (op, ty) = self.lower_expr(value);
+                let op = self.materialize_copy_aggregate(op, &ty);
                 let res_ty = HrType::Result(Box::new(ty), Box::new(HrType::Void));
                 let tmp = self.alloc_temp(res_ty.clone());
                 self.emit(MirStmt::Assign {
@@ -204,6 +206,7 @@ impl<'a> FnLower<'a> {
             }
             Expr::Err { value, .. } => {
                 let (op, ty) = self.lower_expr(value);
+                let op = self.materialize_copy_aggregate(op, &ty);
                 let res_ty = HrType::Result(Box::new(HrType::Void), Box::new(ty));
                 let tmp = self.alloc_temp(res_ty.clone());
                 self.emit(MirStmt::Assign {
@@ -436,29 +439,14 @@ impl<'a> FnLower<'a> {
             }
             Expr::Rebound { value, .. } => {
                 let (val_op, val_ty) = self.lower_deref_value(value);
-                if matches!(val_ty, HrType::Array(_)) {
-                    let dest = self.alloc_temp(val_ty.clone());
-                    let next_bb = self.new_block();
-                    self.terminate(MirTerminator::Call {
-                        callee: MirOperand::Const(MirConst::FnRef(
-                            crate::mir::MIR_FN_ARRAY_CLONE.to_string(),
-                        )),
-                        args: vec![val_op],
-                        dest: MirPlace::local(dest),
-                        target: next_bb,
-                        is_indirect: false,
-                    });
-                    self.switch_to(next_bb);
-                    (MirOperand::Copy(MirPlace::local(dest)), val_ty)
-                } else {
-                    (val_op, val_ty)
-                }
+                self.lower_rebound_value(val_op, val_ty, 0)
             }
             Expr::TupleLit { elements, .. } => {
                 let mut ops = Vec::with_capacity(elements.len());
                 let mut tys = Vec::with_capacity(elements.len());
                 for e in elements {
                     let (op, ty) = self.lower_expr(e);
+                    let op = self.materialize_copy_aggregate(op, &ty);
                     ops.push(op);
                     tys.push(ty);
                 }
@@ -478,6 +466,7 @@ impl<'a> FnLower<'a> {
                 let mut elem_ty = HrType::Int;
                 for (i, e) in elements.iter().enumerate() {
                     let (op, ty) = self.lower_expr(e);
+                    let op = self.materialize_copy_aggregate(op, &ty);
                     if i == 0 {
                         elem_ty = ty;
                     }
@@ -696,16 +685,11 @@ impl<'a> FnLower<'a> {
                 };
                 (final_op, HrType::Str)
             }
-            Expr::Range { .. }
-            | Expr::RangeInclusive { .. }
-            | Expr::TryPropagate { .. }
-            | Expr::HashMapLit { .. }
-            | Expr::SideQuest { .. }
-            | Expr::Loot { .. } => {
+            Expr::Range { start, end, .. } => self.lower_range_array(start, end, false),
+            Expr::RangeInclusive { start, end, .. } => self.lower_range_array(start, end, true),
+            Expr::TryPropagate { value, .. } => self.lower_try_propagate(value),
+            Expr::HashMapLit { .. } | Expr::SideQuest { .. } | Expr::Loot { .. } => {
                 let kind_name = match expr {
-                    Expr::Range { .. } => "range literal",
-                    Expr::RangeInclusive { .. } => "inclusive range literal",
-                    Expr::TryPropagate { .. } => "sep try-propagation",
                     Expr::HashMapLit { .. } => "HashMap literal",
                     Expr::SideQuest { .. } => "side_quest concurrency expression",
                     Expr::Loot { .. } => "loot concurrency expression",

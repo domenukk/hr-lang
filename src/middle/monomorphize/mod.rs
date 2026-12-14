@@ -109,6 +109,95 @@ fn clone_concrete_fn_signature(f: &FunctionDecl) -> FunctionDecl {
     }
 }
 
+fn collect_declared_traits(items: &[Item], out: &mut HashSet<String>) {
+    for item in items {
+        match item {
+            Item::Trait(tr) => {
+                if tr.name != crate::lexer::token::TRAIT_CRASHOUT
+                    && tr.name != crate::lexer::token::TRAIT_PLOT_ARMOR
+                {
+                    out.insert(tr.name.clone());
+                }
+            }
+            Item::Module(m) => collect_declared_traits(&m.items, out),
+            _ => {}
+        }
+    }
+}
+
+fn rewrite_impl_trait_param_ty(
+    ty: &mut HrType,
+    traits: &HashSet<String>,
+    existing_params: &[String],
+    new_params: &mut Vec<String>,
+) -> bool {
+    match ty {
+        HrType::Named(name)
+            if traits.contains(name) && !existing_params.iter().any(|tp| tp == name) =>
+        {
+            let synth = format!("__HrImpl{}", existing_params.len() + new_params.len());
+            *name = synth.clone();
+            new_params.push(synth);
+            true
+        }
+        HrType::Ref(inner, _) | HrType::RefMut(inner, _) => {
+            rewrite_impl_trait_param_ty(inner, traits, existing_params, new_params)
+        }
+        _ => false,
+    }
+}
+
+fn lift_impl_trait_in_fn(f: &mut FunctionDecl, traits: &HashSet<String>) -> bool {
+    let mut added = Vec::new();
+    for p in &mut f.params {
+        rewrite_impl_trait_param_ty(&mut p.ty, traits, &f.type_params, &mut added);
+    }
+    if added.is_empty() {
+        return false;
+    }
+    f.type_params.extend(added);
+    true
+}
+
+fn lift_impl_trait_params_recursive(items: &mut [Item], traits: &HashSet<String>) -> bool {
+    let mut changed = false;
+    for item in items {
+        match item {
+            Item::Function(f) => {
+                if lift_impl_trait_in_fn(f, traits) {
+                    changed = true;
+                }
+            }
+            Item::Impl(imp) => {
+                for m in &mut imp.methods {
+                    if lift_impl_trait_in_fn(m, traits) {
+                        changed = true;
+                    }
+                }
+            }
+            Item::Module(m) => {
+                if lift_impl_trait_params_recursive(&mut m.items, traits) {
+                    changed = true;
+                }
+            }
+            _ => {}
+        }
+    }
+    changed
+}
+
+/// Lifts Rust-style `impl Trait` function/method parameters (`|Scorable s|`, `|&Scorable s|`,
+/// `|&jk Scorable s|`) into synthetic generic type parameters so LLVM and GCC specialize
+/// multi-implementer `aura` trait calls with zero runtime dispatch overhead.
+fn lift_impl_trait_params_in_items(items: &mut [Item]) -> bool {
+    let mut traits = HashSet::default();
+    collect_declared_traits(items, &mut traits);
+    if traits.is_empty() {
+        return false;
+    }
+    lift_impl_trait_params_recursive(items, &traits)
+}
+
 fn type_mentions_any_param(ty: &HrType, type_params: &[String]) -> bool {
     match ty {
         HrType::Named(n) => type_params.iter().any(|tp| tp == n),
@@ -305,7 +394,8 @@ impl MonomorphismEngine {
     /// Monomorphizes generic declarations in `program_items` and returns `true` when generic
     /// templates were present (or `false` immediately on zero-generic programs).
     pub fn monomorphize_program_changed(&mut self, program_items: &mut Vec<Item>) -> bool {
-        if !program_has_generics(program_items) {
+        let impl_trait_lifted = lift_impl_trait_params_in_items(program_items);
+        if !impl_trait_lifted && !program_has_generics(program_items) {
             return false;
         }
         self.collect_templates(program_items);

@@ -33,11 +33,11 @@ ngl (eng's score 25 //) >_<   ~//~ 55
 ## Quick Start
 
 ```bash
-# Standalone CLI + LSP (stable Rust 1.87+, no LLVM or C libraries)
-cargo install hr-lang --features lsp
+# Standalone CLI + LSP + pure-Rust Tier-1 W^X JIT (stable Rust 1.87+, no LLVM or C libraries)
+cargo install hr-lang --features lsp,cit-jit
 
-# Full native LLVM 21 JIT/AOT + LSP (needs llvm-21-dev / lld-21, or brew install llvm@21)
-cargo build --release --features codegen,lsp
+# Full two-tier CIT + LLVM 21 JIT/AOT + LSP (needs llvm-21-dev / lld-21, or brew install llvm@21)
+cargo build --release --features codegen,lsp,cit-jit
 
 # Optional GCC backend (`--backend gcc`, `--target m68k`):
 # Debian/Ubuntu: sudo apt install libgccjit-$(gcc -dumpversion | cut -d. -f1)-dev

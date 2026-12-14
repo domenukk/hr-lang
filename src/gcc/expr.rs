@@ -237,11 +237,12 @@ pub(crate) fn compile_expr(
         Expr::Lambda { params, body, span } => {
             crate::gcc::expr_closures::compile_closure(cg, params, None, Some(body), *span, func)
         }
-        Expr::Range { span, .. } | Expr::RangeInclusive { span, .. } => Err(vec![HrError::new(
-            ErrorKind::Io,
-            "range expressions are only supported inside for-loop headers in compiled mode",
-            Some(*span),
-        )]),
+        Expr::Range { start, end, .. } => {
+            crate::gcc::stmt::compile_gcc_range_array(cg, start, end, false, func)
+        }
+        Expr::RangeInclusive { start, end, .. } => {
+            crate::gcc::stmt::compile_gcc_range_array(cg, start, end, true, func)
+        }
     }
 }
 
@@ -777,6 +778,8 @@ fn compile_rebound(
             cg.const_char_ptr_ty,
             GccValKind::Str,
         ))
+    } else if val.kind == GccValKind::ResultPair {
+        crate::gcc::stmt::clone_gcc_result_pair_enum(cg, val, value, func)
     } else if val.kind == GccValKind::Int {
         Ok(mk_val(
             cg.emit_call("hr_clone", &[val.rval])?,
@@ -845,6 +848,9 @@ pub(crate) fn infer_hr_type(cg: &GccCodegen, expr: &Expr) -> Option<HrType> {
             Some(HrType::Str)
         }
         Expr::CharLit { .. } => Some(HrType::Char),
+        Expr::Range { .. } | Expr::RangeInclusive { .. } => {
+            Some(HrType::Array(Box::new(HrType::Int)))
+        }
         Expr::Length { .. } => Some(HrType::Int),
         Expr::TryPropagate { value, .. } => {
             match crate::gcc::expr_stdlib::resolve_gcc_alias(cg, infer_hr_type(cg, value)?) {

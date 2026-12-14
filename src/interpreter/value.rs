@@ -730,22 +730,22 @@ impl Value {
     /// Deep clone a value (for `rebound`).
     pub fn deep_clone(&self) -> Value {
         match self {
+            Value::Int(v) => Value::Int(*v),
+            Value::SizedInt { bits, kind } => Value::SizedInt {
+                bits: *bits,
+                kind: *kind,
+            },
+            Value::Float(v) => Value::Float(*v),
+            Value::Bool(v) => Value::Bool(*v),
+            Value::Str(s) => Value::Str(s.clone()),
+            Value::Char(c) => Value::Char(*c),
+            Value::Void => Value::Void,
             Value::Array(arr) => {
                 let cloned: Vec<Value> =
-                    arr.lock().unwrap().iter().map(|v| v.deep_clone()).collect();
+                    arr.lock().unwrap().iter().map(Value::deep_clone).collect();
                 Value::Array(Arc::new(Mutex::new(cloned)))
             }
-            Value::Enum(ev) => {
-                if ev.data.is_empty() {
-                    Value::Enum(Arc::clone(ev))
-                } else {
-                    Value::new_enum(
-                        ev.name.clone(),
-                        ev.variant.clone(),
-                        ev.data.iter().map(Value::deep_clone).collect(),
-                    )
-                }
-            }
+            Value::Tuple(elems) => Value::Tuple(elems.iter().map(Value::deep_clone).collect()),
             Value::HashMap(map) => {
                 let cloned: FxHashMap<String, Value> = map
                     .lock()
@@ -757,6 +757,33 @@ impl Value {
                 super::eval_ext::copy_hashmap_key_kind(map, &new_arc);
                 Value::HashMap(new_arc)
             }
+            Value::Option(opt) => {
+                Value::Option(opt.as_ref().map(|inner| Box::new(inner.deep_clone())))
+            }
+            Value::Result(res) => Value::Result(match res {
+                Ok(v) => Ok(Box::new(v.deep_clone())),
+                Err(e) => Err(Box::new(e.deep_clone())),
+            }),
+            Value::Struct { name, fields } => Value::Struct {
+                name: name.clone(),
+                fields: fields
+                    .iter()
+                    .map(|(k, v)| (k.clone(), v.deep_clone()))
+                    .collect(),
+            },
+            Value::Enum(ev) => {
+                if ev.data.is_empty() {
+                    Value::Enum(Arc::clone(ev))
+                } else {
+                    Value::new_enum(
+                        ev.name.clone(),
+                        ev.variant.clone(),
+                        ev.data.iter().map(Value::deep_clone).collect(),
+                    )
+                }
+            }
+            Value::Function(f) => Value::Function(Arc::clone(f)),
+            Value::Closure(c) => Value::Closure(Arc::clone(c)),
             Value::Ref(target) => match target {
                 RefTarget::Cell(cell) => Value::Ref(RefTarget::Cell(Arc::new(Mutex::new(
                     cell.lock().unwrap().deep_clone(),
@@ -797,12 +824,16 @@ impl Value {
                     projections: projections.clone(),
                 }),
             },
+            Value::NativeHandle(h) => Value::NativeHandle(*h),
+            Value::Template(t) => Value::Template(Arc::clone(t)),
+            Value::TemplateContext(ctx) => {
+                Value::TemplateContext(Arc::new(Mutex::new(ctx.lock().unwrap().clone())))
+            }
             // Channels cannot be deep-cloned — clone shares the same channel
             Value::Channel { sender, receiver } => Value::Channel {
                 sender: Arc::clone(sender),
                 receiver: Arc::clone(receiver),
             },
-            other => other.clone(),
         }
     }
 

@@ -570,20 +570,42 @@ pub(crate) fn navigate_projections_read(
                         runtime_err_eval(&format!("💥 No field '{field}' on this struct. 🔍"), span)
                     })?;
                 }
+                Value::Tuple(ref elems) => {
+                    let idx = field.parse::<usize>().map_err(|_parse_err| {
+                        runtime_err_eval(&format!("💥 Invalid tuple field '{field}'. 🔍"), span)
+                    })?;
+                    current = elems.get(idx).cloned().ok_or_else(|| {
+                        runtime_err_eval("💥 Tuple field index out of bounds. 🚧", span)
+                    })?;
+                }
                 Value::Ref(ref inner) | Value::RefMut(ref inner) => {
                     let derefed = resolve_target_read(env, inner, span)?;
-                    if let Value::Struct { ref fields, .. } = derefed {
-                        current = fields.get(field).cloned().ok_or_else(|| {
-                            runtime_err_eval(
-                                &format!("💥 No field '{field}' on this struct. 🔍"),
+                    match derefed {
+                        Value::Struct { ref fields, .. } => {
+                            current = fields.get(field).cloned().ok_or_else(|| {
+                                runtime_err_eval(
+                                    &format!("💥 No field '{field}' on this struct. 🔍"),
+                                    span,
+                                )
+                            })?;
+                        }
+                        Value::Tuple(ref elems) => {
+                            let idx = field.parse::<usize>().map_err(|_parse_err| {
+                                runtime_err_eval(
+                                    &format!("💥 Invalid tuple field '{field}'. 🔍"),
+                                    span,
+                                )
+                            })?;
+                            current = elems.get(idx).cloned().ok_or_else(|| {
+                                runtime_err_eval("💥 Tuple field index out of bounds. 🚧", span)
+                            })?;
+                        }
+                        _ => {
+                            return Err(runtime_err_eval(
+                                "💥 Can't access field on non-struct. 🔍",
                                 span,
-                            )
-                        })?;
-                    } else {
-                        return Err(runtime_err_eval(
-                            "💥 Can't access field on non-struct. 🔍",
-                            span,
-                        ));
+                            ));
+                        }
                     }
                 }
                 _ => {
@@ -602,6 +624,11 @@ pub(crate) fn navigate_projections_read(
                         })?
                     };
                     current = next;
+                }
+                Value::Tuple(ref elems) => {
+                    current = elems.get(*idx).cloned().ok_or_else(|| {
+                        runtime_err_eval("💥 Tuple index out of bounds. 🚧", span)
+                    })?;
                 }
                 _ => return Err(runtime_err_eval("💥 Cannot index non-array. 🚧", span)),
             },
@@ -706,6 +733,23 @@ pub(crate) fn navigate_projections_write(
                     navigate_projections_write(env, sub, rest, new_val, span)
                 }
             }
+            Value::Tuple(elems) => {
+                let idx = field.parse::<usize>().map_err(|_parse_err| {
+                    runtime_err_eval(&format!("💥 Invalid tuple field '{field}'. 🔍"), span)
+                })?;
+                if idx >= elems.len() {
+                    return Err(runtime_err_eval(
+                        "💥 Tuple field index out of bounds. 🚧",
+                        span,
+                    ));
+                }
+                if rest.is_empty() {
+                    elems[idx] = new_val;
+                    Ok(())
+                } else {
+                    navigate_projections_write(env, &mut elems[idx], rest, new_val, span)
+                }
+            }
             Value::RefMut(inner) => {
                 let mut field_target = inner.clone().project_field(field.clone());
                 for p in rest {
@@ -737,6 +781,17 @@ pub(crate) fn navigate_projections_write(
                     Ok(())
                 } else {
                     navigate_projections_write(env, &mut arr_ref[*idx], rest, new_val, span)
+                }
+            }
+            Value::Tuple(elems) => {
+                if *idx >= elems.len() {
+                    return Err(runtime_err_eval("💥 Tuple index out of bounds. 🚧", span));
+                }
+                if rest.is_empty() {
+                    elems[*idx] = new_val;
+                    Ok(())
+                } else {
+                    navigate_projections_write(env, &mut elems[*idx], rest, new_val, span)
                 }
             }
             _ => Err(runtime_err_eval("💥 Cannot index non-array. 🚧", span)),
