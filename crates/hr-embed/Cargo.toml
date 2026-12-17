@@ -19,4 +19,4 @@ codegen = ["hr-lang/codegen"]
 
 [dependencies]
 hr-lang = { version = "0.1.0", path = "../..", default-features = false, features = ["std", "templates-std"] }
-rustc-hash = "2.1.4"
+rustc-hash = "2.1.5"

@@ -14,7 +14,7 @@ default = ["std"]
 std = []
 
 [target.'cfg(not(target_os = "none"))'.dependencies]
-rustc-hash = "2.1.4"
+rustc-hash = "2.1.5"
 
 [profile.release]
 opt-level = "z"
