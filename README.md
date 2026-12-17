@@ -33,11 +33,11 @@ ngl (eng's score 25 //) >_<   ~//~ 55
 ## Quick Start
 
 ```bash
-# Standalone CLI + LSP + pure-Rust Tier-1 W^X JIT (stable Rust 1.95+; 1.87+ without cit-jit, no LLVM)
+# Standalone CLI + LSP + pure-Rust Tier-1 W^X JIT (stable Rust 1.97+; 1.87+ without cit-jit, no LLVM)
 cargo install hr-lang --features lsp,cit-jit
 
-# Build from source (clone sibling ../cit for the path dependency; LLVM 21 optional via `codegen`):
-git clone https://github.com/domenukk/cit.git && git clone https://github.com/domenukk/hr-lang.git && cd hr-lang
+# Build from source (LLVM 21 optional via `codegen`; needs llvm-21-dev / lld-21 or brew install llvm@21)
+git clone https://github.com/domenukk/hr-lang.git && cd hr-lang
 cargo build --release --features codegen,lsp,cit-jit
 
 # Optional GCC backend (`--backend gcc`, `--target m68k`):

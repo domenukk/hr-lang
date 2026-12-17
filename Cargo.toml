@@ -66,7 +66,7 @@ tokio = { version = "1", features = ["full"], optional = true }
 rustc-hash = "2.1.4"
 libc = "0.2"
 hr-runtime = { version = "0.1.0", path = "runtime" }
-cit = { version = "0.1.0", path = "../cit/crates/cit", optional = true }
+cit = { version = "0.1.0", optional = true }
 blake3 = { version = "1.8", optional = true }
 
 [target.'cfg(not(target_family = "wasm"))'.dependencies]

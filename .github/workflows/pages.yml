@@ -3,6 +3,20 @@ name: Pages
 on:
   push:
     branches: [main]
+  pull_request:
+    paths:
+      - "site/**"
+      - "hr-frontend/**"
+      - "src/mir/**"
+      - "src/lexer/**"
+      - "src/parser/**"
+      - "src/types/**"
+      - "src/borrow_checker/**"
+      - "src/consent/**"
+      - "src/formatter/**"
+      - ".github/workflows/pages.yml"
+  release:
+    types: [published]
   workflow_dispatch:
 
 permissions:
@@ -11,8 +25,8 @@ permissions:
   id-token: write
 
 concurrency:
-  group: pages
-  cancel-in-progress: false
+  group: pages-${{ github.event_name == 'pull_request' && github.ref || 'deploy' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
   CARGO_TERM_COLOR: always
@@ -24,7 +38,8 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
-      - uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5.0.0
+      - if: github.event_name != 'pull_request'
+        uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5.0.0
       - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
         with:
           targets: wasm32-unknown-unknown
@@ -37,32 +52,37 @@ jobs:
             hr-frontend -> target
       - name: Install Binaryen wasm-opt
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends binaryen
-      - name: Build hr_frontend.wasm and static site
+      - name: Build and verify hr_frontend.wasm and static playground site
         run: |
           (cd editors/vscode && npm ci --ignore-scripts --no-audit --no-fund)
+          ./editors/vscode/node_modules/.bin/tsc --noEmit -p site/tsconfig.json
           CARGO_TARGET_DIR=hr-frontend/target cargo +stable rustc --locked --lib --crate-type cdylib \
             --manifest-path hr-frontend/Cargo.toml --target wasm32-unknown-unknown --release
           python3 -B site/build_site.py --out-dir dist/site --skip-wasm-rebuild
-          test -s dist/site/index.html
-          test -s dist/site/styles.css
-          test -s dist/site/editor.css
-          test -s dist/site/playground.js
-          test -s dist/site/catalog.js
-          test -s dist/site/hr_editor.js
-          test -s dist/site/hero_and_gallery.js
-          test -s dist/site/hr_frontend.wasm
-          test -s dist/site/assets/hr_mascot.svg
-          test -s dist/site/assets/hr_mascot_notes.svg
-          test -s dist/site/assets/hr_mascot_writeup.svg
-          test -s dist/site/assets/hr_playground.png
-          test -s dist/site/assets/hr_landing_og.png
+          for f in \
+            index.html styles.css editor.css playground.js catalog.js hr_editor.js \
+            hero_and_gallery.js hr_frontend.wasm \
+            assets/hr_mascot.svg assets/hr_mascot_notes.svg assets/hr_mascot_writeup.svg \
+            assets/hr_playground.png assets/hr_landing_og.png; do
+            test -s "dist/site/${f}" || { echo "Missing site artifact: ${f}" >&2; exit 1; }
+          done
           test -f dist/site/.nojekyll
-      - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3.0.1
+          node -e '
+            const fs = require("fs");
+            const wasm = fs.readFileSync("dist/site/hr_frontend.wasm");
+            if (!WebAssembly.validate(wasm)) {
+              throw new Error("Invalid dist/site/hr_frontend.wasm");
+            }
+            console.log("Verified hr_frontend.wasm:", wasm.length, "bytes");
+          '
+      - if: github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3.0.1
         with:
           path: dist/site
 
   deploy-site:
     name: Deploy to GitHub Pages
+    if: github.event_name != 'pull_request'
     needs: build-site
     runs-on: ubuntu-24.04
     environment:
