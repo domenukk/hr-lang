@@ -1120,7 +1120,7 @@ function initSite(): void {
   const heroCopyBtn = document.getElementById("hero-copy-btn") as HTMLButtonElement | null;
   if (heroCopyBtn) {
     heroCopyBtn.addEventListener("click", () => {
-      void copyWithFeedback(heroCopyBtn, "cargo install hr-lang --features lsp");
+      void copyWithFeedback(heroCopyBtn, "cargo install hr-lang --features lsp,cit-jit");
     });
   }
 

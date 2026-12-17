@@ -122,9 +122,9 @@ jobs:
           sudo apt-get install -y --no-install-recommends \
             llvm-21 llvm-21-dev libpolly-21-dev lld-21 libzstd-dev zlib1g-dev \
             libgccjit-13-dev
-      - name: Build and smoke-test full Linux x86_64 archive (LLVM 21 + GCC + LSP)
+      - name: Build and smoke-test full Linux x86_64 archive (CIT + LLVM 21 + GCC + LSP)
         run: |
-          cargo build --release --locked --target x86_64-unknown-linux-gnu --features codegen,lsp --bin hr-lang
+          cargo build --release --locked --target x86_64-unknown-linux-gnu --features codegen,lsp,cit-jit --bin hr-lang
           cargo build --release --locked --target x86_64-unknown-linux-gnu -p hr-runtime
 
           PKG="hr-lang-${TAG}-x86_64-unknown-linux-gnu"
@@ -144,12 +144,14 @@ jobs:
             ./hr-lang check "$EXAMPLE_PATH"
             ./hr-lang fmt --check "$EXAMPLE_PATH"
             ./hr-lang run "$EXAMPLE_PATH" > "${STAGE}/run.out"
+            ./hr-lang jit --tier cit "$EXAMPLE_PATH" > "${STAGE}/jit_cit.out"
             ./hr-lang jit "$EXAMPLE_PATH" > "${STAGE}/jit.out"
             ./hr-lang build --backend llvm "$EXAMPLE_PATH" -o "${STAGE}/hello_llvm"
             "${STAGE}/hello_llvm" > "${STAGE}/llvm.out"
             ./hr-lang build --backend gcc "$EXAMPLE_PATH" -o "${STAGE}/hello_gcc"
             "${STAGE}/hello_gcc" > "${STAGE}/gcc.out"
             ./hr-lang build --emit-wasm "$EXAMPLE_PATH" -o "${STAGE}/hello.wasm"
+            cmp -s "${STAGE}/run.out" "${STAGE}/jit_cit.out"
             cmp -s "${STAGE}/run.out" "${STAGE}/jit.out"
             cmp -s "${STAGE}/run.out" "${STAGE}/llvm.out"
             cmp -s "${STAGE}/run.out" "${STAGE}/gcc.out"
@@ -158,10 +160,10 @@ jobs:
 
           tar -C "$STAGE" -czf "dist/${PKG}.tar.gz" "$PKG"
           rm -rf "$STAGE"
-      - name: Build and smoke-test standalone Linux x86_64 archive (zero LLVM + libhr_runtime.a + LSP)
+      - name: Build and smoke-test standalone Linux x86_64 archive (CIT JIT + zero LLVM + libhr_runtime.a + LSP)
         run: |
           cargo build --release --locked --target x86_64-unknown-linux-gnu \
-            --no-default-features --features std,templates-std,lsp --bin hr-lang
+            --no-default-features --features std,templates-std,lsp,cit-jit --bin hr-lang
           test -s target/x86_64-unknown-linux-gnu/release/libhr_runtime.a
 
           PKG="hr-lang-${TAG}-x86_64-unknown-linux-gnu-standalone"
@@ -182,6 +184,8 @@ jobs:
             ./hr-lang lsp --help >/dev/null
             ./hr-lang check "$EXAMPLE_PATH"
             ./hr-lang run "$EXAMPLE_PATH" > "${STAGE}/run_sa.out"
+            ./hr-lang jit --tier cit "$EXAMPLE_PATH" > "${STAGE}/jit_sa.out"
+            cmp -s "${STAGE}/run_sa.out" "${STAGE}/jit_sa.out"
             ./hr-lang fmt --check "$EXAMPLE_PATH"
             ./hr-lang build --backend gcc "$EXAMPLE_PATH" -o "${STAGE}/hello_sa_gcc"
             "${STAGE}/hello_sa_gcc" > "${STAGE}/gcc_sa.out"
@@ -219,10 +223,10 @@ jobs:
         with:
           workspaces: |
             hr-lang -> target
-      - name: Build and smoke-test standalone macOS aarch64 archive (zero Homebrew runtime dependency + LSP)
+      - name: Build and smoke-test standalone macOS aarch64 archive (CIT JIT + zero Homebrew runtime dependency + LSP)
         run: |
           cargo build --release --locked --target aarch64-apple-darwin \
-            --no-default-features --features std,templates-std,lsp --bin hr-lang
+            --no-default-features --features std,templates-std,lsp,cit-jit --bin hr-lang
           cargo build --release --locked --target aarch64-apple-darwin -p hr-runtime
 
           PKG="hr-lang-${TAG}-aarch64-apple-darwin"
@@ -242,7 +246,9 @@ jobs:
             ./hr-lang --version
             ./hr-lang lsp --help >/dev/null
             ./hr-lang check "$EXAMPLE_PATH"
-            ./hr-lang run "$EXAMPLE_PATH"
+            ./hr-lang run "$EXAMPLE_PATH" > "${STAGE}/run_mac.out"
+            ./hr-lang jit --tier cit "$EXAMPLE_PATH" > "${STAGE}/jit_mac.out"
+            cmp -s "${STAGE}/run_mac.out" "${STAGE}/jit_mac.out"
             ./hr-lang fmt --check "$EXAMPLE_PATH"
             ./hr-lang build --emit-wasm "$EXAMPLE_PATH" -o "${STAGE}/hello_mac.wasm"
             test -s "${STAGE}/hello_mac.wasm"
