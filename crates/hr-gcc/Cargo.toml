@@ -9,7 +9,7 @@ default-run = "hr-gcc"
 repository = "https://github.com/domenukk/hr-lang"
 
 [workspace]
-members = [".", "runtime", "deps/rustc-hash", "deps/colored"]
+members = [".", "runtime"]
 
 [lib]
 name = "hr_lang"
@@ -25,6 +25,6 @@ std = []
 codegen = []
 
 [dependencies]
-rustc-hash = { path = "deps/rustc-hash" }
-colored = { path = "deps/colored" }
+rustc-hash = "2.1.5"
+colored = "3"
 hr-runtime = { package = "hr-gcc-runtime", path = "runtime", default-features = false }

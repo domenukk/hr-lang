@@ -13,6 +13,7 @@ import shutil
 import socket
 import subprocess
 import sys
+import tarfile
 import time
 import tomllib
 import urllib.error
@@ -31,29 +32,46 @@ INDEX_POLL_TIMEOUT_S = 180.0
 SEMVER_RE = re.compile(r"^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$")
 RUSTC_VER_RE = re.compile(r"(\d+)\.(\d+)\.(\d+)")
 LICENSE_FILES: tuple[str, ...] = ("LICENSE-MIT", "LICENSE-APACHE")
-INTERNAL_DEP_NAMES: frozenset[str] = frozenset(
-    {"hr-lang", "hr-runtime", "libhr_common", "hr-embed", "hr-macros"}
-)
+INTERNAL_DEP_NAMES: frozenset[str] = frozenset({
+    "hr-lang",
+    "hr-runtime",
+    "libhr_common",
+    "hr-embed",
+    "hr-macros",
+    "hr-frontend",
+    "hr-codegen-cl",
+    "hr_wasm",
+})
 CIT_CRATE_NAME = "cit"
 
 
 @dataclass(frozen=True)
 class PublishCrate:
-    """Publishable workspace crate descriptor in topological publish order."""
+    """Publishable crate descriptor in topological publish order."""
 
     name: str
     rel_dir: str
     is_leaf: bool
     requires_lockfile: bool = False
+    standalone_manifest: str | None = None
+    internal_deps: tuple[str, ...] = ()
 
 
-PUBLISH_ORDER: tuple[PublishCrate, ...] = (
+WORKSPACE_PUBLISH_ORDER: tuple[PublishCrate, ...] = (
     PublishCrate(name="hr-runtime", rel_dir="runtime", is_leaf=True),
     PublishCrate(name="libhr_common", rel_dir="crates/libhr_common", is_leaf=True),
-    PublishCrate(name="hr-lang", rel_dir=".", is_leaf=False, requires_lockfile=True),
-    PublishCrate(name="hr-embed", rel_dir="crates/hr-embed", is_leaf=False),
-    PublishCrate(name="hr-macros", rel_dir="crates/hr-macros", is_leaf=False),
+    PublishCrate(name="hr-lang", rel_dir=".", is_leaf=False, requires_lockfile=True, internal_deps=("hr-runtime", "libhr_common")),
+    PublishCrate(name="hr-embed", rel_dir="crates/hr-embed", is_leaf=False, internal_deps=("hr-lang",)),
+    PublishCrate(name="hr-macros", rel_dir="crates/hr-macros", is_leaf=False, internal_deps=("hr-lang", "hr-embed")),
 )
+
+STANDALONE_PUBLISH_ORDER: tuple[PublishCrate, ...] = (
+    PublishCrate(name="hr-frontend", rel_dir="hr-frontend", is_leaf=True, standalone_manifest="hr-frontend/Cargo.toml"),
+    PublishCrate(name="hr-codegen-cl", rel_dir="hr-codegen-cl", is_leaf=False, standalone_manifest="hr-codegen-cl/Cargo.toml", internal_deps=("hr-frontend",)),
+    PublishCrate(name="hr_wasm", rel_dir="hr_wasm", is_leaf=False, standalone_manifest="hr_wasm/Cargo.toml", internal_deps=("libhr_common", "hr-codegen-cl")),
+)
+
+PUBLISH_ORDER: tuple[PublishCrate, ...] = (*WORKSPACE_PUBLISH_ORDER, *STANDALONE_PUBLISH_ORDER)
 
 RELEASE_MANIFESTS: tuple[str, ...] = (
     "Cargo.toml",
@@ -62,6 +80,8 @@ RELEASE_MANIFESTS: tuple[str, ...] = (
     "crates/hr-embed/Cargo.toml",
     "crates/hr-macros/Cargo.toml",
     "hr-frontend/Cargo.toml",
+    "hr-codegen-cl/Cargo.toml",
+    "hr_wasm/Cargo.toml",
 )
 
 ALL_BUMP_MANIFESTS: tuple[str, ...] = (
@@ -379,10 +399,8 @@ def cmd_bump(new_version: str) -> int:
     return 0
 
 
-def _verify_packaged_manifest(manifest_path: pathlib.Path, crate_name: str) -> None:
-    if not manifest_path.is_file():
-        raise SystemExit(f"error: expected packaged manifest not generated: {manifest_path}")
-    parsed = tomllib.loads(manifest_path.read_text(encoding="utf-8"))
+def _verify_packaged_toml_text(toml_text: str, crate_name: str) -> None:
+    parsed = tomllib.loads(toml_text)
     for section in ("dependencies", "dev-dependencies", "build-dependencies"):
         for dep_name, dep_spec in parsed.get(section, {}).items():
             if not isinstance(dep_spec, dict):
@@ -394,16 +412,33 @@ def _verify_packaged_manifest(manifest_path: pathlib.Path, crate_name: str) -> N
                     )
 
 
+def _verify_packaged_manifest(pkg_dir: pathlib.Path, crate_name: str, version: str) -> None:
+    unpacked = pkg_dir / f"{crate_name}-{version}/Cargo.toml"
+    if unpacked.is_file():
+        _verify_packaged_toml_text(unpacked.read_text(encoding="utf-8"), crate_name)
+        return
+    archive = pkg_dir / f"{crate_name}-{version}.crate"
+    if not archive.is_file():
+        raise SystemExit(f"error: expected packaged manifest/archive not generated in {pkg_dir} for {crate_name}")
+    member = f"{crate_name}-{version}/Cargo.toml"
+    with tarfile.open(archive, "r:gz") as tf:
+        extracted = tf.extractfile(member)
+        if extracted is None:
+            raise RuntimeError(f"Missing {member} inside {archive}")
+        _verify_packaged_toml_text(extracted.read().decode("utf-8"), crate_name)
+
+
 def cmd_publish_dry_run(allow_dirty: bool) -> int:
     cmd_check_versions(None)
     version = _root_version()
     dirty_flag = ["--allow-dirty"] if allow_dirty else []
-    pkg_dir = ROOT / "target/package"
+    cleanup_dirs: list[pathlib.Path] = [ROOT / "target/package"]
 
     try:
         for crate in PUBLISH_ORDER:
+            manifest_args = ["--manifest-path", crate.standalone_manifest] if crate.standalone_manifest else ["-p", crate.name]
             listed = _run(
-                ["cargo", "+stable", "package", "--list", "-p", crate.name, *dirty_flag],
+                ["cargo", "+stable", "package", "--list", *manifest_args, *dirty_flag],
                 capture=True,
             ).stdout.splitlines()
             file_set = set(listed)
@@ -416,16 +451,35 @@ def cmd_publish_dry_run(allow_dirty: bool) -> int:
 
         _run([
             "cargo", "+stable", "publish", "--dry-run", "--locked",
-            *[arg for crate in PUBLISH_ORDER for arg in ("-p", crate.name)],
+            *[arg for crate in WORKSPACE_PUBLISH_ORDER for arg in ("-p", crate.name)],
             *dirty_flag,
         ])
-        for crate in PUBLISH_ORDER:
-            manifest = pkg_dir / f"{crate.name}-{version}/Cargo.toml"
-            _verify_packaged_manifest(manifest, crate.name)
+        for crate in WORKSPACE_PUBLISH_ORDER:
+            _verify_packaged_manifest(ROOT / "target/package", crate.name, version)
             print(f"[OK] Verified packaged {crate.name} v{version} (zero path/git/patch keys)")
+
+        for crate in STANDALONE_PUBLISH_ORDER:
+            assert crate.standalone_manifest is not None
+            sub_pkg_dir = ROOT / crate.rel_dir / "target/package"
+            cleanup_dirs.append(sub_pkg_dir)
+            deps_live = all(_crates_io_has_version(dep, version) for dep in crate.internal_deps)
+            if deps_live:
+                _run([
+                    "cargo", "+stable", "publish", "--dry-run",
+                    "--manifest-path", crate.standalone_manifest, *dirty_flag,
+                ])
+            else:
+                _run([
+                    "cargo", "+stable", "package", "--no-verify", "--exclude-lockfile",
+                    "--manifest-path", crate.standalone_manifest, *dirty_flag,
+                ])
+            _verify_packaged_manifest(sub_pkg_dir, crate.name, version)
+            mode = "full publish --dry-run" if deps_live else "package --no-verify (awaiting upstream publish)"
+            print(f"[OK] Verified standalone {crate.name} v{version} [{mode}] (zero path/git/patch keys)")
     finally:
-        if pkg_dir.exists():
-            shutil.rmtree(pkg_dir)
+        for pkg_dir in cleanup_dirs:
+            if pkg_dir.exists():
+                shutil.rmtree(pkg_dir)
 
     cit_ver = str(_cit_dep_spec(ROOT / "Cargo.toml").get("version", ""))
     if cit_ver and not _crates_io_has_version(CIT_CRATE_NAME, cit_ver):
@@ -463,7 +517,8 @@ def cmd_publish(allow_dirty: bool) -> int:
         if _crates_io_has_version(crate.name, version):
             print(f"[SKIP] {crate.name} {version} is already published on crates.io")
             continue
-        _run(["cargo", "+stable", "publish", "-p", crate.name, *dirty_flag])
+        manifest_args = ["--manifest-path", crate.standalone_manifest] if crate.standalone_manifest else ["-p", crate.name]
+        _run(["cargo", "+stable", "publish", *manifest_args, *dirty_flag])
         if idx + 1 < len(PUBLISH_ORDER):
             _wait_for_crates_io(crate.name, version)
     print(f"[OK] All {len(PUBLISH_ORDER)} HR-Lang v{version} crates published to crates.io")

@@ -2,16 +2,20 @@
 name = "hr-codegen-cl"
 version = "0.1.0"
 edition = "2021"
+rust-version = "1.97"
 license = "MIT OR Apache-2.0"
-description = "HR-Lang compiler backend using Cranelift (no_std)"
+description = "HR-Lang #![no_std] Cranelift native JIT compiler backend for x86_64 and AArch64"
+homepage = "https://domenukk.github.io/hr-lang/"
 repository = "https://github.com/domenukk/hr-lang"
-publish = false
+readme = "README.md"
+keywords = ["compiler", "cranelift", "jit", "no-std", "hr-lang"]
+categories = ["compilers", "no-std"]
 
 [lib]
 crate-type = ["rlib"]
 
 [dependencies]
-hr-frontend = { path = "../hr-frontend", default-features = false }
+hr-frontend = { version = "0.1.0", path = "../hr-frontend", default-features = false }
 cranelift-codegen = { version = "0.138", default-features = false, features = ["core", "x86", "arm64"] }
 cranelift-frontend = { version = "0.138", default-features = false, features = ["core"] }
 target-lexicon = "0.13"

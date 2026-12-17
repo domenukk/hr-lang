@@ -2,10 +2,14 @@
 name = "hr_wasm"
 version = "0.1.0"
 edition = "2021"
+rust-version = "1.97"
 license = "MIT OR Apache-2.0"
-description = "WebAssembly JIT compiler and WASI runtime for HR-OS"
+description = "Standalone #![no_std] WebAssembly Cranelift JIT compiler and WASI runtime for HR-Lang and HR-OS"
+homepage = "https://domenukk.github.io/hr-lang/"
 repository = "https://github.com/domenukk/hr-lang"
-publish = false
+readme = "README.md"
+keywords = ["wasm", "wasi", "cranelift", "jit", "no-std"]
+categories = ["compilers", "no-std", "wasm"]
 
 [lib]
 crate-type = ["rlib"]
@@ -17,7 +21,7 @@ default = []
 userspace = []
 
 [dependencies]
-libhr_common = { path = "../crates/libhr_common", default-features = false }
+libhr_common = { version = "0.1.0", default-features = false }
 wasmparser = { version = "0.264", default-features = false, features = ["validate", "features"] }
 cranelift-codegen = { version = "0.138", default-features = false, features = ["core", "x86", "arm64"] }
 cranelift-frontend = { version = "0.138", default-features = false, features = ["core"] }
@@ -25,7 +29,7 @@ target-lexicon = { version = "0.13", default-features = false }
 md-tmpl = { version = "0.10.9", default-features = false }
 
 [dev-dependencies]
-hr-codegen-cl = { path = "../hr-codegen-cl" }
+hr-codegen-cl = { version = "0.1.0", path = "../hr-codegen-cl" }
 libc = "0.2"
 
 [workspace]

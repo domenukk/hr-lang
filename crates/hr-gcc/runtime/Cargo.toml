@@ -13,7 +13,7 @@ path = "src/lib.rs"
 crate-type = ["staticlib", "rlib"]
 
 [dependencies]
-rustc-hash = { path = "../deps/rustc-hash" }
+rustc-hash = "2.1.5"
 
 [features]
 default = []

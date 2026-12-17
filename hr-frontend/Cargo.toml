@@ -2,10 +2,14 @@
 name = "hr-frontend"
 version = "0.1.0"
 edition = "2021"
+rust-version = "1.87"
 license = "MIT OR Apache-2.0"
-description = "HR-Lang frontend (lexer, parser, static analysis, formatter, WASM codegen) — #![no_std] compatible"
+description = "HR-Lang frontend (lexer, parser, static analysis, MIR, formatter, WASM codegen) — #![no_std] compatible"
+homepage = "https://domenukk.github.io/hr-lang/"
 repository = "https://github.com/domenukk/hr-lang"
-publish = false
+readme = "README.md"
+keywords = ["compiler", "language", "wasm", "no-std", "parser"]
+categories = ["compilers", "no-std", "wasm"]
 
 [workspace]
 
@@ -22,4 +26,3 @@ lto = true
 codegen-units = 1
 strip = "symbols"
 panic = "abort"
-

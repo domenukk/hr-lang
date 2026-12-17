@@ -139,8 +139,6 @@ CRATE_SRC_ROOTS = (
     "crates/hr-macros/src",
     "crates/hr-gcc/src",
     "crates/hr-gcc/runtime/src",
-    "crates/hr-gcc/deps/colored/src",
-    "crates/hr-gcc/deps/rustc-hash/src",
     "hr-frontend/src",
     "examples/after-hours/src",
     "examples/embed-demo/src",

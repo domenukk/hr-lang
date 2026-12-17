@@ -242,7 +242,7 @@ bump new_version:
 package-vsix:
     python3 -B scripts/release.py package-vsix
 
-# Verify package file lists, build .crate archives for all 5 crates, and verify zero path/git keys survive
+# Verify package file lists, dry-run publish all 8 crates, and verify zero path/git keys survive
 [group('release')]
 publish-dry-run *args: check-msrv check-versions
     python3 -B scripts/release.py publish-dry-run {{args}}
@@ -255,7 +255,7 @@ release-check: check-msrv check-versions hygiene fmt-check clippy doc test test-
 [group('release')]
 release-check-standalone: check-msrv check-versions hygiene fmt-check test-cit-jit test-frontend test-codegen-cl test-wasm test-fuzz site-test publish-dry-run
 
-# Publish all 5 crates to crates.io in topological order (hr-runtime -> libhr_common -> hr-lang -> hr-embed -> hr-macros)
+# Publish all 8 crates to crates.io in topological order (skips any already published)
 [group('release')]
 publish *args:
     python3 -B scripts/release.py publish {{args}}

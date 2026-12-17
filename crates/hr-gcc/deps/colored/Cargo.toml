@@ -1,9 +1,0 @@
-[package]
-name = "colored"
-version = "2.2.0"
-edition = "2021"
-license = "MIT OR Apache-2.0"
-description = "Minimal offline ANSI terminal styling shim compatible with colored for hr-gcc."
-publish = false
-
-[dependencies]
