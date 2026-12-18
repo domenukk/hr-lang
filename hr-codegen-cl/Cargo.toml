@@ -1,6 +1,6 @@
 [package]
 name = "hr-codegen-cl"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2021"
 rust-version = "1.97"
 license = "MIT OR Apache-2.0"
@@ -15,7 +15,7 @@ categories = ["compilers", "no-std"]
 crate-type = ["rlib"]
 
 [dependencies]
-hr-frontend = { version = "0.1.0", path = "../hr-frontend", default-features = false }
+hr-frontend = { version = "0.1.1", path = "../hr-frontend", default-features = false }
 cranelift-codegen = { version = "0.138", default-features = false, features = ["core", "x86", "arm64"] }
 cranelift-frontend = { version = "0.138", default-features = false, features = ["core"] }
 target-lexicon = "0.13"

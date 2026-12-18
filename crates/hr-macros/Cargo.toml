@@ -1,6 +1,6 @@
 [package]
 name = "hr-macros"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2021"
 rust-version = "1.87"
 license = "MIT OR Apache-2.0"
@@ -19,7 +19,7 @@ proc-macro = true
 [dependencies]
 proc-macro2 = "1"
 quote = "1"
-hr-lang = { version = "0.1.0", path = "../..", default-features = false, features = ["std", "templates-std"] }
+hr-lang = { version = "0.1.1", path = "../..", default-features = false, features = ["std", "templates-std"] }
 
 [dev-dependencies]
-hr-embed = { version = "0.1.0", path = "../hr-embed" }
+hr-embed = { version = "0.1.1", path = "../hr-embed" }

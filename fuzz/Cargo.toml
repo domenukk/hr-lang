@@ -1,6 +1,6 @@
 [package]
 name = "hr-fuzz"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2021"
 license = "MIT OR Apache-2.0"
 description = "Coverage-guided LibAFL grammar, differential, and binary fuzzing suite for HR-Lang and hr_wasm."

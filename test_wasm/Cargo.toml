@@ -1,6 +1,6 @@
 [package]
 name = "hello-wasi"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2021"
 license = "MIT OR Apache-2.0"
 description = "WASI Preview 1 hello-world test fixture for HR-OS"

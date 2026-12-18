@@ -1,6 +1,6 @@
 [package]
 name = "hr_wasm"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2021"
 rust-version = "1.97"
 license = "MIT OR Apache-2.0"
@@ -21,7 +21,7 @@ default = []
 userspace = []
 
 [dependencies]
-libhr_common = { version = "0.1.0", default-features = false }
+libhr_common = { version = "0.1.1", default-features = false }
 wasmparser = { version = "0.264", default-features = false, features = ["validate", "features"] }
 cranelift-codegen = { version = "0.138", default-features = false, features = ["core", "x86", "arm64"] }
 cranelift-frontend = { version = "0.138", default-features = false, features = ["core"] }
@@ -29,7 +29,7 @@ target-lexicon = { version = "0.13", default-features = false }
 md-tmpl = { version = "0.10.9", default-features = false }
 
 [dev-dependencies]
-hr-codegen-cl = { version = "0.1.0", path = "../hr-codegen-cl" }
+hr-codegen-cl = { version = "0.1.1", path = "../hr-codegen-cl" }
 libc = "0.2"
 
 [workspace]

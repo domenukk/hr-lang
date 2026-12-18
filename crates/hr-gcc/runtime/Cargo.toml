@@ -1,6 +1,6 @@
 [package]
 name = "hr-gcc-runtime"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2021"
 license = "MIT OR Apache-2.0"
 description = "Standalone HR-Lang standard library runtime for GCC native and JIT compilation."

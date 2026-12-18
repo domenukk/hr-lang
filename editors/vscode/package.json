@@ -2,7 +2,7 @@
   "name": "hr-lang",
   "displayName": "HR-Lang",
   "description": "Syntax highlighting, snippets, and Language Server Protocol support for HR-Lang (.hr).",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "publisher": "hr-lang",
   "license": "MIT OR Apache-2.0",
   "engines": {
