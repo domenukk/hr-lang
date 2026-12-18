@@ -534,7 +534,7 @@ export function attachHrPlaygroundEditor(
       row.appendChild(label);
       row.appendChild(detail);
 
-      row.addEventListener("mousedown", (ev: MouseEvent) => {
+      row.addEventListener("pointerdown", (ev: PointerEvent) => {
         ev.preventDefault();
         applyCompletion(item);
       });
@@ -733,7 +733,7 @@ export function attachHrPlaygroundEditor(
       closePopup();
       editor.focus();
       editor.setSelectionRange(caret, caret);
-      const lineHeight = 18;
+      const lineHeight = Number.parseFloat(window.getComputedStyle(editor).lineHeight) || 18;
       const targetTop = Math.max(0, (clampedLine - 3) * lineHeight);
       editor.scrollTop = targetTop;
       sync();

@@ -720,22 +720,42 @@ class PlaygroundEndToEndTest(unittest.TestCase):
         caret_pos = int(self.cdp.eval_js("document.getElementById('pg-editor')?.selectionStart ?? 0"))
         self.assertGreater(caret_pos, 0, "Clicking diagnostic should jump editor caret to error line")
 
-        # 12. Responsive layout & zero horizontal overflow at desktop (1200x630) and mobile (390x844)
+        # 12. Responsive layout & zero horizontal overflow across desktop, tablet, and mobile viewports
         for width, height, mobile, exp_os_cols, exp_pg_cols in (
             (1200, 630, False, 4, 2),
+            (768, 1024, True, 2, 1),
             (390, 844, True, 2, 1),
+            (360, 800, True, 2, 1),
         ):
             self.cdp.call(
                 "Emulation.setDeviceMetricsOverride",
                 {"width": width, "height": height, "deviceScaleFactor": 1, "mobile": mobile},
             )
             layout = self.cdp.eval_js(
-                """(() => ({
-                    scrollW: document.documentElement.scrollWidth,
-                    clientW: document.documentElement.clientWidth,
-                    osCols: getComputedStyle(document.getElementById('os-thumb-grid')).gridTemplateColumns.split(' ').filter(Boolean).length,
-                    pgCols: getComputedStyle(document.querySelector('.pg-grid')).gridTemplateColumns.split(' ').filter(Boolean).length,
-                }))()"""
+                """(() => {
+                    const copyBtn = document.getElementById('install-copy-btn')?.getBoundingClientRect();
+                    const copyPre = document.querySelector('#install-panel pre')?.getBoundingClientRect();
+                    const copyOverlaps = Boolean(
+                        copyBtn && copyPre &&
+                        copyBtn.bottom > copyPre.top && copyBtn.top < copyPre.bottom &&
+                        copyBtn.left < copyPre.right && copyBtn.right > copyPre.left
+                    );
+                    const tabHeights = Array.from(document.querySelectorAll('.tab-bar'))
+                        .map((el) => Math.round(el.getBoundingClientRect().height));
+                    const minBtnH = Math.min(
+                        ...Array.from(document.querySelectorAll('.nav-links a, .hero-actions a, #pg-run-btn, #hero-run-btn, .tab-btn'))
+                            .map((el) => Math.round(el.getBoundingClientRect().height))
+                    );
+                    return {
+                        scrollW: document.documentElement.scrollWidth,
+                        clientW: document.documentElement.clientWidth,
+                        osCols: getComputedStyle(document.getElementById('os-thumb-grid')).gridTemplateColumns.split(' ').filter(Boolean).length,
+                        pgCols: getComputedStyle(document.querySelector('.pg-grid')).gridTemplateColumns.split(' ').filter(Boolean).length,
+                        copyOverlaps,
+                        tabHeights,
+                        minBtnH,
+                    };
+                })()"""
             )
             self.assertIsInstance(layout, dict)
             self.assertLessEqual(
@@ -745,6 +765,17 @@ class PlaygroundEndToEndTest(unittest.TestCase):
             )
             self.assertEqual(layout["osCols"], exp_os_cols, f"os-thumb-grid cols at {width}x{height}")
             self.assertEqual(layout["pgCols"], exp_pg_cols, f"pg-grid cols at {width}x{height}")
+            if mobile:
+                self.assertFalse(layout["copyOverlaps"], f"Copy button overlaps <pre> at {width}x{height}")
+                self.assertTrue(
+                    all(int(h) <= 44 for h in layout["tabHeights"]),
+                    f"Tab bar wrapped onto multiple rows at {width}x{height}: {layout['tabHeights']}",
+                )
+                self.assertGreaterEqual(
+                    int(layout["minBtnH"]),
+                    36,
+                    f"Touch target below 36px at {width}x{height}: {layout['minBtnH']}",
+                )
 
         bad_events = [
             ev

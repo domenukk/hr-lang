@@ -67,7 +67,7 @@ hr-lang build --emit-wasm examples/traits_and_defaults.hr -o app.wasm
 | `vibe` / `hold` / `mid` · `vibe_check` · `sep` | `if` / `else if` / `else` · `match` · `?` | Branching, pattern matching, and error propagation |
 | `grind` / `doomscroll` · `side_quest` / `loot` | `for` / `while` · `spawn` / `join` | Loops, OS threads, and `slob(N)` step budgets |
 
-See **[`docs/SPEC.md`](docs/SPEC.md)**, **[`grammar.ebnf`](grammar.ebnf)**, [`examples/`](examples/), [`projects/`](projects/), and [`megadrive/`](megadrive/). Built with HR-Lang: **[HR-OS](https://github.com/domenukk/hr-os)** ([live browser demo](https://domenukk.github.io/hr-os/)).
+See **[`docs/SPEC.md`](docs/SPEC.md)**, **[`grammar.ebnf`](grammar.ebnf)**, [`examples/`](examples/), [`projects/`](projects/), and [`megadrive/`](megadrive/). Built with HR-Lang: **[HR-OS](https://github.com/domenukk/hr-os)** ([live browser demo](https://dmnk.co/hr-os/)).
 
 ## Development & License
 
