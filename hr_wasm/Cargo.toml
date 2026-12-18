@@ -21,7 +21,7 @@ default = []
 userspace = []
 
 [dependencies]
-libhr_common = { version = "0.1.1", default-features = false }
+libhr_common = { version = "0.1.1", path = "../crates/libhr_common", default-features = false }
 wasmparser = { version = "0.264", default-features = false, features = ["validate", "features"] }
 cranelift-codegen = { version = "0.138", default-features = false, features = ["core", "x86", "arm64"] }
 cranelift-frontend = { version = "0.138", default-features = false, features = ["core"] }

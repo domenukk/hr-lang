@@ -662,7 +662,7 @@ dependencies = [
 
 [[package]]
 name = "hr-fuzz"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "hr-lang",
  "hr_wasm",
@@ -674,7 +674,7 @@ dependencies = [
 
 [[package]]
 name = "hr-lang"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "clap",
  "colored",
@@ -691,7 +691,7 @@ dependencies = [
 
 [[package]]
 name = "hr-runtime"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "md-tmpl",
  "regex",
@@ -700,7 +700,7 @@ dependencies = [
 
 [[package]]
 name = "hr_wasm"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "cranelift-codegen",
  "cranelift-frontend",
@@ -876,7 +876,7 @@ checksum = "65cd87c9a6d60536580b316ad985726104730a5151c99845f2490428ef91240a"
 
 [[package]]
 name = "libhr_common"
-version = "0.1.0"
+version = "0.1.1"
 
 [[package]]
 name = "libm"
