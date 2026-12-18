@@ -394,6 +394,12 @@ def cmd_bump(new_version: str) -> int:
 
     cmd_sync_licenses()
     _run(["cargo", "+stable", "update", "--workspace"])
+    for rel in ALL_BUMP_MANIFESTS:
+        if rel == "Cargo.toml":
+            continue
+        manifest = ROOT / rel
+        if manifest.is_file() and (manifest.parent / "Cargo.lock").is_file():
+            _run(["cargo", "+stable", "update", "--workspace", "--manifest-path", rel])
     cmd_check_versions(new_version)
     return 0
 
