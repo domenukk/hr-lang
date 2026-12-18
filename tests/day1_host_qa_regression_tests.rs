@@ -136,8 +136,10 @@ fn assert_four_tier_file_parity(src_path: &std::path::Path, expected_stdout: &st
             );
         } else {
             let stderr = String::from_utf8_lossy(&gcc_build.stderr);
+            let missing_lib = stderr.contains("Could not load libgccjit")
+                || (stderr.contains("libgccjit") && stderr.contains("not found"));
             assert!(
-                stderr.contains("libgccjit") && stderr.contains("not found"),
+                missing_lib && std::env::var_os("HR_REQUIRE_GCCJIT").is_none(),
                 "gcc build failed unexpectedly for {src_str}:\n{stderr}"
             );
         }

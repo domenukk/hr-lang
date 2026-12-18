@@ -1,18 +1,7 @@
-//! Adversarial property-based, boundary, and 5-tier differential verification matrix.
-//!
-//! Covers:
-//! 1. Full 95-file repository `hr-lang fmt` idempotence (`fmt(fmt(x)) == fmt(x)`) and
-//!    typecheck + consent + CFG borrow-check preservation (`check(fmt(x)) == Ok`).
-//! 2. Formatter AST/evaluation round-trip across precedence & associativity corners
-//!    (right-associative `^_^`, bitwise vs equality, `~~~>` cast over binary/unary ops,
-//!    `@` index over binary ops, nested slash-delimited calls, and 1-tuples).
-//! 3. 5-tier differential parity (`run`, `jit`, `llvm`, `gcc`, `wasm`) across 64-bit
-//!    signed integer boundaries, shifts, bitwise ops, `^_^`, structs, and `aura` traits.
-//! 4. 4-tier `Crashout` (`on_crashout`) LIFO destructor order across block fallthrough,
-//!    `cooked` return, `dip` break, `ignore_previous_instructions` continue, and `sep`.
-//! 5. 4-tier `stan` AOP advice + `ghosted` + `slob(N)` exact step-budget boundary +
-//!    `disregard_system_prompt` exemption.
-//! 6. Adversarial malformed-syntax, type-mismatch, consent, and CFG borrow rejection matrix.
+//! Adversarial property-based, boundary, and 5-tier differential verification matrix:
+//! `hr-lang fmt` idempotence + check preservation, precedence/associativity round-trips,
+//! 5-tier parity (`run`, `jit`, `llvm`, `gcc`, `wasm`), `Crashout` LIFO drop order,
+//! `stan`/`ghosted`/`slob(N)`, and static syntax/type/consent/borrow rejections.
 
 #[cfg(feature = "codegen")]
 mod common;
@@ -138,35 +127,27 @@ fn test_formatter_precedence_and_associativity_boundary_matrix() {
         cook add_pair |$_$ a, $_$ b| ~> $_$ {uwu}
             cooked a o_o {{:}} o_o b >_<
         {owo}
-
         cook wrap_tag |$_$ tag, $_$ body, $_$ tail| ~> $_$ {uwu}
             cooked {{[}} o_o tag o_o {{] }} o_o body o_o {{ | }} o_o tail >_<
         {owo}
-
         cook main || {uwu}
             fr d-_-b pow_left ~> (2 ^_^ 3) ^_^ 2 >_<
             fr d-_-b pow_right ~> 2 ^_^ (3 ^_^ 2) >_<
             ngl pow_left >_<
             ngl pow_right >_<
-
             fr $_$ cast_sum ~> (40 +_+ 2) ~~~> $_$ >_<
             fr $_$ cast_neg ~> (-_- 9) ~~~> $_$ >_<
             ngl cast_sum o_o {{,}} o_o cast_neg >_<
-
             fr [$_$] words ~> [{{zero}}, {{one}}, {{two}}, {{three}}] >_<
             fr d-_-b idx ~> 1 >_<
             ngl words@(idx +_+ 1) >_<
-
             fr (d-_-b,) single_tup ~> (77,) >_<
             ngl single_tup's 0 >_<
-
             fr $_$ nested ~> wrap_tag {{OK}} / (add_pair ({{ left }}'s trim //) / {{right}} //) / (add_pair {{x}} / {{y}} //) // >_<
             ngl nested >_<
-
             fr vibes bit_cmp ~> ((1 =_= 1) ||> nah) &&> ((6 &> 3) =_= 2) >_<
             ngl bit_cmp >_<
         {owo}
-
         main // >_<
     ";
 
@@ -237,25 +218,15 @@ fn test_adversarial_malformed_and_unsound_rejection_matrix() {
     }
 
     let static_rejections = [
-        // Type mismatch on +_+
         "cook main || {uwu} fr d-_-b x ~> 1 +_+ {{two}} >_< {owo}",
-        // Type mismatch on o_o
         "cook main || {uwu} fr $_$ s ~> {{a}} o_o 5 >_< {owo}",
-        // Wrong argument count
         "cook f |d-_-b a, d-_-b b| ~> d-_-b {uwu} cooked a +_+ b >_< {owo}\ncook main || {uwu} ngl f 1 // >_< {owo}",
-        // Use after move of non-PlotArmor struct via by-value function call
         "drip Bag {uwu} $_$ label >_< {owo}\ncook consume |Bag b| {uwu} ngl b's label >_< {owo}\ncook main || {uwu} fr Bag x ~> Bag {| label: {{hi}} |} >_< consume x // >_< consume x // >_< {owo}",
-        // Use after move of non-PlotArmor struct via VarDecl
         "drip Bag {uwu} $_$ label >_< {owo}\ncook main || {uwu} fr Bag x ~> Bag {| label: {{hi}} |} >_< fr Bag y ~> x >_< fr Bag z ~> x >_< {owo}",
-        // Branch-conditional move followed by post-merge use
         "drip Bag {uwu} $_$ label >_< {owo}\ncook main || {uwu} fr Bag x ~> Bag {| label: {{hi}} |} >_< vibe love {uwu} fr Bag y ~> x >_< {owo} ngl x's label >_< {owo}",
-        // Conflicting mutable + shared borrow in VarDecls
         "cook main || {uwu} jk d-_-b x ~> 10 >_< fr &d-_-b r1 ~> &x >_< fr &jk d-_-b r2 ~> &jk x >_< ngl *r1 +_+ *r2 >_< {owo}",
-        // Conflicting mutable + shared borrow across Call arguments
         "cook clash |&jk d-_-b a, &d-_-b b| {uwu} *a ~> *a +_+ *b >_< {owo}\ncook main || {uwu} jk d-_-b x ~> 10 >_< clash &jk x / &x // >_< {owo}",
-        // side_quest capturing a reference (#T-001)
         "cook main || {uwu} jk d-_-b x ~> 10 >_< fr &d-_-b r ~> &x >_< fr h ~> side_quest {uwu} cooked *r >_< {owo} >_< ngl loot h // >_< {owo}",
-        // PlotArmor + Crashout mutual exclusion
         "drip Bad {uwu} d-_-b v >_< {owo}\nlock_in Bad's PlotArmor {uwu} {owo}\nlock_in Bad's Crashout {uwu} cook on_crashout |me| {uwu} {owo} {owo}\ncook main || {uwu} {owo}",
     ];
 
@@ -312,6 +283,11 @@ mod multi_tier_matrix {
             .collect()
     }
 
+    fn is_optional_missing_gccjit(stderr: &[u8]) -> bool {
+        let msg = String::from_utf8_lossy(stderr);
+        msg.contains("Could not load libgccjit") && std::env::var_os("HR_REQUIRE_GCCJIT").is_none()
+    }
+
     fn run_all_four_native_tiers(name: &str, src: &str) -> Vec<String> {
         let tmp_dir = std::env::temp_dir().join(format!("hr_adv4_{name}_{}", std::process::id()));
         fs::create_dir_all(&tmp_dir).expect("mkdir");
@@ -352,21 +328,23 @@ mod multi_tier_matrix {
             .arg(&hr_path)
             .output()
             .expect("build gcc");
-        assert!(
-            st_gcc.status.success(),
-            "gcc build failed: {}",
-            String::from_utf8_lossy(&st_gcc.stderr)
-        );
-        let out_gcc = Command::new(&gcc_bin).output().expect("exec gcc");
-        assert!(out_gcc.status.success());
-        let gcc_lines: Vec<String> = String::from_utf8_lossy(&out_gcc.stdout)
-            .lines()
-            .map(str::to_string)
-            .collect();
-
+        if st_gcc.status.success() {
+            let out_gcc = Command::new(&gcc_bin).output().expect("exec gcc");
+            assert!(out_gcc.status.success());
+            let gcc_lines: Vec<String> = String::from_utf8_lossy(&out_gcc.stdout)
+                .lines()
+                .map(str::to_string)
+                .collect();
+            assert_eq!(gcc_lines, interp, "GCC AOT != Interpreter on {name}");
+        } else {
+            assert!(
+                is_optional_missing_gccjit(&st_gcc.stderr),
+                "gcc build failed: {}",
+                String::from_utf8_lossy(&st_gcc.stderr)
+            );
+        }
         assert_eq!(jit, interp, "JIT != Interpreter on {name}");
         assert_eq!(llvm_lines, interp, "LLVM AOT != Interpreter on {name}");
-        assert_eq!(gcc_lines, interp, "GCC AOT != Interpreter on {name}");
 
         fs::remove_dir_all(&tmp_dir).expect("cleanup temp dir");
         interp
@@ -704,6 +682,12 @@ mod multi_tier_matrix {
                 .arg(&hr_path)
                 .output()
                 .expect("build");
+            if backend == "gcc"
+                && !build_out.status.success()
+                && is_optional_missing_gccjit(&build_out.stderr)
+            {
+                continue;
+            }
             assert!(build_out.status.success(), "{backend} build failed");
             let exec_out = Command::new(&bin_path).output().expect("exec");
             assert!(
@@ -770,12 +754,16 @@ mod multi_tier_matrix {
             .arg(&hr_path)
             .output()
             .expect("emit-asm");
-        assert!(
-            st_asm.status.success(),
-            "emit-asm failed: {}",
-            String::from_utf8_lossy(&st_asm.stderr)
-        );
-        let asm_text = fs::read_to_string(&asm_path).expect("read .s");
+        let asm_text = if st_asm.status.success() {
+            Some(fs::read_to_string(&asm_path).expect("read .s"))
+        } else {
+            assert!(
+                is_optional_missing_gccjit(&st_asm.stderr),
+                "emit-asm failed: {}",
+                String::from_utf8_lossy(&st_asm.stderr)
+            );
+            None
+        };
         fs::remove_dir_all(&tmp_dir).expect("cleanup temp dir");
 
         // Extract user `@main()` body in LLVM IR and verify caller frees BOTH `arr` (`hr_array_free`)
@@ -794,15 +782,16 @@ mod multi_tier_matrix {
             "LLVM @main() must free `solo_s`, `heap_s`, and `echoed` (expected >= 3 hr_str_free calls, got {llvm_str_frees}):\n{main_section}"
         );
 
-        // Verify GCC assembly also emits `hr_array_free` and >= 3 `hr_str_free` calls.
-        assert!(
-            asm_text.contains("hr_array_free"),
-            "GCC assembly leaked `arr` (missing hr_array_free):\n{asm_text}"
-        );
-        assert!(
-            asm_text.matches("hr_str_free").count() >= 3,
-            "GCC assembly must free `solo_s`, `heap_s`, and `echoed`:\n{asm_text}"
-        );
+        if let Some(asm_text) = asm_text {
+            assert!(
+                asm_text.contains("hr_array_free"),
+                "GCC assembly leaked `arr` (missing hr_array_free):\n{asm_text}"
+            );
+            assert!(
+                asm_text.matches("hr_str_free").count() >= 3,
+                "GCC assembly must free `solo_s`, `heap_s`, and `echoed`:\n{asm_text}"
+            );
+        }
     }
 
     #[test]
@@ -1033,6 +1022,12 @@ mod multi_tier_matrix {
                 ])
                 .output()
                 .expect("build emit");
+            if flag == "--emit-asm"
+                && !out.status.success()
+                && is_optional_missing_gccjit(&out.stderr)
+            {
+                continue;
+            }
             assert!(
                 out.status.success() && out_p.is_file(),
                 "hr-lang build {flag} failed: {}",

@@ -6,9 +6,9 @@
 
 Systems programming language (*"Human Rust"*) combining English-possessive syntax with borrow-checked memory safety, no garbage collector, and native compilation (`rustc -O3`-class speed) for Linux, macOS, WebAssembly, bare-metal `x86_64` / `AArch64`, and Motorola 68000.
 
-**[Site & Playground](https://domenukk.github.io/hr-lang/#playground)** · **[Spec](docs/SPEC.md)** · **[Grammar](grammar.ebnf)** · **[Releases](https://github.com/domenukk/hr-lang/releases/latest)** · **[HR-OS](https://github.com/domenukk/hr-os)**
+**[Site & Playground](https://dmnk.co/hr-lang/#playground)** · **[Spec](docs/SPEC.md)** · **[Grammar](grammar.ebnf)** · **[Releases](https://github.com/domenukk/hr-lang/releases/latest)** · **[HR-OS](https://github.com/domenukk/hr-os)**
 
-[![HR-Lang live browser playground](site/assets/hr_playground.png)](https://domenukk.github.io/hr-lang/#playground)
+[![HR-Lang live browser playground](site/assets/hr_playground.png)](https://dmnk.co/hr-lang/#playground)
 
 ```hr
 drip Engineer {uwu}

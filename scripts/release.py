@@ -7,6 +7,7 @@ import argparse
 import functools
 import http.server
 import json
+import os
 import pathlib
 import re
 import shutil
@@ -88,8 +89,6 @@ ALL_BUMP_MANIFESTS: tuple[str, ...] = (
     *RELEASE_MANIFESTS,
     "crates/hr-gcc/Cargo.toml",
     "crates/hr-gcc/runtime/Cargo.toml",
-    "hr-codegen-cl/Cargo.toml",
-    "hr_wasm/Cargo.toml",
     "fuzz/Cargo.toml",
     "projects/hr-chat/Cargo.toml",
     "projects/hrms/Cargo.toml",
@@ -525,12 +524,75 @@ def cmd_publish(allow_dirty: bool) -> int:
     return 0
 
 
+def _github_https_remote(remote_url: str) -> str | None:
+    """Converts a GitHub SSH remote URL into a read-only HTTPS URL."""
+    prefix = "git@github.com:"
+    if not remote_url.startswith(prefix):
+        return None
+    slug = remote_url.removeprefix(prefix).removesuffix(".git").strip("/")
+    return f"https://github.com/{slug}.git" if slug else None
+
+
+def _remote_tag_commit(tag_name: str, remote: str = "origin") -> str | None:
+    """Returns the commit SHA that `remote` maps `refs/tags/<tag_name>` to, or None."""
+    env = dict(os.environ, GIT_TERMINAL_PROMPT="0", GIT_SSH_COMMAND="ssh -o BatchMode=yes")
+    targets: list[str] = [remote]
+    url_proc = subprocess.run(
+        ["git", "remote", "get-url", remote],
+        cwd=ROOT,
+        text=True,
+        capture_output=True,
+        check=False,
+        timeout=5,
+    )
+    if url_proc.returncode == 0:
+        https_url = _github_https_remote(url_proc.stdout.strip())
+        if https_url is not None:
+            targets.append(https_url)
+    ref_direct = f"refs/tags/{tag_name}"
+    ref_peeled = f"refs/tags/{tag_name}^{{}}"
+    last_err = ""
+    for target in targets:
+        try:
+            proc = subprocess.run(
+                ["git", "ls-remote", "--tags", target, ref_direct, ref_peeled],
+                cwd=ROOT,
+                text=True,
+                capture_output=True,
+                check=False,
+                timeout=10,
+                env=env,
+            )
+        except subprocess.TimeoutExpired:
+            last_err = f"{target}: timed out"
+            continue
+        if proc.returncode != 0:
+            last_err = f"{target}: {proc.stderr.strip() or f'rc={proc.returncode}'}"
+            continue
+        refs: dict[str, str] = {}
+        for line in proc.stdout.splitlines():
+            parts = line.split("\t", 1)
+            if len(parts) == 2:
+                refs[parts[1].strip()] = parts[0].strip()
+        return refs.get(ref_peeled) or refs.get(ref_direct)
+    if last_err:
+        sys.stderr.write(f"[WARN] Could not verify remote tag {tag_name} on {remote} ({last_err})\n")
+    return None
+
+
 def cmd_tag(push: bool) -> int:
     _ensure_clean_git_tree()
     cmd_check_versions(None)
     version = _root_version()
     tag_name = f"v{version}"
     head = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
+    remote_sha = _remote_tag_commit(tag_name)
+    if remote_sha is not None and remote_sha != head:
+        raise SystemExit(
+            f"error: remote origin already has tag {tag_name} at {remote_sha[:12]} "
+            f"(HEAD is {head[:12]}). Because crates.io versions are immutable, bump with "
+            "`just bump <next-version>` instead of force-moving a public tag."
+        )
     existing = subprocess.run(
         ["git", "rev-parse", "-q", "--verify", f"refs/tags/{tag_name}^{{commit}}"],
         cwd=ROOT,
@@ -609,7 +671,10 @@ def main(argv: list[str]) -> int:
     p_dry = sub.add_parser("publish-dry-run", help="Package all publishable crates and validate stripped manifests.")
     p_dry.add_argument("--allow-dirty", action="store_true")
 
-    p_pub = sub.add_parser("publish", help="Publish all 5 HR-Lang crates to crates.io in dependency order.")
+    p_pub = sub.add_parser(
+        "publish",
+        help=f"Publish all {len(PUBLISH_ORDER)} HR-Lang crates to crates.io in dependency order.",
+    )
     p_pub.add_argument("--allow-dirty", action="store_true")
 
     p_tag = sub.add_parser("tag", help="Create annotated v<version> git tag (and optionally push).")

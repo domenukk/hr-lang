@@ -270,6 +270,6 @@ release-tag: check-versions
 release-push: check-versions
     python3 -B scripts/release.py tag --push
 
-# Full end-to-end release: verify everything, publish all 5 crates to crates.io, tag v<version>, and push
+# Full end-to-end release: verify everything, publish all 8 crates to crates.io, tag v<version>, and push
 [group('release')]
 release: release-check publish release-push

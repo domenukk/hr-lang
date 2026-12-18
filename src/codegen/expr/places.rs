@@ -132,7 +132,7 @@ pub(crate) fn resolve_place<'ctx>(
                 Ok(base_place) => {
                     let resolved_base_ty = resolve_codegen_alias(cg, &base_place.hr_ty).clone();
                     match &resolved_base_ty {
-                        HrType::Tuple(elem_tys) => {
+                        HrType::Tuple(elem_tys) if base_place.llvm_ty.is_struct_type() => {
                             let idx = field.parse::<u32>().map_err(|_parse_err| {
                                 expr_err(format!("Invalid numeric tuple field '{field}'"))
                             })?;
@@ -140,8 +140,7 @@ pub(crate) fn resolve_place<'ctx>(
                                 elem_tys.get(idx as usize).cloned().ok_or_else(|| {
                                     expr_err(format!("Tuple field index {idx} out of bounds"))
                                 })?;
-                            let tuple_llvm_ty =
-                                hr_type_to_llvm(cg, &resolved_base_ty).into_struct_type();
+                            let tuple_llvm_ty = base_place.llvm_ty.into_struct_type();
                             let field_ptr = cg
                                 .builder
                                 .build_struct_gep(
@@ -160,8 +159,12 @@ pub(crate) fn resolve_place<'ctx>(
                                 hr_ty: elem_hr_ty,
                             });
                         }
-                        HrType::Named(sname) => (base_place.ptr, sname.clone()),
-                        HrType::Ref(inner, _) | HrType::RefMut(inner, _) => {
+                        HrType::Named(sname) if base_place.llvm_ty.is_struct_type() => {
+                            (base_place.ptr, sname.clone())
+                        }
+                        HrType::Ref(inner, _) | HrType::RefMut(inner, _)
+                            if base_place.llvm_ty.is_pointer_type() =>
+                        {
                             let resolved_inner = resolve_codegen_alias(cg, inner).clone();
                             if let HrType::Tuple(elem_tys) = &resolved_inner {
                                 let idx = field.parse::<u32>().map_err(|_parse_err| {
